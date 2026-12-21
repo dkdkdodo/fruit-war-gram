@@ -5,652 +5,377 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b10">
 <title>Fruit War Gram</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:#080b10;color:white;font-family:Arial,sans-serif;
+ min-height:100vh
+}
+button{cursor:pointer;font-family:inherit}
+
+/* LOADING - UNCHANGED */
+#loading{
+ position:fixed;inset:0;z-index:100;background:#10151c;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;padding:25px;transition:opacity .6s
+}
+#loading img.bg{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;z-index:-1
+}
+#loading::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(transparent 20%,rgba(0,0,0,.65) 65%,#10151c);
+ z-index:-1
+}
+.loading-content{
+ width:100%;max-width:360px;margin-top:auto;
+ text-align:center;padding-bottom:35px
+}
+.title{
+ font-size:27px;font-weight:900;color:#ffad45;
+ letter-spacing:2px;margin-bottom:20px;
+ text-shadow:0 3px 10px black
+}
+.status{font-size:12px;color:#ddd;margin-bottom:12px;letter-spacing:2px}
+.progress{
+ width:100%;height:9px;background:rgba(255,255,255,.2);
+ border-radius:20px;overflow:hidden;margin-bottom:25px
+}
+.progress-bar{
+ width:35%;height:100%;
+ background:linear-gradient(90deg,#ff8a24,#ffe06b);
+ border-radius:20px;animation:loading 1.5s ease-in-out infinite
+}
+@keyframes loading{
+ 0%{transform:translateX(-120%)}
+ 100%{transform:translateX(350%)}
+}
+.community{
+ display:inline-block;text-decoration:none;color:white;
+ background:rgba(20,25,30,.8);border:1px solid #ff9e35;
+ border-radius:15px;padding:14px 22px;font-size:14px;font-weight:bold
+}
+.community span{display:block;color:#ffad45;margin-bottom:7px}
+
+/* MAIN PAGE - UNCHANGED */
+#game{
+ display:none;max-width:480px;margin:auto;min-height:100vh;
+ padding:20px;background:#080b10
+}
+.main-header{
+ display:flex;justify-content:space-between;align-items:center;padding:8px 0
+}
+.logo{font-size:19px;font-weight:900;color:#ffad45;letter-spacing:1px}
+.profile-avatar{
+ width:53px;height:53px;border-radius:17px;
+ border:2px solid #269cff;
+ background:linear-gradient(145deg,#102b48,#071522);
+ box-shadow:0 0 15px rgba(30,145,255,.25);
+ display:flex;align-items:center;justify-content:center;
+ cursor:pointer;overflow:hidden
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-hint{text-align:right;color:#647487;font-size:10px;margin-top:5px}
+
+/* PROFILE BACKGROUND */
+#profile{
+ display:none;position:relative;isolation:isolate;
+ overflow:hidden;max-width:480px;margin:auto;min-height:100vh;
+ padding:20px;background:#030405
+}
+#profile::before{
+ content:"";position:absolute;inset:0;z-index:-2;
+ background:
+ radial-gradient(ellipse at 50% 0%,rgba(20,45,65,.18),transparent 55%),
+ #030405
+}
+.fruit-pattern{
+ position:absolute;inset:0;z-index:-1;pointer-events:none;
+ opacity:.24;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23565d65' stroke-width='1.5' opacity='.65'%3E%3Cpath d='M48 38 Q34 23 25 38 Q13 55 31 70 Q49 83 63 65 Q75 48 59 37 Q53 33 48 38Z M46 35 Q47 23 58 20 M47 31 Q36 19 29 24'/%3E%3Cpath d='M155 29 Q175 21 187 38 Q198 55 185 70 Q171 82 155 69 Q142 55 155 29Z M168 26 Q172 16 183 17'/%3E%3Cpath d='M29 151 Q42 133 55 151 Q68 168 52 183 Q37 197 24 179 Q15 165 29 151Z M39 145 Q39 134 48 131'/%3E%3Cpath d='M132 137 Q148 126 163 139 Q179 152 165 169 Q151 186 134 173 Q118 159 132 137Z M148 132 Q146 119 158 115'/%3E%3Cpath d='M214 155 Q222 139 231 155 L239 181 Q226 194 213 181Z M222 150 L218 137 M226 149 L228 135 M231 150 L238 140'/%3E%3Cpath d='M93 221 Q105 205 116 221 Q128 237 111 247 Q94 255 84 238Z M101 216 Q101 205 111 201'/%3E%3Cpath d='M195 230 Q207 216 218 230 Q229 244 215 254 Q199 258 190 244Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23454b52' stroke-width='1' opacity='.5'%3E%3Cpath d='M70 104 Q89 87 108 104 Q125 120 108 133 Q91 145 75 131 Q63 120 70 104Z M80 102 Q89 91 98 99'/%3E%3Cpath d='M187 95 Q202 81 216 96 Q229 111 214 126 Q198 139 184 122Z'/%3E%3C/g%3C/svg%3E");
+ background-size:260px 260px
 }
 
-body {
-    background: #080b10;
-    color: white;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
+/* PROFILE HEADER */
+.profile-top{
+ display:flex;align-items:center;gap:14px;
+ margin:10px 0 25px;position:relative
+}
+.back-btn{
+ width:43px;height:43px;border-radius:14px;
+ border:1px solid #293d50;background:rgba(10,20,30,.9);
+ color:white;font-size:25px;
+ box-shadow:0 0 15px rgba(35,145,255,.1)
+}
+.profile-title{font-size:22px;font-weight:900;letter-spacing:.5px}
+.profile-title small{
+ display:block;color:#64839b;font-size:10px;
+ letter-spacing:2px;margin-top:5px
 }
 
-button {
-    cursor: pointer;
-    font-family: inherit;
+/* GLASS CARDS */
+.profile-card{
+ position:relative;
+ background:linear-gradient(145deg,rgba(17,25,34,.94),rgba(5,9,14,.96));
+ border:1px solid rgba(75,145,190,.25);
+ border-radius:23px;padding:20px;
+ margin-bottom:16px;
+ box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.035)
 }
-
-#loading {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: #10151c;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 25px;
-    transition: opacity .6s ease;
+.profile-user{text-align:center;padding:25px 20px}
+.big-avatar{
+ width:104px;height:104px;margin:auto;
+ border-radius:50%;overflow:hidden;
+ border:2px solid #36aaff;
+ background:#081a2b;
+ box-shadow:0 0 12px rgba(36,155,255,.55),0 0 35px rgba(36,155,255,.18);
 }
+.big-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-user h2{margin-top:16px;font-size:19px;letter-spacing:1px}
+.profile-user p{color:#71889b;font-size:10px;margin-top:7px;letter-spacing:1.5px}
 
-#loading img.bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -1;
+.section-label{
+ color:#91a9bb;font-size:11px;font-weight:bold;
+ letter-spacing:2px;margin-bottom:12px
 }
-
-#loading::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        transparent 20%,
-        rgba(0,0,0,.65) 65%,
-        #10151c 100%
-    );
-    z-index: -1;
+.balance-row{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:14px 0;border-bottom:1px solid rgba(105,135,160,.13)
 }
-
-.loading-content {
-    width: 100%;
-    max-width: 360px;
-    margin-top: auto;
-    text-align: center;
-    padding-bottom: 35px;
+.balance-row:last-child{border-bottom:none}
+.balance-info{display:flex;align-items:center;gap:12px}
+.balance-icon{
+ width:44px;height:44px;border-radius:14px;
+ background:linear-gradient(145deg,#172635,#0b1119);
+ border:1px solid rgba(75,145,190,.18);
+ display:flex;align-items:center;justify-content:center;overflow:hidden
 }
+.balance-icon img{width:100%;height:100%;object-fit:cover}
+.token-icon img{border-radius:50%;padding:3px}
+.balance-info strong{display:block;font-size:13px}
+.balance-info small{display:block;color:#718397;font-size:10px;margin-top:5px}
+.balance-value{font-size:14px;font-weight:bold;text-align:right}
+.ton-value{color:#54bdff}
+.fwg-value{color:#a7dfff}
 
-.title {
-    font-size: 27px;
-    font-weight: 900;
-    color: #ffad45;
-    letter-spacing: 2px;
-    margin-bottom: 20px;
-    text-shadow: 0 3px 10px black;
+/* WALLET */
+.wallet-status{
+ color:#e4ad55;font-size:11px;margin:15px 0;
+ letter-spacing:.3px
 }
-
-.status {
-    font-size: 12px;
-    color: #ddd;
-    margin-bottom: 12px;
-    letter-spacing: 2px;
+.primary-btn{
+ width:100%;padding:16px;border:1px solid #48b5ff;
+ border-radius:15px;color:white;font-weight:900;font-size:13px;
+ background:linear-gradient(180deg,#299ef0,#0756a4);
+ box-shadow:0 5px 0 #063b70,0 8px 22px rgba(0,130,255,.25),
+ inset 0 1px 0 rgba(255,255,255,.35);
+ text-shadow:0 1px 3px #034
 }
-
-.progress {
-    width: 100%;
-    height: 9px;
-    background: rgba(255,255,255,.2);
-    border-radius: 20px;
-    overflow: hidden;
-    margin-bottom: 25px;
+.primary-btn:active,.action-btn:active{transform:translateY(2px);box-shadow:none}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:19px}
+.action-btn{
+ padding:17px 8px;border-radius:15px;
+ border:1px solid #328dd1;color:white;
+ font-size:12px;font-weight:900;letter-spacing:1px;
+ background:linear-gradient(180deg,#247fc3,#0b3e70);
+ box-shadow:0 5px 0 #062b50,0 8px 18px rgba(0,110,220,.2),
+ inset 0 1px 0 rgba(255,255,255,.3)
 }
+.action-btn span{display:block;font-size:22px;margin-bottom:9px}
+.minimum{text-align:center;color:#718397;font-size:10px;line-height:1.8;margin-top:18px}
 
-.progress-bar {
-    width: 35%;
-    height: 100%;
-    background: linear-gradient(90deg,#ff8a24,#ffe06b);
-    border-radius: 20px;
-    animation: loading 1.5s ease-in-out infinite;
+/* SETTINGS */
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.settings-row strong{font-size:13px}
+.toggle{
+ width:48px;height:26px;border-radius:20px;border:none;
+ background:#344253;position:relative;transition:.2s
 }
-
-@keyframes loading {
-    0% { transform: translateX(-120%); }
-    100% { transform: translateX(350%); }
+.toggle::after{
+ content:"";position:absolute;width:20px;height:20px;
+ left:3px;top:3px;border-radius:50%;background:white;transition:.2s
 }
-
-.community {
-    display: inline-block;
-    text-decoration: none;
-    color: white;
-    background: rgba(20,25,30,.8);
-    border: 1px solid #ff9e35;
-    border-radius: 15px;
-    padding: 14px 22px;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.community span {
-    display: block;
-    color: #ffad45;
-    margin-bottom: 7px;
-}
-
-/* MAIN PAGE */
-
-#game {
-    display: none;
-    max-width: 480px;
-    margin: auto;
-    min-height: 100vh;
-    padding: 20px;
-    background: #080b10;
-}
-
-.main-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-}
-
-.logo {
-    font-size: 19px;
-    font-weight: 900;
-    color: #ffad45;
-    letter-spacing: 1px;
-}
-
-.profile-avatar {
-    width: 53px;
-    height: 53px;
-    border-radius: 17px;
-    border: 2px solid #269cff;
-    background: linear-gradient(145deg,#102b48,#071522);
-    box-shadow: 0 0 15px rgba(30,145,255,.25);
-    font-size: 31px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.profile-hint {
-    text-align: right;
-    color: #647487;
-    font-size: 10px;
-    margin-top: 5px;
-}
-
-/* PROFILE PAGE */
-
-#profile {
-    display: none;
-    max-width: 480px;
-    margin: auto;
-    min-height: 100vh;
-    padding: 20px;
-    background: #080b10;
-}
-
-.profile-top {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 10px 0 25px;
-}
-
-.back-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    border: 1px solid #263443;
-    background: #111923;
-    color: white;
-    font-size: 22px;
-}
-
-.profile-title {
-    font-size: 22px;
-    font-weight: 900;
-}
-
-.profile-title small {
-    display: block;
-    color: #718397;
-    font-size: 10px;
-    letter-spacing: 2px;
-    margin-top: 5px;
-}
-
-.profile-card {
-    background: linear-gradient(145deg,#151d28,#090d14);
-    border: 1px solid #263443;
-    border-radius: 23px;
-    padding: 23px;
-    margin-bottom: 17px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.2);
-}
-
-.profile-user {
-    text-align: center;
-    padding: 10px 0 22px;
-}
-
-.big-avatar {
-    width: 92px;
-    height: 92px;
-    margin: auto;
-    border-radius: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 57px;
-    background: linear-gradient(145deg,#123b62,#071827);
-    border: 2px solid #269cff;
-    box-shadow: 0 0 25px rgba(38,156,255,.2);
-}
-
-.profile-user h2 {
-    margin-top: 14px;
-    font-size: 19px;
-}
-
-.profile-user p {
-    color: #74879b;
-    font-size: 11px;
-    margin-top: 6px;
-}
-
-.section-label {
-    color: #8293a5;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    margin-bottom: 14px;
-}
-
-.balance-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px solid #202b38;
-}
-
-.balance-row:last-child {
-    border-bottom: none;
-}
-
-.balance-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.balance-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    background: #202c3b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-}
-
-.balance-info strong {
-    display: block;
-    font-size: 13px;
-}
-
-.balance-info small {
-    display: block;
-    color: #718397;
-    font-size: 10px;
-    margin-top: 5px;
-}
-
-.balance-value {
-    font-size: 15px;
-    font-weight: bold;
-    text-align: right;
-}
-
-.ton-value {
-    color: #42b9ff;
-}
-
-.fwg-value {
-    color: #ffad45;
-}
-
-.wallet-status {
-    color: #ffbd55;
-    font-size: 11px;
-    margin: 15px 0;
-}
-
-.primary-btn {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 13px;
-    background: linear-gradient(100deg,#168ee9,#2368d9);
-    color: white;
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.action-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 15px;
-}
-
-.action-btn {
-    padding: 16px 8px;
-    background: #172330;
-    border: 1px solid #2b4052;
-    border-radius: 14px;
-    color: white;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.action-btn span {
-    display: block;
-    font-size: 23px;
-    margin-bottom: 8px;
-}
-
-.minimum {
-    text-align: center;
-    color: #78899a;
-    font-size: 10px;
-    margin-top: 13px;
-}
-
-.settings-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-}
-
-.settings-row strong {
-    font-size: 13px;
-}
-
-.toggle {
-    width: 48px;
-    height: 26px;
-    border-radius: 20px;
-    border: none;
-    background: #344253;
-    position: relative;
-}
-
-.toggle::after {
-    content: "";
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    left: 3px;
-    top: 3px;
-    border-radius: 50%;
-    background: white;
-    transition: .2s;
-}
-
-.toggle.active {
-    background: #168ee9;
-}
-
-.toggle.active::after {
-    left: 25px;
-}
-
-.footer {
-    text-align: center;
-    color: #526171;
-    font-size: 10px;
-    margin: 25px 0 10px;
-}
+.toggle.active{background:#168ee9}
+.toggle.active::after{left:25px}
+.footer{text-align:center;color:#526171;font-size:10px;margin:25px 0 10px}
 </style>
 </head>
 
 <body>
 
+<!-- LOADING -->
 <div id="loading">
-    <img class="bg" src="loading.jpg" alt="Fruit War Gram">
-
-    <div class="loading-content">
-        <div class="title">FRUIT WAR GRAM</div>
-
-        <div class="status" id="status">
-            ENTERING THE FRUIT WORLD...
-        </div>
-
-        <div class="progress">
-            <div class="progress-bar"></div>
-        </div>
-
-        <a class="community"
-           href="https://t.me/FruitWarGram"
-           target="_blank"
-           rel="noopener">
-            <span>🍊 JOIN OUR COMMUNITY</span>
-            @FruitWarGram
-        </a>
-    </div>
+ <img class="bg" src="loading.jpg" alt="Fruit War Gram">
+ <div class="loading-content">
+  <div class="title">FRUIT WAR GRAM</div>
+  <div class="status" id="status">ENTERING THE FRUIT WORLD...</div>
+  <div class="progress"><div class="progress-bar"></div></div>
+  <a class="community" href="https://t.me/FruitWarGram" target="_blank" rel="noopener">
+   <span>🍊 JOIN OUR COMMUNITY</span>@FruitWarGram
+  </a>
+ </div>
 </div>
 
-<!-- MAIN PAGE: TEMPORARILY BLACK -->
-
+<!-- MAIN PAGE -->
 <div id="game">
-    <div class="main-header">
-        <div class="logo">🍉 FRUIT WAR GRAM</div>
-
-        <div>
-            <div class="profile-avatar" onclick="openProfile()">
-                🥕
-            </div>
-            <div class="profile-hint">PROFILE</div>
-        </div>
-    </div>
+ <div class="main-header">
+  <div class="logo">🍉 FRUIT WAR GRAM</div>
+  <div>
+   <div class="profile-avatar" onclick="openProfile()">
+    <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="FWG">
+   </div>
+   <div class="profile-hint">PROFILE</div>
+  </div>
+ </div>
 </div>
 
 <!-- PROFILE PAGE -->
-
 <div id="profile">
+ <div class="fruit-pattern"></div>
 
-    <div class="profile-top">
-        <button class="back-btn" onclick="closeProfile()">‹</button>
+ <div class="profile-top">
+  <button class="back-btn" onclick="closeProfile()">‹</button>
+  <div class="profile-title">
+   MY PROFILE
+   <small>FRUIT WAR GRAM</small>
+  </div>
+ </div>
 
-        <div class="profile-title">
-            MY PROFILE
-            <small>FRUIT WAR GRAM</small>
-        </div>
+ <div class="profile-card profile-user">
+  <div class="big-avatar">
+   <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="FWG Token">
+  </div>
+  <h2>FRUIT WARRIOR</h2>
+  <p>WELCOME TO YOUR PROFILE</p>
+ </div>
+
+ <div class="profile-card">
+  <div class="section-label">MY ASSETS</div>
+
+  <div class="balance-row">
+   <div class="balance-info">
+    <div class="balance-icon">
+     <img src="2026-12-21-050409.jpg" alt="Coin">
     </div>
+    <div><strong>Game Coins</strong><small>In-game balance</small></div>
+   </div>
+   <div class="balance-value">0</div>
+  </div>
 
-    <div class="profile-card profile-user">
-        <div class="big-avatar">🥕</div>
-        <h2>FRUIT WARRIOR</h2>
-        <p>WELCOME TO YOUR PROFILE</p>
+  <div class="balance-row">
+   <div class="balance-info">
+    <div class="balance-icon token-icon">
+     <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="FWG">
     </div>
+    <div><strong>FWG Tokens</strong><small>Fruit War Gram</small></div>
+   </div>
+   <div class="balance-value fwg-value">0 FWG</div>
+  </div>
+ </div>
 
-    <div class="profile-card">
+ <div class="profile-card">
+  <div class="section-label">TON WALLET</div>
 
-        <div class="section-label">MY ASSETS</div>
+  <div class="balance-row">
+   <div class="balance-info">
+    <div class="balance-icon">💎</div>
+    <div><strong>Wallet Balance</strong><small>Your TON wallet</small></div>
+   </div>
+   <div class="balance-value ton-value">-- TON</div>
+  </div>
 
-        <div class="balance-row">
-            <div class="balance-info">
-                <div class="balance-icon">🪙</div>
-                <div>
-                    <strong>Game Coins</strong>
-                    <small>In-game balance</small>
-                </div>
-            </div>
-            <div class="balance-value">0</div>
-        </div>
+  <div class="balance-row">
+   <div class="balance-info">
+    <div class="balance-icon">◈</div>
+    <div><strong>Game TON</strong><small>In-game TON balance</small></div>
+   </div>
+   <div class="balance-value ton-value">0 TON</div>
+  </div>
 
-        <div class="balance-row">
-            <div class="balance-info">
-                <div class="balance-icon">🍊</div>
-                <div>
-                    <strong>FWG Tokens</strong>
-                    <small>Fruit War Gram</small>
-                </div>
-            </div>
-            <div class="balance-value fwg-value">0 FWG</div>
-        </div>
+  <div class="wallet-status" id="walletStatus">● Wallet not connected</div>
+  <button class="primary-btn" onclick="connectWallet()">CONNECT TON WALLET</button>
 
-    </div>
+  <div class="action-grid">
+   <button class="action-btn" onclick="walletAction('Deposit')">
+    <span>↓</span>DEPOSIT
+   </button>
+   <button class="action-btn" onclick="walletAction('Withdraw')">
+    <span>↑</span>WITHDRAW
+   </button>
+  </div>
 
-    <div class="profile-card">
+  <div class="minimum">
+   MINIMUM DEPOSIT: 0.1 TON<br>
+   MINIMUM WITHDRAW: 0.1 TON
+  </div>
+ </div>
 
-        <div class="section-label">TON WALLET</div>
+ <div class="profile-card">
+  <div class="section-label">SETTINGS</div>
+  <div class="settings-row">
+   <strong>♫ &nbsp; Background Music</strong>
+   <button class="toggle active" id="musicToggle" onclick="toggleMusic()"></button>
+  </div>
+ </div>
 
-        <div class="balance-row">
-            <div class="balance-info">
-                <div class="balance-icon">💎</div>
-                <div>
-                    <strong>Wallet Balance</strong>
-                    <small>Your TON wallet</small>
-                </div>
-            </div>
-            <div class="balance-value ton-value">-- TON</div>
-        </div>
-
-        <div class="balance-row">
-            <div class="balance-info">
-                <div class="balance-icon">🏦</div>
-                <div>
-                    <strong>Game TON</strong>
-                    <small>In-game TON balance</small>
-                </div>
-            </div>
-            <div class="balance-value ton-value">0 TON</div>
-        </div>
-
-        <div class="wallet-status" id="walletStatus">
-            ● Wallet not connected
-        </div>
-
-        <button class="primary-btn" onclick="connectWallet()">
-            🔗 CONNECT TON WALLET
-        </button>
-
-        <div class="action-grid">
-            <button class="action-btn" onclick="walletAction('Deposit')">
-                <span>⬇️</span>
-                DEPOSIT
-            </button>
-
-            <button class="action-btn" onclick="walletAction('Withdraw')">
-                <span>⬆️</span>
-                WITHDRAW
-            </button>
-        </div>
-
-        <div class="minimum">
-            MINIMUM DEPOSIT: 0.1 TON<br><br>
-            MINIMUM WITHDRAW: 0.1 TON
-        </div>
-
-    </div>
-
-    <div class="profile-card">
-
-        <div class="section-label">SETTINGS</div>
-
-        <div class="settings-row">
-            <strong>🎵 Background Music</strong>
-
-            <button
-                class="toggle active"
-                id="musicToggle"
-                onclick="toggleMusic()">
-            </button>
-        </div>
-
-    </div>
-
-    <div class="footer">
-        FRUIT WAR GRAM © 2026
-    </div>
-
+ <div class="footer">FRUIT WAR GRAM © 2026</div>
 </div>
 
 <script>
 const tg = window.Telegram.WebApp;
-
 tg.ready();
 tg.expand();
 
-function openProfile() {
-    document.getElementById("game").style.display = "none";
-    document.getElementById("profile").style.display = "block";
-    window.scrollTo(0,0);
+function openProfile(){
+ document.getElementById("game").style.display="none";
+ document.getElementById("profile").style.display="block";
+ window.scrollTo(0,0);
+}
+function closeProfile(){
+ document.getElementById("profile").style.display="none";
+ document.getElementById("game").style.display="block";
+ window.scrollTo(0,0);
+}
+function connectWallet(){
+ showMessage("TON wallet connection will be activated in a future update.");
+}
+function walletAction(action){
+ showMessage(action+" will be available after TON wallet integration.");
+}
+function toggleMusic(){
+ document.getElementById("musicToggle").classList.toggle("active");
+}
+function showMessage(message){
+ if(tg.showAlert) tg.showAlert(message);
+ else alert(message);
 }
 
-function closeProfile() {
-    document.getElementById("profile").style.display = "none";
-    document.getElementById("game").style.display = "block";
-    window.scrollTo(0,0);
-}
-
-function connectWallet() {
-    showMessage("TON wallet connection will be activated in a future update.");
-}
-
-function walletAction(action) {
-    showMessage(action + " will be available after TON wallet integration.");
-}
-
-function toggleMusic() {
-    const button = document.getElementById("musicToggle");
-    button.classList.toggle("active");
-}
-
-function showMessage(message) {
-    if (tg.showAlert) {
-        tg.showAlert(message);
-    } else {
-        alert(message);
-    }
-}
-
-const loadingImage = document.querySelector(".bg");
-
-const imageReady = new Promise(resolve => {
-    if (loadingImage.complete && loadingImage.naturalWidth > 0) {
-        resolve();
-        return;
-    }
-
-    loadingImage.addEventListener("load", resolve, {once:true});
-    loadingImage.addEventListener("error", resolve, {once:true});
+const loadingImage=document.querySelector(".bg");
+const imageReady=new Promise(resolve=>{
+ if(loadingImage.complete && loadingImage.naturalWidth>0) resolve();
+ else{
+  loadingImage.addEventListener("load",resolve,{once:true});
+  loadingImage.addEventListener("error",resolve,{once:true});
+ }
 });
-
-const pageReady = new Promise(resolve => {
-    if (document.readyState === "complete") {
-        resolve();
-    } else {
-        window.addEventListener("load", resolve, {once:true});
-    }
+const pageReady=new Promise(resolve=>{
+ if(document.readyState==="complete") resolve();
+ else window.addEventListener("load",resolve,{once:true});
 });
-
-Promise.all([imageReady, pageReady]).then(() => {
-
-    document.getElementById("status").textContent =
-        "WELCOME TO FRUIT WAR GRAM!";
-
-    setTimeout(() => {
-        const loading = document.getElementById("loading");
-
-        loading.style.opacity = "0";
-
-        setTimeout(() => {
-            loading.style.display = "none";
-            document.getElementById("game").style.display = "block";
-        }, 600);
-
-    }, 500);
-
+Promise.all([imageReady,pageReady]).then(()=>{
+ document.getElementById("status").textContent="WELCOME TO FRUIT WAR GRAM!";
+ setTimeout(()=>{
+  const loading=document.getElementById("loading");
+  loading.style.opacity="0";
+  setTimeout(()=>{
+   loading.style.display="none";
+   document.getElementById("game").style.display="block";
+  },600);
+ },500);
 });
 </script>
-
 </body>
 </html>
