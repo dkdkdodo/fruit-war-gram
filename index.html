@@ -33,7 +33,7 @@ button{font:inherit;cursor:pointer}
 
 #upgradeEffect{
  position:absolute;inset:0;z-index:20;pointer-events:none;display:none;
- background:radial-gradient(circle,rgba(255,218,100,.45),rgba(255,190,40,.10) 45%,transparent 75%);
+ background:radial-gradient(circle,rgba(255,218,100,.45),rgba(255,190,40,.10) 45%,transparent 75%)
 }
 #upgradeEffect.active{display:block;animation:goldFlash 2s ease-in-out}
 @keyframes goldFlash{
@@ -54,10 +54,7 @@ button{font:inherit;cursor:pointer}
  border:1px solid #d5a84a88;border-radius:13px;padding:9px 12px;
  font-size:12px;font-weight:bold;box-shadow:0 4px 14px #0008
 }
-.profile-avatar{
- width:49px;height:49px;border-radius:15px;border:2px solid #269cff;
- background:#102b48;overflow:hidden
-}
+.profile-avatar{width:49px;height:49px;border-radius:15px;border:2px solid #269cff;background:#102b48;overflow:hidden}
 .profile-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-hint{text-align:center;font-size:9px;color:#d8e7f5;margin-top:3px;text-shadow:0 2px 4px #000}
 
@@ -74,7 +71,6 @@ button{font:inherit;cursor:pointer}
  text-shadow:0 2px 4px #000;background:#08111dcc;
  border:1px solid #ffffff40;border-radius:8px;padding:3px 6px
 }
-
 #hut1{left:3%;top:39%;width:29%;height:16%}
 #hut2{left:35.5%;top:39%;width:29%;height:16%}
 #hut3{right:3%;top:39%;width:29%;height:16%}
@@ -85,30 +81,16 @@ button{font:inherit;cursor:pointer}
 #hut8{left:35.5%;top:69%;width:29%;height:16%}
 #hut9{right:3%;top:69%;width:29%;height:16%}
 
-/* MAIN HOUSE */
 #mainHouseClick{
- position:absolute;
- z-index:4;
- left:36%;
- top:13%;
- width:28%;
- height:13%;
- border:0;
- background:transparent;
+ position:absolute;z-index:4;left:36%;top:13%;width:28%;height:13%;
+ border:0;background:transparent
 }
 #upgradeButton{
- position:absolute;z-index:5;
- top:7%;left:50%;transform:translateX(-50%);
- padding:7px 14px;border:0;border-radius:8px;
- background:transparent;color:#fff;
- font-size:13px;font-weight:900;
- text-shadow:0 2px 5px #000,0 0 9px #000;
- white-space:nowrap
+ position:absolute;z-index:5;top:7%;left:50%;transform:translateX(-50%);
+ padding:7px 14px;border:0;border-radius:8px;background:transparent;color:#fff;
+ font-size:13px;font-weight:900;text-shadow:0 2px 5px #000,0 0 9px #000;white-space:nowrap
 }
-#upgradeButton small{
- display:block;font-size:10px;color:#fff;
- margin-top:4px;font-weight:bold
-}
+#upgradeButton small{display:block;font-size:10px;color:#fff;margin-top:4px;font-weight:bold}
 #upgradeButton:disabled{opacity:.65}
 #upgradeButton:active{transform:translateX(-50%) scale(.96)}
 
@@ -164,21 +146,14 @@ button{font:inherit;cursor:pointer}
 .page-heading{display:flex;align-items:center;gap:13px;margin:8px 0 25px}
 .page-title{font-size:21px;font-weight:900;letter-spacing:1px}
 .page-title small{display:block;color:#66839b;font-size:10px;letter-spacing:2px;margin-top:5px}
-.page-card{
- background:linear-gradient(145deg,#111922,#060a10);
- border:1px solid #31475a;border-radius:18px;padding:17px;margin-bottom:14px
-}
+.page-card{background:linear-gradient(145deg,#111922,#060a10);border:1px solid #31475a;border-radius:18px;padding:17px;margin-bottom:14px}
 
 /* MAIN HOUSE MENU */
-.house-menu-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:13px
-}
+.house-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .house-menu-card{
  min-height:115px;border:1px solid #38536a;border-radius:17px;
- background:linear-gradient(145deg,#151f2b,#05090f);
- color:#fff;text-align:left;padding:17px;
- box-shadow:0 8px 22px #0006;
+ background:linear-gradient(145deg,#151f2b,#05090f);color:#fff;text-align:left;
+ padding:17px;box-shadow:0 8px 22px #0006;
  display:flex;flex-direction:column;justify-content:space-between
 }
 .house-menu-card:active{transform:scale(.98)}
@@ -188,99 +163,100 @@ button{font:inherit;cursor:pointer}
 .house-menu-card.disabled:active{transform:none}
 
 /* SHOP */
-.shop-pack-image{
- width:100%;height:190px;object-fit:contain;
- background:#080e16;border-radius:14px;margin-bottom:15px
-}
-.shop-price{
- display:flex;justify-content:space-between;align-items:center;
- padding:12px 0;border-top:1px solid #ffffff15;
- border-bottom:1px solid #ffffff15;margin:12px 0
-}
+.shop-pack-image{width:100%;height:190px;object-fit:contain;background:#080e16;border-radius:14px;margin-bottom:15px}
+.shop-price{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #ffffff15;border-bottom:1px solid #ffffff15;margin:12px 0}
 .shop-price strong{color:#f0c36b}
-.buy-button{
- width:100%;padding:15px;border:1px solid #d9a84c;
- border-radius:13px;background:linear-gradient(#986020,#4b2d0d);
- color:#fff;font-weight:900
-}
+.buy-button{width:100%;padding:15px;border:1px solid #d9a84c;border-radius:13px;background:linear-gradient(#986020,#4b2d0d);color:#fff;font-weight:900}
 .buy-button:disabled{opacity:.5}
 
 /* COLLECTION */
 .menu-option{
- width:100%;display:flex;align-items:center;gap:15px;
- padding:16px;border-radius:16px;border:1px solid #34495c;
- background:linear-gradient(120deg,#172533,#080d14);
+ width:100%;display:flex;align-items:center;gap:15px;padding:16px;
+ border-radius:16px;border:1px solid #34495c;background:linear-gradient(120deg,#172533,#080d14);
  color:white;text-align:left;margin-bottom:12px
 }
-.menu-icon{
- width:55px;height:55px;border-radius:13px;background:#1b3041;
- display:grid;place-items:center;font-size:28px;flex-shrink:0
-}
+.menu-icon{width:55px;height:55px;border-radius:13px;background:#1b3041;display:grid;place-items:center;font-size:28px;flex-shrink:0}
 .menu-option strong{font-size:14px;display:block}
 .menu-option small{display:block;color:#8196a8;font-size:10px;margin-top:6px}
 .menu-arrow{margin-left:auto;color:#e7ad4c;font-size:22px}
-.pack-image{
- width:100%;height:190px;object-fit:contain;border-radius:15px;
- background:#0a111a;margin-bottom:15px
-}
-.pack-button{
- width:100%;border:1px solid #d9a84c;border-radius:15px;
- padding:14px;background:linear-gradient(#8d551e,#3e260f);
- color:#fff;font-weight:900;text-align:left
-}
+.pack-image{width:100%;height:190px;object-fit:contain;border-radius:15px;background:#0a111a;margin-bottom:15px}
+.pack-button{width:100%;border:1px solid #d9a84c;border-radius:15px;padding:14px;background:linear-gradient(#8d551e,#3e260f);color:#fff;font-weight:900;text-align:left}
 .pack-button small{display:block;color:#f4ce83;font-size:10px;margin-top:5px}
 .fruit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
-.fruit-button{
- min-height:125px;border:1px solid #33495d;border-radius:17px;
- background:linear-gradient(145deg,#172330,#080d13);
- color:#fff;padding:13px;display:flex;flex-direction:column;
- align-items:center;justify-content:center;gap:8px
-}
+.fruit-button{min-height:125px;border:1px solid #33495d;border-radius:17px;background:linear-gradient(145deg,#172330,#080d13);color:#fff;padding:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .fruit-emoji{font-size:38px}
 .fruit-button strong{font-size:12px;letter-spacing:1px}
 .fruit-button small{font-size:9px;color:#8fa4b5}
 .card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.collect-card{
- position:relative;min-width:0;border:1px solid #405368;
- border-radius:12px;background:#101923;overflow:hidden;aspect-ratio:3/4
-}
+.collect-card{position:relative;min-width:0;border:1px solid #405368;border-radius:12px;background:#101923;overflow:hidden;aspect-ratio:3/4}
 .collect-card img{width:100%;height:100%;object-fit:cover;display:block}
 .collect-card.locked img{filter:brightness(.18) grayscale(.8)}
-.lock-layer{
- position:absolute;inset:0;display:flex;align-items:center;
- justify-content:center;flex-direction:column;gap:5px;
- background:#0005;font-size:23px
-}
+.lock-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;background:#0005;font-size:23px}
 .lock-layer small{font-size:8px;font-weight:bold;letter-spacing:1px}
-.card-count{
- position:absolute;top:5px;right:5px;z-index:3;
- background:#f0b84c;color:#201303;border:1px solid #ffe6a0;
- border-radius:8px;padding:4px 6px;font-size:10px;font-weight:900
-}
-.card-caption{
- position:absolute;bottom:0;left:0;right:0;text-align:center;
- background:linear-gradient(transparent,#000e);padding:16px 2px 6px;
- font-size:9px;font-weight:bold
-}
+.card-count{position:absolute;top:5px;right:5px;z-index:3;background:#f0b84c;color:#201303;border:1px solid #ffe6a0;border-radius:8px;padding:4px 6px;font-size:10px;font-weight:900}
+.card-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;background:linear-gradient(transparent,#000e);padding:16px 2px 6px;font-size:9px;font-weight:bold}
 .collection-note{color:#7890a4;font-size:10px;text-align:center;line-height:1.7;margin:15px 0}
 
 /* FUSION */
-.fusion-screen{
- display:none;max-width:480px;min-height:100vh;margin:auto;
- position:relative;background:#030609;overflow:hidden
-}
+.fusion-screen{display:none;max-width:480px;min-height:100vh;margin:auto;position:relative;background:#030609;overflow:hidden}
 .fusion-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
 .fusion-content{position:relative;z-index:2;padding:20px;min-height:100vh}
 .fusion-title{text-align:center;font-size:23px;font-weight:900;margin:20px 0;text-shadow:0 3px 8px #000}
 .fusion-slots{display:flex;justify-content:center;gap:15px;margin-top:90px}
-.fusion-slot{
- width:42%;height:170px;border:2px dashed #e5bb64;
- border-radius:17px;background:#07111dcc;
- display:grid;place-items:center;text-align:center;color:#f4d18a
-}
+.fusion-slot{width:42%;height:170px;border:2px dashed #e5bb64;border-radius:17px;background:#07111dcc;display:grid;place-items:center;text-align:center;color:#f4d18a}
 .fusion-slot span{font-size:36px;display:block;margin-bottom:8px}
 .fusion-info{background:#07111ddd;border:1px solid #e1b65a;border-radius:15px;padding:17px;margin-top:35px;text-align:center;font-size:12px;line-height:1.8}
 .fusion-info button{width:100%;padding:13px;border:1px solid #e5bd65;border-radius:12px;background:#67400f;color:#fff;font-weight:bold;margin-top:15px}
+
+/* PACK OPENING */
+#packOpening{
+ display:none;position:fixed;inset:0;z-index:300;
+ background:#02060df2;align-items:center;justify-content:center;
+ padding:20px;text-align:center;overflow-y:auto
+}
+#packOpening.active{display:flex}
+.pack-opening-content{width:100%;max-width:360px;padding:25px 0}
+.pack-opening-title{font-size:23px;font-weight:900;color:#ffd477;margin-bottom:25px;text-shadow:0 0 18px #ffad35}
+.opening-pack{width:180px;height:180px;object-fit:contain;margin:10px auto 25px;animation:packShake .7s infinite alternate}
+@keyframes packShake{from{transform:rotate(-5deg) scale(.96)}to{transform:rotate(5deg) scale(1.04)}}
+.opening-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:20px}
+.opening-card{opacity:0;transform:translateY(35px) scale(.7);border:2px solid #d7a94d;border-radius:12px;overflow:hidden;position:relative;animation:cardReveal .65s forwards;box-shadow:0 0 22px #ffcb5b88;min-width:0}
+.opening-card img{width:100%;display:block}
+.opening-card small{display:block;background:#080e17;padding:7px 2px;font-size:9px;font-weight:bold;color:#ffd77e}
+@keyframes cardReveal{to{opacity:1;transform:translateY(0) scale(1)}}
+.opening-message{font-size:12px;color:#b9c9d8;margin-top:20px}
+#packContinue{display:none;width:100%;padding:14px;margin-top:22px;border:1px solid #f5ca72;border-radius:13px;background:linear-gradient(#a66b22,#51300c);color:white;font-weight:900}
+
+/* CARD DETAIL */
+#cardDetail{
+ display:none;position:fixed;inset:0;z-index:310;
+ background:#02050bf5;align-items:center;justify-content:center;padding:20px
+}
+#cardDetail.active{display:flex}
+.detail-content{width:100%;max-width:330px;text-align:center}
+.detail-stage{position:relative;width:230px;margin:auto;display:flex;align-items:center;justify-content:center;min-height:330px}
+.detail-card{position:relative;z-index:3;width:190px;border:2px solid #fff;border-radius:17px;overflow:hidden;box-shadow:0 0 25px #ffffff55}
+.detail-card img{width:100%;display:block}
+.detail-effect{position:absolute;inset:-40px;z-index:1;border-radius:50%;pointer-events:none;animation:effectPulse 2s infinite alternate}
+@keyframes effectPulse{from{transform:scale(.85);opacity:.45}to{transform:scale(1.15);opacity:1}}
+.effect-common{background:radial-gradient(circle,#d9f5ff66,transparent 65%)}
+.effect-rare{background:radial-gradient(circle,#168bff88,transparent 65%)}
+.effect-epic{background:radial-gradient(circle,#a52cff88,transparent 65%)}
+.effect-legendary{background:radial-gradient(circle,#ffbd3288,transparent 65%)}
+.effect-diamond{background:radial-gradient(circle,#8ffaff99,transparent 65%)}
+.effect-mythic{background:radial-gradient(circle,#ff4b1888,transparent 65%)}
+.detail-particles{position:absolute;inset:-20px;z-index:2;pointer-events:none;overflow:hidden}
+.detail-particles span{position:absolute;width:7px;height:7px;border-radius:50%;background:white;box-shadow:0 0 12px currentColor;animation:particleFloat 2s infinite ease-in-out}
+.detail-particles span:nth-child(1){left:10%;top:20%}
+.detail-particles span:nth-child(2){left:80%;top:15%;animation-delay:.3s}
+.detail-particles span:nth-child(3){left:20%;top:70%;animation-delay:.6s}
+.detail-particles span:nth-child(4){left:85%;top:75%;animation-delay:.9s}
+.detail-particles span:nth-child(5){left:50%;top:5%;animation-delay:1.2s}
+@keyframes particleFloat{0%,100%{transform:translateY(0) scale(.6);opacity:.3}50%{transform:translateY(-22px) scale(1.5);opacity:1}}
+.detail-rarity{font-size:22px;font-weight:900;margin-top:15px}
+.detail-name{font-size:13px;color:#a9bdcf;margin-top:8px}
+.detail-count{font-size:12px;color:#f5ca72;margin-top:8px}
+.detail-close{width:100%;padding:13px;margin-top:20px;border:1px solid #7893aa;border-radius:12px;background:#101c29;color:#fff;font-weight:bold}
 
 #notice{
  position:fixed;z-index:200;left:50%;bottom:25px;transform:translateX(-50%);
@@ -419,28 +395,13 @@ button{font:inherit;cursor:pointer}
   <button class="back-btn" onclick="showVillage()">‹</button>
   <div class="page-title">MAIN HOUSE<small>FRUIT WAR GRAM</small></div>
  </div>
-
  <div class="house-menu-grid">
-  <button class="house-menu-card" onclick="showMyCards()">
-   <strong>MY CARDS</strong>
-   <small>YOUR CARD INVENTORY</small>
-  </button>
-  <button class="house-menu-card" onclick="showCollection()">
-   <strong>COLLECTION</strong>
-   <small>EXPLORE YOUR PACKS</small>
-  </button>
-  <button class="house-menu-card disabled" onclick="comingSoon()">
-   <strong>COMING SOON</strong><small>NEW FEATURE</small>
-  </button>
-  <button class="house-menu-card disabled" onclick="comingSoon()">
-   <strong>COMING SOON</strong><small>NEW FEATURE</small>
-  </button>
-  <button class="house-menu-card disabled" onclick="comingSoon()">
-   <strong>COMING SOON</strong><small>NEW FEATURE</small>
-  </button>
-  <button class="house-menu-card disabled" onclick="comingSoon()">
-   <strong>COMING SOON</strong><small>NEW FEATURE</small>
-  </button>
+  <button class="house-menu-card" onclick="showMyCards()"><strong>MY CARDS</strong><small>YOUR CARD INVENTORY</small></button>
+  <button class="house-menu-card" onclick="showCollection()"><strong>COLLECTION</strong><small>EXPLORE YOUR PACKS</small></button>
+  <button class="house-menu-card disabled" onclick="comingSoon()"><strong>COMING SOON</strong><small>NEW FEATURE</small></button>
+  <button class="house-menu-card disabled" onclick="comingSoon()"><strong>COMING SOON</strong><small>NEW FEATURE</small></button>
+  <button class="house-menu-card disabled" onclick="comingSoon()"><strong>COMING SOON</strong><small>NEW FEATURE</small></button>
+  <button class="house-menu-card disabled" onclick="comingSoon()"><strong>COMING SOON</strong><small>NEW FEATURE</small></button>
  </div>
 </div>
 
@@ -471,15 +432,11 @@ button{font:inherit;cursor:pointer}
   <button class="back-btn" onclick="showVillage()">‹</button>
   <div class="page-title">CARD SHOP<small>BUY YOUR CARD PACKS</small></div>
  </div>
-
  <div class="page-card">
   <img class="shop-pack-image" src="first-fruit-pack.jpg" alt="First Fruit Pack">
   <h3>FIRST FRUIT</h3>
   <p class="collection-note">A pack containing five fruit collections.</p>
-  <div class="shop-price">
-   <span>PRICE</span>
-   <strong>1,000 COINS</strong>
-  </div>
+  <div class="shop-price"><span>PRICE</span><strong>1,000 COINS</strong></div>
   <button class="buy-button" id="buyFirstFruit" onclick="buyFirstFruit()">BUY PACK</button>
  </div>
 </div>
@@ -490,23 +447,12 @@ button{font:inherit;cursor:pointer}
   <button class="back-btn" onclick="showCollection()">‹</button>
   <div class="page-title">FIRST FRUIT<small>CHOOSE A FRUIT</small></div>
  </div>
-
  <div class="fruit-grid">
-  <button class="fruit-button" onclick="showCarrotCards()">
-   <span class="fruit-emoji">🥕</span><strong>CARROT</strong><small>18 CARD VARIANTS</small>
-  </button>
-  <button class="fruit-button" onclick="comingFruit('CUCUMBER')">
-   <span class="fruit-emoji">🥒</span><strong>CUCUMBER</strong><small>CARDS COMING SOON</small>
-  </button>
-  <button class="fruit-button" onclick="comingFruit('KIWI')">
-   <span class="fruit-emoji">🥝</span><strong>KIWI</strong><small>CARDS COMING SOON</small>
-  </button>
-  <button class="fruit-button" onclick="comingFruit('TOMATO')">
-   <span class="fruit-emoji">🍅</span><strong>TOMATO</strong><small>CARDS COMING SOON</small>
-  </button>
-  <button class="fruit-button" onclick="comingFruit('WATERMELON')" style="grid-column:1/-1">
-   <span class="fruit-emoji">🍉</span><strong>WATERMELON</strong><small>CARDS COMING SOON</small>
-  </button>
+  <button class="fruit-button" onclick="showCarrotCards()"><span class="fruit-emoji">🥕</span><strong>CARROT</strong><small>18 CARD VARIANTS</small></button>
+  <button class="fruit-button" onclick="comingFruit('CUCUMBER')"><span class="fruit-emoji">🥒</span><strong>CUCUMBER</strong><small>CARDS COMING SOON</small></button>
+  <button class="fruit-button" onclick="comingFruit('KIWI')"><span class="fruit-emoji">🥝</span><strong>KIWI</strong><small>CARDS COMING SOON</small></button>
+  <button class="fruit-button" onclick="comingFruit('TOMATO')"><span class="fruit-emoji">🍅</span><strong>TOMATO</strong><small>CARDS COMING SOON</small></button>
+  <button class="fruit-button" onclick="comingFruit('WATERMELON')" style="grid-column:1/-1"><span class="fruit-emoji">🍉</span><strong>WATERMELON</strong><small>CARDS COMING SOON</small></button>
  </div>
 </div>
 
@@ -541,6 +487,36 @@ button{font:inherit;cursor:pointer}
  </div>
 </div>
 
+<!-- PACK OPENING WINDOW -->
+<div id="packOpening">
+ <div class="pack-opening-content">
+  <div class="pack-opening-title">FIRST FRUIT PACK</div>
+  <img class="opening-pack" id="openingPackImage" src="first-fruit-pack.jpg" alt="Pack">
+  <div id="openingStatus" class="opening-message">OPENING YOUR PACK...</div>
+  <div class="opening-cards" id="openingCards"></div>
+  <button id="packContinue" onclick="closePackOpening()">CONTINUE</button>
+ </div>
+</div>
+
+<!-- CARD DETAIL WINDOW -->
+<div id="cardDetail">
+ <div class="detail-content">
+  <div class="detail-stage">
+   <div class="detail-effect" id="detailEffect"></div>
+   <div class="detail-particles">
+    <span></span><span></span><span></span><span></span><span></span>
+   </div>
+   <div class="detail-card">
+    <img id="detailCardImage" src="" alt="Card">
+   </div>
+  </div>
+  <div class="detail-rarity" id="detailRarity"></div>
+  <div class="detail-name" id="detailName"></div>
+  <div class="detail-count" id="detailCount"></div>
+  <button class="detail-close" onclick="closeCardDetail()">CLOSE</button>
+ </div>
+</div>
+
 <div id="notice"></div>
 
 <script>
@@ -569,12 +545,9 @@ try{
 
 function saveGame(){
  try{
-  localStorage.setItem('fwgSave',JSON.stringify({
-   level,coins,firstFruitPacks
-  }));
+  localStorage.setItem('fwgSave',JSON.stringify({level,coins,firstFruitPacks}));
  }catch(e){}
 }
-
 if(receivedWelcomeGift)saveGame();
 
 function message(t){
@@ -586,130 +559,172 @@ function message(t){
 }
 
 /* NAVIGATION */
-const allPages=[
- 'game','profile','mainHousePage','myCardsPage','collectionPage',
- 'cardShopPage','fruitsPage','carrotCardsPage','fusionPage'
-];
+const allPages=['game','profile','mainHousePage','myCardsPage','collectionPage','cardShopPage','fruitsPage','carrotCardsPage','fusionPage'];
 
 function hideAllPages(){
  allPages.forEach(id=>document.getElementById(id).style.display='none');
 }
-
 function showVillage(){
  hideAllPages();
  document.getElementById('game').style.display='block';
  scrollTo(0,0);
 }
-
 function openMainHouse(){
  hideAllPages();
  document.getElementById('mainHousePage').style.display='block';
  scrollTo(0,0);
 }
-
 function showMyCards(){
  hideAllPages();
  document.getElementById('myCardsPage').style.display='block';
  renderMyCards();
  scrollTo(0,0);
 }
-
 function showCollection(){
  hideAllPages();
  document.getElementById('collectionPage').style.display='block';
  renderCollection();
  scrollTo(0,0);
 }
-
 function showCardShop(){
  hideAllPages();
  document.getElementById('cardShopPage').style.display='block';
  scrollTo(0,0);
 }
-
-/* COLLECTION IS VIEW-ONLY: NO SHOP REDIRECT */
 function showFirstFruit(){
  hideAllPages();
  document.getElementById('fruitsPage').style.display='block';
  scrollTo(0,0);
 }
-
 function showCarrotCards(){
  hideAllPages();
  document.getElementById('carrotCardsPage').style.display='block';
  renderCarrotCards();
  scrollTo(0,0);
 }
-
 function showFusion(){
  hideAllPages();
  document.getElementById('fusionPage').style.display='block';
  scrollTo(0,0);
 }
-
 function comingSoon(){message('This feature is coming soon!');}
 function comingFruit(name){message(name+' cards will be added soon!');}
+
 /* PROFILE */
 function openProfile(){
-hideAllPages();
-document.getElementById('profile').style.display='block';
-scrollTo(0,0);
+ hideAllPages();
+ document.getElementById('profile').style.display='block';
+ scrollTo(0,0);
 }
 
 /* COLLECTION INVENTORY */
 const rarities=[
-{name:'COMMON',stars:1},{name:'COMMON',stars:2},{name:'COMMON',stars:3},
-{name:'RARE',stars:1},{name:'RARE',stars:2},{name:'RARE',stars:3},
-{name:'EPIC',stars:1},{name:'EPIC',stars:2},{name:'EPIC',stars:3},
-{name:'LEGENDARY',stars:1},{name:'LEGENDARY',stars:2},{name:'LEGENDARY',stars:3},
-{name:'DIAMOND',stars:1},{name:'DIAMOND',stars:2},{name:'DIAMOND',stars:3},
-{name:'MYTHIC',stars:1},{name:'MYTHIC',stars:2},{name:'MYTHIC',stars:3}
+ {name:'COMMON',stars:1},{name:'COMMON',stars:2},{name:'COMMON',stars:3},
+ {name:'RARE',stars:1},{name:'RARE',stars:2},{name:'RARE',stars:3},
+ {name:'EPIC',stars:1},{name:'EPIC',stars:2},{name:'EPIC',stars:3},
+ {name:'LEGENDARY',stars:1},{name:'LEGENDARY',stars:2},{name:'LEGENDARY',stars:3},
+ {name:'DIAMOND',stars:1},{name:'DIAMOND',stars:2},{name:'DIAMOND',stars:3},
+ {name:'MYTHIC',stars:1},{name:'MYTHIC',stars:2},{name:'MYTHIC',stars:3}
 ];
 
 let cardInventory={};
 try{
-cardInventory=JSON.parse(localStorage.getItem('fwgCards'))||{};
-}catch(e){
-cardInventory={};
-}
+ cardInventory=JSON.parse(localStorage.getItem('fwgCards'))||{};
+}catch(e){cardInventory={};}
 
 function saveCards(){
-try{
-localStorage.setItem('fwgCards',JSON.stringify(cardInventory));
-}catch(e){}
+ try{localStorage.setItem('fwgCards',JSON.stringify(cardInventory));}
+ catch(e){}
 }
 
 function cardFile(index){
-const item=rarities[index];
-return 'carrot-'+item.name.toLowerCase()+'-'+item.stars+'.jpg';
+ const item=rarities[index];
+ return 'carrot-'+item.name.toLowerCase()+'-'+item.stars+'.jpg';
 }
 
-/* PACK PURCHASE */
+/* PACK PURCHASE + OPENING */
+let packOpening=false;
+let packTimers=[];
+
+function clearPackTimers(){
+ packTimers.forEach(timer=>clearTimeout(timer));
+ packTimers=[];
+}
+
 function buyFirstFruit(){
-const price=1000;
+ const price=1000;
 
-if(coins<price){
-message('You need '+(price-coins).toLocaleString()+' more coins!');
-return;
-}
+ if(packOpening)return;
 
-coins-=price;
-firstFruitPacks++;
-
-cardInventory['carrot-common-1'] =
-(cardInventory['carrot-common-1'] || 0) + 3;
-
-saveGame();
-saveCards();
-
-updateGameUI();
-renderCollection();
-renderMyCards();
-
-message('FIRST FRUIT pack purchased! You received 3 Common 1 Carrot cards!');
+ if(coins<price){
+  message('You need '+(price-coins).toLocaleString()+' more coins!');
+  return;
  }
 
-/* ALWAYS SHOW THE PACK IN COLLECTION, EVEN IF NOT OWNED */
+ coins-=price;
+ firstFruitPacks++;
+
+ const key='carrot-common-1';
+ cardInventory[key]=(Number(cardInventory[key])||0)+3;
+
+ saveGame();
+ saveCards();
+ updateGameUI();
+ renderCollection();
+ renderMyCards();
+
+ packOpening=true;
+
+ const modal=document.getElementById('packOpening');
+ const cards=document.getElementById('openingCards');
+ const status=document.getElementById('openingStatus');
+ const button=document.getElementById('packContinue');
+ const packImage=document.getElementById('openingPackImage');
+
+ cards.innerHTML='';
+ button.style.display='none';
+ packImage.style.display='block';
+ status.textContent='YOUR PACK IS OPENING...';
+ modal.classList.add('active');
+
+ packTimers.push(setTimeout(()=>{
+  packImage.style.display='none';
+  status.textContent='YOUR THREE CARDS ARE HERE!';
+
+  for(let i=0;i<3;i++){
+   packTimers.push(setTimeout(()=>{
+    const card=document.createElement('div');
+    card.className='opening-card';
+
+    const img=document.createElement('img');
+    img.src='carrot-common-1.jpg';
+    img.alt='Carrot Common 1';
+
+    const label=document.createElement('small');
+    label.textContent='CARROT · COMMON ★';
+
+    card.append(img,label);
+    cards.appendChild(card);
+
+    if(i===2){
+     packTimers.push(setTimeout(()=>{
+      button.style.display='block';
+      status.textContent='YOU RECEIVED 3 CARDS!';
+     },700));
+    }
+   },i*750));
+  }
+ },1000));
+}
+
+function closePackOpening(){
+ clearPackTimers();
+ document.getElementById('packOpening').classList.remove('active');
+ packOpening=false;
+ renderMyCards();
+}
+
+/* COLLECTION DISPLAY */
 function renderCollection(){
  const box=document.getElementById('collectionPacks');
  box.innerHTML='';
@@ -771,10 +786,12 @@ function renderCarrotCards(){
   caption.className='card-caption';
   caption.textContent=item.name+' '+'★'.repeat(item.stars);
   card.appendChild(caption);
+
   grid.appendChild(card);
  });
 }
 
+/* MY CARDS */
 function renderMyCards(){
  const content=document.getElementById('myCardsContent');
  const owned=Object.keys(cardInventory).filter(key=>Number(cardInventory[key])>0);
@@ -795,8 +812,12 @@ function renderMyCards(){
   const stars=Number(parts[2]);
   const count=Number(cardInventory[key])||0;
 
-  const card=document.createElement('div');
+  const card=document.createElement('button');
   card.className='collect-card';
+  card.style.padding='0';
+  card.style.cursor='pointer';
+  card.setAttribute('aria-label','View '+rarity+' carrot card');
+  card.onclick=()=>openCardDetail(key);
 
   const img=document.createElement('img');
   img.src='carrot-'+rarity+'-'+stars+'.jpg';
@@ -813,6 +834,63 @@ function renderMyCards(){
   card.append(img,badge,caption);
   grid.appendChild(card);
  });
+}
+
+/* CARD DETAIL ANIMATIONS */
+function openCardDetail(key){
+ const parts=key.split('-');
+ if(parts.length!==3)return;
+
+ const rarity=parts[1];
+ const stars=Number(parts[2]);
+ const count=Number(cardInventory[key])||0;
+
+ if(count<=0)return;
+
+ const names={
+  common:'COMMON',
+  rare:'RARE',
+  epic:'EPIC',
+  legendary:'LEGENDARY',
+  diamond:'DIAMOND',
+  mythic:'MYTHIC'
+ };
+
+ const effectClasses={
+  common:'effect-common',
+  rare:'effect-rare',
+  epic:'effect-epic',
+  legendary:'effect-legendary',
+  diamond:'effect-diamond',
+  mythic:'effect-mythic'
+ };
+
+ const effect=document.getElementById('detailEffect');
+ effect.className='detail-effect '+(effectClasses[rarity]||'effect-common');
+
+ document.getElementById('detailCardImage').src='carrot-'+rarity+'-'+stars+'.jpg';
+ document.getElementById('detailRarity').textContent=names[rarity]||rarity.toUpperCase();
+ document.getElementById('detailName').textContent='CARROT · '+stars+' STAR';
+ document.getElementById('detailCount').textContent='OWNED: ×'+count;
+
+ const colors={
+  common:'#d9f5ff',
+  rare:'#249bff',
+  epic:'#c05cff',
+  legendary:'#ffc34d',
+  diamond:'#8ffaff',
+  mythic:'#ff572d'
+ };
+
+ document.querySelectorAll('.detail-particles span').forEach(p=>{
+  p.style.color=colors[rarity]||'#ffffff';
+ });
+
+ document.getElementById('cardDetail').classList.add('active');
+}
+
+function closeCardDetail(){
+ document.getElementById('cardDetail').classList.remove('active');
 }
 
 /* HUTS */
@@ -867,6 +945,7 @@ function upgradeHouse(){
  }
 
  upgrading=true;
+
  const button=document.getElementById('upgradeButton');
  const effect=document.getElementById('upgradeEffect');
 
