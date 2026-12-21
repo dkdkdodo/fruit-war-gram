@@ -36,8 +36,6 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 #hut4{left:2%;top:54%;width:29%;height:16%}#hut5{left:35.5%;top:54%;width:29%;height:16%}#hut6{right:2%;top:54%;width:29%;height:16%}
 #hut7{left:3%;top:69%;width:29%;height:16%}#hut8{left:35.5%;top:69%;width:29%;height:16%}#hut9{right:3%;top:69%;width:29%;height:16%}
 #mainHouseClick{position:absolute;z-index:8;left:36%;top:19%;width:28%;height:13%;border:0;background:transparent;touch-action:manipulation}
-#upgradeButton{position:absolute;z-index:5;top:7%;left:50%;transform:translateX(-50%);padding:7px 14px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:13px;font-weight:900;text-shadow:0 2px 5px #000;white-space:nowrap}
-#upgradeButton small{display:block;font-size:10px;margin-top:4px}
 .bottom-bar{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:94%;display:flex;justify-content:space-around;background:#07111be8;border:1px solid #ffffff38;border-radius:15px;padding:10px 4px;font-size:10px}
 .bottom-bar button{border:0;background:transparent;color:#fff;font-weight:bold}.bottom-bar span{display:block;font-size:18px;margin-bottom:3px}
 .subpage,.fusion-screen{display:none;max-width:480px;min-height:100vh;margin:auto;padding:20px;background:#030609;position:relative;overflow:hidden;isolation:isolate}
@@ -134,18 +132,11 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .snowflake{position:absolute;top:-18px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #d9f4ff;opacity:.9;animation:snowFall linear infinite}
 @keyframes snowFall{0%{transform:translate3d(0,-15px,0) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translate3d(var(--drift),360px,0) rotate(360deg);opacity:0}}
 .rarity-aura{position:absolute;inset:-20px;border-radius:50%;filter:blur(10px);opacity:.55;animation:effectPulse 1.7s infinite alternate;pointer-events:none}
-/* Upgrade-village overlay is separate from card fusion. */
-#villageUpgradeAnimation{display:none;position:fixed;inset:0;z-index:550;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle,#d9b65b,#08111df5 70%)}
-#villageUpgradeAnimation.active{display:flex;animation:villageFlash .8s ease both}
-#villageUpgradeAnimation .upgrade-box{width:100%;max-width:340px;padding:28px 18px;border:1px solid #ffe39a;border-radius:24px;background:#08111ddd;box-shadow:0 0 45px #ffd47788}
-#villageUpgradeAnimation h2{font-size:25px;color:#ffe39a;text-shadow:0 0 18px #ffd477;margin-bottom:12px}
-#villageUpgradeAnimation p{color:#fff;font-size:13px}
-@keyframes villageFlash{0%{opacity:0;transform:scale(1.08)}25%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
-
 @media(max-height:740px){#village{min-height:640px}.hut{height:14%}#hut7,#hut8,#hut9{top:68%}}
 </style>
 </head>
 <body>
+
 <div id="loading">
  <img src="https://dkdkdodo.github.io/fruit-war-gram/loading.jpg" alt="">
  <div class="loading-content"><div class="title">FRUIT WAR GRAM</div><div class="status">ENTERING THE FRUIT WORLD...</div><div class="progress"><div class="progress-bar"></div></div>
@@ -156,7 +147,6 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  <img class="village-bg" id="villageBg" src="village-lv1.jpg" alt="">
  <div class="game-top"><div class="wallet-pill">COINS: <b id="coins">0</b> &nbsp; FWG: <b id="fwg">0</b></div>
  <div><button class="profile-avatar" onclick="openProfile()"><img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt=""></button><div class="profile-hint">PROFILE</div></div></div>
- <button id="upgradeButton" onclick="upgradeHouse()">VILLAGE LV <span id="level">1</span> · UPGRADE<small id="upgradeCost">100 COINS</small></button>
  <button id="mainHouseClick" onclick="openMainHouse()" aria-label="Main house"></button>
  <button class="hut" id="hut1" onclick="openHut(1)"><img src="hut1.png"><span class="hut-label">FUSION</span></button>
  <button class="hut" id="hut2" onclick="openHut(2)"><img src="hut2.png"><span class="hut-label">BATTLE</span></button>
@@ -213,9 +203,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 <div id="packOpening"><div class="pack-opening-content"><h2 style="color:#ffd477">FIRST FRUIT PACK</h2><img class="opening-pack" src="first-fruit-pack.jpg" alt=""><p id="openingStatus">YOU RECEIVED 3 COMMON CARDS!</p><div class="opening-cards" id="openingCards"></div><button class="gold-button" id="packContinue" onclick="closePackOpening()">CONTINUE</button></div></div>
 <div id="cardDetail"><div class="detail-content"><div class="detail-stage"><div class="detail-effect" id="detailEffect"></div><div class="detail-card"><img id="detailCardImage" src="" alt=""><div id="detailSnow"></div></div></div><div class="detail-rarity" id="detailRarity"></div><div class="detail-name" id="detailName"></div><div class="detail-count" id="detailCount"></div><button class="detail-close" onclick="closeCardDetail()">CLOSE</button></div></div>
 <div id="upgradeAnimation"><div class="upgrade-scene"><h2 id="upgradeAnimationTitle">CARD UPGRADE</h2><div class="upgrade-cards" id="upgradeSourceCards"></div><div class="upgrade-light"></div><img class="upgrade-result" id="upgradeResultImage" style="display:none" alt=""><div class="upgrade-message" id="upgradeMessage"></div></div></div>
-<div id="villageUpgradeAnimation"><div class="upgrade-box"><h2>VILLAGE UPGRADED!</h2><p id="villageUpgradeText">Your village has reached a new level.</p></div></div>
 <div id="notice"></div>
-
 <script>
 "use strict";
 const tg=window.Telegram?.WebApp||null;if(tg){tg.ready();tg.expand();}
@@ -226,7 +214,6 @@ let cardInventory=readJSON(CARDS_KEY,{});
 gameSave.level=Math.min(10,Math.max(1,Number(gameSave.level)||1));
 gameSave.coins=Math.max(0,Number(gameSave.coins)||0);
 gameSave.firstFruitPacks=Math.max(0,Number(gameSave.firstFruitPacks)||0);
-const costs=[0,100,500,4000,10000,40000,100000,1000000,15000000,100000000];
 const rarityNames=["common","rare","epic","legendary","diamond","mythic"];
 const rarityLabels=["COMMON","RARE","EPIC","LEGENDARY","DIAMOND","MYTHIC"];
 const fusionCosts=[100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,10000000,100000000,500000000];
@@ -247,24 +234,16 @@ function showCarrotCards(){showPage("carrotCardsPage");renderCarrotCards()}
 function comingSoon(){message("This feature is coming soon!")}
 function comingFruit(name){message(name+" cards are coming soon!")}
 function openHut(n){if(n===1)showFusion();else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
+
+/* Village background is permanently fixed to level 1. */
 function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
- const level=document.getElementById("level"),cost=document.getElementById("upgradeCost"),bg=document.getElementById("villageBg"),btn=document.getElementById("upgradeButton");
- if(level)level.textContent=gameSave.level;
- if(cost)cost.textContent=gameSave.level>=10?"MAX LEVEL":costs[gameSave.level].toLocaleString()+" COINS";
- if(bg)bg.src=`village-lv${gameSave.level}.jpg`;
- if(btn)btn.disabled=gameSave.level>=10||gameSave.coins<costs[gameSave.level];
+ const bg=document.getElementById("villageBg");
+ if(bg)bg.src="village-lv1.jpg";
  const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg");
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();if(pf)pf.textContent="0";
 }
-function upgradeHouse(){
- if(gameSave.level>=10){message("Maximum village level reached!");return}
- const price=costs[gameSave.level];if(gameSave.coins<price){message("Not enough coins!");return}
- gameSave.coins-=price;gameSave.level++;saveGame();updateGameUI();
- const overlay=document.getElementById("villageUpgradeAnimation"),label=document.getElementById("villageUpgradeText");
- label.textContent=`Your village has reached Level ${gameSave.level}.`;overlay.classList.add("active");
- setTimeout(()=>overlay.classList.remove("active"),850);
-}
+
 function cardKey(rarity,stars){return `carrot-${rarity}-${stars}`}
 function cardFile(rarity,stars){return `${cardKey(rarity,stars)}.jpg`}
 function cardCount(key){return Math.max(0,Number(cardInventory[key])||0)}
