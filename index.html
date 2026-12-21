@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10151c">
+<meta name="theme-color" content="#080b10">
 <title>Fruit War Gram</title>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -16,10 +16,15 @@
 }
 
 body {
-    background: #10151c;
+    background: #080b10;
     color: white;
     font-family: Arial, sans-serif;
     min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
 }
 
 #loading {
@@ -120,88 +125,287 @@ body {
     margin-bottom: 7px;
 }
 
+/* MAIN PAGE */
+
 #game {
     display: none;
     max-width: 480px;
     margin: auto;
+    min-height: 100vh;
     padding: 20px;
+    background: #080b10;
 }
 
-.header {
+.main-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 25px;
+    padding: 8px 0;
 }
 
 .logo {
-    font-size: 21px;
-    font-weight: bold;
+    font-size: 19px;
+    font-weight: 900;
     color: #ffad45;
+    letter-spacing: 1px;
 }
 
-.coins {
-    background: #222d3a;
-    padding: 10px 15px;
-    border-radius: 20px;
-    color: #42b9ff;
+.profile-avatar {
+    width: 53px;
+    height: 53px;
+    border-radius: 17px;
+    border: 2px solid #269cff;
+    background: linear-gradient(145deg,#102b48,#071522);
+    box-shadow: 0 0 15px rgba(30,145,255,.25);
+    font-size: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
-.hero {
-    background: linear-gradient(145deg,#263d52,#14212d);
-    border: 1px solid #40566b;
-    border-radius: 22px;
-    padding: 35px 15px;
+.profile-hint {
+    text-align: right;
+    color: #647487;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* PROFILE PAGE */
+
+#profile {
+    display: none;
+    max-width: 480px;
+    margin: auto;
+    min-height: 100vh;
+    padding: 20px;
+    background: #080b10;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 10px 0 25px;
+}
+
+.back-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid #263443;
+    background: #111923;
+    color: white;
+    font-size: 22px;
+}
+
+.profile-title {
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.profile-title small {
+    display: block;
+    color: #718397;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.profile-card {
+    background: linear-gradient(145deg,#151d28,#090d14);
+    border: 1px solid #263443;
+    border-radius: 23px;
+    padding: 23px;
+    margin-bottom: 17px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+.profile-user {
     text-align: center;
-    margin-bottom: 22px;
+    padding: 10px 0 22px;
 }
 
-.carrot {
-    font-size: 90px;
-    margin-bottom: 15px;
+.big-avatar {
+    width: 92px;
+    height: 92px;
+    margin: auto;
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 57px;
+    background: linear-gradient(145deg,#123b62,#071827);
+    border: 2px solid #269cff;
+    box-shadow: 0 0 25px rgba(38,156,255,.2);
 }
 
-.hero h2 {
-    color: #ffad45;
-    margin-bottom: 8px;
+.profile-user h2 {
+    margin-top: 14px;
+    font-size: 19px;
 }
 
-.hero p {
-    color: #c1cedb;
-    font-size: 14px;
+.profile-user p {
+    color: #74879b;
+    font-size: 11px;
+    margin-top: 6px;
 }
 
-.section-title {
+.section-label {
+    color: #8293a5;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
     margin-bottom: 14px;
 }
 
-.menu {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+.balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #202b38;
+}
+
+.balance-row:last-child {
+    border-bottom: none;
+}
+
+.balance-info {
+    display: flex;
+    align-items: center;
     gap: 12px;
 }
 
-.menu button {
-    background: #202c39;
+.balance-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #202c3b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.balance-info strong {
+    display: block;
+    font-size: 13px;
+}
+
+.balance-info small {
+    display: block;
+    color: #718397;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.balance-value {
+    font-size: 15px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.ton-value {
+    color: #42b9ff;
+}
+
+.fwg-value {
+    color: #ffad45;
+}
+
+.wallet-status {
+    color: #ffbd55;
+    font-size: 11px;
+    margin: 15px 0;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(100deg,#168ee9,#2368d9);
     color: white;
-    border: 1px solid #35495b;
-    border-radius: 17px;
-    padding: 22px 10px;
-    font-size: 16px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.action-btn {
+    padding: 16px 8px;
+    background: #172330;
+    border: 1px solid #2b4052;
+    border-radius: 14px;
+    color: white;
+    font-size: 13px;
     font-weight: bold;
 }
 
-.menu button span {
+.action-btn span {
     display: block;
-    font-size: 30px;
-    margin-bottom: 10px;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.minimum {
+    text-align: center;
+    color: #78899a;
+    font-size: 10px;
+    margin-top: 13px;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.settings-row strong {
+    font-size: 13px;
+}
+
+.toggle {
+    width: 48px;
+    height: 26px;
+    border-radius: 20px;
+    border: none;
+    background: #344253;
+    position: relative;
+}
+
+.toggle::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: white;
+    transition: .2s;
+}
+
+.toggle.active {
+    background: #168ee9;
+}
+
+.toggle.active::after {
+    left: 25px;
 }
 
 .footer {
     text-align: center;
-    color: #748393;
-    font-size: 12px;
-    margin-top: 30px;
+    color: #526171;
+    font-size: 10px;
+    margin: 25px 0 10px;
 }
 </style>
 </head>
@@ -209,11 +413,9 @@ body {
 <body>
 
 <div id="loading">
-
     <img class="bg" src="loading.jpg" alt="Fruit War Gram">
 
     <div class="loading-content">
-
         <div class="title">FRUIT WAR GRAM</div>
 
         <div class="status" id="status">
@@ -231,42 +433,137 @@ body {
             <span>🍊 JOIN OUR COMMUNITY</span>
             @FruitWarGram
         </a>
-
     </div>
 </div>
 
+<!-- MAIN PAGE: TEMPORARILY BLACK -->
+
 <div id="game">
-
-    <div class="header">
+    <div class="main-header">
         <div class="logo">🍉 FRUIT WAR GRAM</div>
-        <div class="coins">💎 0</div>
+
+        <div>
+            <div class="profile-avatar" onclick="openProfile()">
+                🥕
+            </div>
+            <div class="profile-hint">PROFILE</div>
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE PAGE -->
+
+<div id="profile">
+
+    <div class="profile-top">
+        <button class="back-btn" onclick="closeProfile()">‹</button>
+
+        <div class="profile-title">
+            MY PROFILE
+            <small>FRUIT WAR GRAM</small>
+        </div>
     </div>
 
-    <div class="hero">
-        <div class="carrot">🥕⚔️</div>
-        <h2>FRUIT WAR</h2>
-        <p>Build your army. Upgrade your warriors.</p>
+    <div class="profile-card profile-user">
+        <div class="big-avatar">🥕</div>
+        <h2>FRUIT WARRIOR</h2>
+        <p>WELCOME TO YOUR PROFILE</p>
     </div>
 
-    <h3 class="section-title">⚔️ GAME MENU</h3>
+    <div class="profile-card">
 
-    <div class="menu">
+        <div class="section-label">MY ASSETS</div>
 
-        <button onclick="comingSoon('Collection')">
-            <span>🃏</span>Collection
+        <div class="balance-row">
+            <div class="balance-info">
+                <div class="balance-icon">🪙</div>
+                <div>
+                    <strong>Game Coins</strong>
+                    <small>In-game balance</small>
+                </div>
+            </div>
+            <div class="balance-value">0</div>
+        </div>
+
+        <div class="balance-row">
+            <div class="balance-info">
+                <div class="balance-icon">🍊</div>
+                <div>
+                    <strong>FWG Tokens</strong>
+                    <small>Fruit War Gram</small>
+                </div>
+            </div>
+            <div class="balance-value fwg-value">0 FWG</div>
+        </div>
+
+    </div>
+
+    <div class="profile-card">
+
+        <div class="section-label">TON WALLET</div>
+
+        <div class="balance-row">
+            <div class="balance-info">
+                <div class="balance-icon">💎</div>
+                <div>
+                    <strong>Wallet Balance</strong>
+                    <small>Your TON wallet</small>
+                </div>
+            </div>
+            <div class="balance-value ton-value">-- TON</div>
+        </div>
+
+        <div class="balance-row">
+            <div class="balance-info">
+                <div class="balance-icon">🏦</div>
+                <div>
+                    <strong>Game TON</strong>
+                    <small>In-game TON balance</small>
+                </div>
+            </div>
+            <div class="balance-value ton-value">0 TON</div>
+        </div>
+
+        <div class="wallet-status" id="walletStatus">
+            ● Wallet not connected
+        </div>
+
+        <button class="primary-btn" onclick="connectWallet()">
+            🔗 CONNECT TON WALLET
         </button>
 
-        <button onclick="comingSoon('Upgrade')">
-            <span>⭐</span>Upgrade
-        </button>
+        <div class="action-grid">
+            <button class="action-btn" onclick="walletAction('Deposit')">
+                <span>⬇️</span>
+                DEPOSIT
+            </button>
 
-        <button onclick="comingSoon('Battle')">
-            <span>⚔️</span>Battle
-        </button>
+            <button class="action-btn" onclick="walletAction('Withdraw')">
+                <span>⬆️</span>
+                WITHDRAW
+            </button>
+        </div>
 
-        <button onclick="comingSoon('Profile')">
-            <span>👤</span>Profile
-        </button>
+        <div class="minimum">
+            MINIMUM DEPOSIT: 0.1 TON<br><br>
+            MINIMUM WITHDRAW: 0.1 TON
+        </div>
+
+    </div>
+
+    <div class="profile-card">
+
+        <div class="section-label">SETTINGS</div>
+
+        <div class="settings-row">
+            <strong>🎵 Background Music</strong>
+
+            <button
+                class="toggle active"
+                id="musicToggle"
+                onclick="toggleMusic()">
+            </button>
+        </div>
 
     </div>
 
@@ -282,11 +579,36 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-function comingSoon(name) {
+function openProfile() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("profile").style.display = "block";
+    window.scrollTo(0,0);
+}
+
+function closeProfile() {
+    document.getElementById("profile").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    window.scrollTo(0,0);
+}
+
+function connectWallet() {
+    showMessage("TON wallet connection will be activated in a future update.");
+}
+
+function walletAction(action) {
+    showMessage(action + " will be available after TON wallet integration.");
+}
+
+function toggleMusic() {
+    const button = document.getElementById("musicToggle");
+    button.classList.toggle("active");
+}
+
+function showMessage(message) {
     if (tg.showAlert) {
-        tg.showAlert(name + " - Coming Soon!");
+        tg.showAlert(message);
     } else {
-        alert(name + " - Coming Soon!");
+        alert(message);
     }
 }
 
