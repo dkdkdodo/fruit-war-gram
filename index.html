@@ -1,1 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Fruit War Gram</title>
 
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #10151c;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.app {
+    max-width: 480px;
+    margin: auto;
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #ff9e35;
+}
+
+.coins {
+    background: #222d3a;
+    padding: 10px 15px;
+    border-radius: 20px;
+    color: #42b9ff;
+    font-weight: bold;
+}
+
+.hero {
+    background: linear-gradient(145deg, #263d52, #14212d);
+    border: 1px solid #40566b;
+    border-radius: 22px;
+    padding: 25px 15px;
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.carrot {
+    font-size: 100px;
+    margin: 10px 0 15px;
+}
+
+.hero h2 {
+    color: #ffad45;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.hero p {
+    color: #c1cedb;
+    font-size: 14px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 14px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.menu button {
+    background: #202c39;
+    color: white;
+    border: 1px solid #35495b;
+    border-radius: 17px;
+    padding: 22px 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.menu button span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.menu button:active {
+    transform: scale(.96);
+    background: #35495b;
+}
+
+.footer {
+    text-align: center;
+    color: #748393;
+    font-size: 12px;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <div class="logo">🍉 FRUIT WAR GRAM</div>
+        <div class="coins">💎 0</div>
+    </div>
+
+    <div class="hero">
+        <div class="carrot">🥕⚔️</div>
+        <h2>FRUIT WAR</h2>
+        <p>Build your army. Upgrade your warriors.</p>
+    </div>
+
+    <h3 class="section-title">⚔️ GAME MENU</h3>
+
+    <div class="menu">
+
+        <button onclick="comingSoon('Collection')">
+            <span>🃏</span>
+            Collection
+        </button>
+
+        <button onclick="comingSoon('Upgrade')">
+            <span>⭐</span>
+            Upgrade
+        </button>
+
+        <button onclick="comingSoon('Battle')">
+            <span>⚔️</span>
+            Battle
+        </button>
+
+        <button onclick="comingSoon('Profile')">
+            <span>👤</span>
+            Profile
+        </button>
+
+    </div>
+
+    <div class="footer">
+        FRUIT WAR GRAM © 2026
+    </div>
+
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+tg.expand();
+
+function comingSoon(name) {
+    tg.showAlert(name + " - Coming Soon!");
+}
+</script>
+
+</body>
+</html>
