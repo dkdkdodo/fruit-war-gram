@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="theme-color" content="#10151c">
 <title>Fruit War Gram</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 body {
@@ -20,7 +22,106 @@ body {
     min-height: 100vh;
 }
 
-.app {
+#loading {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #10151c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    transition: opacity .6s ease;
+}
+
+#loading img.bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+#loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        transparent 20%,
+        rgba(0,0,0,.65) 65%,
+        #10151c 100%
+    );
+    z-index: -1;
+}
+
+.loading-content {
+    width: 100%;
+    max-width: 360px;
+    margin-top: auto;
+    text-align: center;
+    padding-bottom: 35px;
+}
+
+.title {
+    font-size: 27px;
+    font-weight: 900;
+    color: #ffad45;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-shadow: 0 3px 10px black;
+}
+
+.status {
+    font-size: 12px;
+    color: #ddd;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+}
+
+.progress {
+    width: 100%;
+    height: 9px;
+    background: rgba(255,255,255,.2);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-bar {
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(90deg,#ff8a24,#ffe06b);
+    border-radius: 20px;
+    animation: loading 1.5s ease-in-out infinite;
+}
+
+@keyframes loading {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(350%); }
+}
+
+.community {
+    display: inline-block;
+    text-decoration: none;
+    color: white;
+    background: rgba(20,25,30,.8);
+    border: 1px solid #ff9e35;
+    border-radius: 15px;
+    padding: 14px 22px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.community span {
+    display: block;
+    color: #ffad45;
+    margin-bottom: 7px;
+}
+
+#game {
+    display: none;
     max-width: 480px;
     margin: auto;
     padding: 20px;
@@ -34,9 +135,9 @@ body {
 }
 
 .logo {
-    font-size: 23px;
+    font-size: 21px;
     font-weight: bold;
-    color: #ff9e35;
+    color: #ffad45;
 }
 
 .coins {
@@ -44,26 +145,24 @@ body {
     padding: 10px 15px;
     border-radius: 20px;
     color: #42b9ff;
-    font-weight: bold;
 }
 
 .hero {
-    background: linear-gradient(145deg, #263d52, #14212d);
+    background: linear-gradient(145deg,#263d52,#14212d);
     border: 1px solid #40566b;
     border-radius: 22px;
-    padding: 25px 15px;
+    padding: 35px 15px;
     text-align: center;
     margin-bottom: 22px;
 }
 
 .carrot {
-    font-size: 100px;
-    margin: 10px 0 15px;
+    font-size: 90px;
+    margin-bottom: 15px;
 }
 
 .hero h2 {
     color: #ffad45;
-    font-size: 24px;
     margin-bottom: 8px;
 }
 
@@ -73,7 +172,6 @@ body {
 }
 
 .section-title {
-    font-size: 19px;
     margin-bottom: 14px;
 }
 
@@ -99,11 +197,6 @@ body {
     margin-bottom: 10px;
 }
 
-.menu button:active {
-    transform: scale(.96);
-    background: #35495b;
-}
-
 .footer {
     text-align: center;
     color: #748393;
@@ -115,7 +208,34 @@ body {
 
 <body>
 
-<div class="app">
+<div id="loading">
+
+    <img class="bg" src="loading.jpg" alt="Fruit War Gram">
+
+    <div class="loading-content">
+
+        <div class="title">FRUIT WAR GRAM</div>
+
+        <div class="status" id="status">
+            ENTERING THE FRUIT WORLD...
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar"></div>
+        </div>
+
+        <a class="community"
+           href="https://t.me/FruitWarGram"
+           target="_blank"
+           rel="noopener">
+            <span>🍊 JOIN OUR COMMUNITY</span>
+            @FruitWarGram
+        </a>
+
+    </div>
+</div>
+
+<div id="game">
 
     <div class="header">
         <div class="logo">🍉 FRUIT WAR GRAM</div>
@@ -133,23 +253,19 @@ body {
     <div class="menu">
 
         <button onclick="comingSoon('Collection')">
-            <span>🃏</span>
-            Collection
+            <span>🃏</span>Collection
         </button>
 
         <button onclick="comingSoon('Upgrade')">
-            <span>⭐</span>
-            Upgrade
+            <span>⭐</span>Upgrade
         </button>
 
         <button onclick="comingSoon('Battle')">
-            <span>⚔️</span>
-            Battle
+            <span>⚔️</span>Battle
         </button>
 
         <button onclick="comingSoon('Profile')">
-            <span>👤</span>
-            Profile
+            <span>👤</span>Profile
         </button>
 
     </div>
@@ -167,8 +283,51 @@ tg.ready();
 tg.expand();
 
 function comingSoon(name) {
-    tg.showAlert(name + " - Coming Soon!");
+    if (tg.showAlert) {
+        tg.showAlert(name + " - Coming Soon!");
+    } else {
+        alert(name + " - Coming Soon!");
+    }
 }
+
+const loadingImage = document.querySelector(".bg");
+
+const imageReady = new Promise(resolve => {
+    if (loadingImage.complete && loadingImage.naturalWidth > 0) {
+        resolve();
+        return;
+    }
+
+    loadingImage.addEventListener("load", resolve, {once:true});
+    loadingImage.addEventListener("error", resolve, {once:true});
+});
+
+const pageReady = new Promise(resolve => {
+    if (document.readyState === "complete") {
+        resolve();
+    } else {
+        window.addEventListener("load", resolve, {once:true});
+    }
+});
+
+Promise.all([imageReady, pageReady]).then(() => {
+
+    document.getElementById("status").textContent =
+        "WELCOME TO FRUIT WAR GRAM!";
+
+    setTimeout(() => {
+        const loading = document.getElementById("loading");
+
+        loading.style.opacity = "0";
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            document.getElementById("game").style.display = "block";
+        }, 600);
+
+    }, 500);
+
+});
 </script>
 
 </body>
