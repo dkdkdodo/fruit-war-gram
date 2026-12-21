@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#080b10">
 <title>Fruit War Gram</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:#080b10;color:#fff;font-family:Arial,sans-serif}
@@ -32,6 +33,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .profile-avatar{width:49px;height:49px;border-radius:15px;border:2px solid #269cff;background:#102b48;overflow:hidden}
 .profile-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-hint{text-align:center;font-size:9px;color:#d8e7f5;margin-top:3px}
+
 .hut{position:absolute;z-index:3;border:0;background:transparent;padding:0;width:27%;height:16%;display:flex;align-items:center;justify-content:center}
 .hut img{width:100%;height:100%;object-fit:contain}
 .hut-label{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:900;color:#fff;background:#08111dcc;border-radius:8px;padding:3px 6px}
@@ -71,6 +73,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;background:linear-gradient(transparent,#000e);padding:16px 2px 6px;font-size:9px;font-weight:bold}
 .collection-note{color:#7890a4;font-size:10px;text-align:center;line-height:1.7;margin:15px 0}
 
+.card-item{position:relative;min-width:0;overflow:hidden;border:1px solid #405368;border-radius:13px;background:#101923;padding:7px;text-align:center;font-size:10px;color:white;cursor:pointer}
+.card-item img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:8px;margin-bottom:7px}
+.card-item.selected{border:2px solid #ffd477;box-shadow:0 0 12px #ffd47777}
+.card-item div{margin-top:4px}
+.empty-message{grid-column:1/-1;text-align:center;padding:25px 10px;color:#8196a8}
+
+.shop-pack-image{width:100%;max-height:230px;object-fit:contain;display:block;margin-bottom:15px}
+.shop-price{display:flex;justify-content:space-between;padding:12px 0;color:#ffd477}
+.buy-button{width:100%;padding:13px;border:1px solid #e5bd65;border-radius:12px;background:linear-gradient(#986020,#4b2d0d);color:#fff;font-weight:bold}
+
 .fusion-screen{padding:0;background:#030609}
 .fusion-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
 .fusion-content{position:relative;z-index:2;padding:20px;min-height:100vh}
@@ -95,10 +107,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .mission-reward{color:#ffd477;font-weight:bold;white-space:nowrap}
 .mission-row button{padding:9px 12px;border:1px solid #d9a84c;border-radius:9px;background:#55360e;color:white;font-weight:bold}
 
-#packOpening,#cardDetail,#upgradeAnimation{
- display:none;position:fixed;inset:0;z-index:300;background:#02060df5;
- align-items:center;justify-content:center;padding:20px;text-align:center;overflow-y:auto
-}
+#packOpening,#cardDetail,#upgradeAnimation{display:none;position:fixed;inset:0;z-index:300;background:#02060df5;align-items:center;justify-content:center;padding:20px;text-align:center;overflow-y:auto}
 #packOpening.active,#cardDetail.active,#upgradeAnimation.active{display:flex}
 .pack-opening-content,.detail-content{width:100%;max-width:360px}
 .opening-pack{width:180px;height:180px;object-fit:contain;margin:15px auto;animation:packShake .7s infinite alternate}
@@ -128,11 +137,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .upgrade-message{font-size:22px;font-weight:900;color:#ffd477;margin-top:20px;text-shadow:0 0 18px currentColor}
 
 #notice{position:fixed;z-index:600;left:50%;bottom:25px;transform:translateX(-50%);background:#111e2b;border:1px solid #5aaeff;border-radius:12px;padding:12px 16px;max-width:90%;font-size:13px;display:none;text-align:center}
-@media(max-height:740px){#village{min-height:640px}.hut{height:14%}#hut7,#hut8,#hut9{top:68%}}
+
+@media(max-height:740px){
+ #village{min-height:640px}
+ .hut{height:14%}
+ #hut7,#hut8,#hut9{top:68%}
+}
 </style>
 </head>
+
 <body>
- <div id="loading">
+
+<div id="loading">
  <img src="https://dkdkdodo.github.io/fruit-war-gram/loading.jpg">
  <div class="loading-content">
   <div class="title">FRUIT WAR GRAM</div>
@@ -147,6 +163,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="game">
  <div id="village">
   <img class="village-bg" id="villageBg" src="village-lv1.jpg">
+
   <div class="game-top">
    <div class="wallet-pill">
     COINS: <b id="coins">0</b> &nbsp; FWG: <b id="fwg">0</b>
@@ -199,7 +216,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  <div class="profile-card">
   <h3>MY ASSETS</h3>
   <div class="balance-row">Game Coins <strong id="profileCoins">0</strong></div>
-  <div class="balance-row">FWG Tokens <strong>0 FWG</strong></div>
+  <div class="balance-row">FWG Tokens <strong id="profileFWG">0 FWG</strong></div>
  </div>
  <div class="profile-card">
   <h3>TON WALLET</h3>
@@ -230,7 +247,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button class="back-btn" onclick="openMainHouse()">‹</button>
   <div class="page-title">MY CARDS<small>YOUR CARD INVENTORY</small></div>
  </div>
- <div id="myCardsContent" class="page-card"></div>
+ <div class="page-card">
+  <div class="card-grid" id="myCardsGrid"></div>
+ </div>
 </div>
 
 <!-- COLLECTION -->
@@ -239,7 +258,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button class="back-btn" onclick="openMainHouse()">‹</button>
   <div class="page-title">COLLECTION<small>AVAILABLE PACKS</small></div>
  </div>
- <div id="collectionPacks"></div>
+ <div id="collectionPacks" class="page-card">
+  <div class="fruit-grid" id="collectionGrid"></div>
+ </div>
 </div>
 
 <!-- CARD SHOP -->
@@ -279,83 +300,101 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="page-title">CARROT CARDS<small>18 CARD VARIANTS</small></div>
  </div>
  <div class="collection-note">Locked cards will be revealed when obtained.</div>
- <div class="card-grid" id="carrotCardGrid"></div>
+ <div class="card-grid" id="carrotCardsGrid"></div>
 </div>
-
-<!-- FUSION HOUSE -->
-<div class="fusion-screen" id="fusionPage">
+<!-- FUSION PAGE -->
+<div id="fusionPage" class="fusion-screen">
  <img class="fusion-bg" src="fusion-house.jpg">
  <div class="fusion-content">
   <div class="page-heading">
    <button class="back-btn" onclick="showVillage()">‹</button>
-   <div class="page-title">FUSION HOUSE<small>UPGRADE YOUR CARDS</small></div>
+   <div class="page-title">CARD FUSION<small>UPGRADE YOUR CARDS</small></div>
   </div>
 
-  <div class="fusion-title">CARD FUSION</div>
+  <div class="fusion-title">🥕 FUSION LAB 🥕</div>
 
   <div class="fusion-slots">
-   <button class="fusion-slot" id="fusionSlot1" onclick="selectFusionCard(1)">
-    <div><span>＋</span><br>SELECT CARD 1</div>
+   <button class="fusion-slot" id="fusionSlot1" onclick="removeFusionCard(0)">
+    <span>SELECT FIRST CARD</span>
    </button>
-   <button class="fusion-slot" id="fusionSlot2" onclick="selectFusionCard(2)">
-    <div><span>＋</span><br>SELECT CARD 2</div>
+   <button class="fusion-slot" id="fusionSlot2" onclick="removeFusionCard(1)">
+    <span>SELECT SECOND CARD</span>
    </button>
   </div>
 
   <div class="fusion-info">
-   <strong id="fusionStatus">SELECT TWO IDENTICAL CARDS</strong>
-   <p id="fusionDescription">Two cards of the same fruit, rarity and star level are required.</p>
-   <div class="fusion-cost" id="fusionCost">COST: -- COINS</div>
-   <button onclick="performFusion()" id="fusionButton" disabled>UPGRADE CARD</button>
+   <div id="fusionStatus">SELECT TWO IDENTICAL CARDS</div>
+   <div class="fusion-cost" id="fusionCost">COST: 0 COINS</div>
+   <button id="fusionButton" onclick="startFusion()" disabled>FUSE CARDS</button>
   </div>
 
   <div class="fusion-owned">
-   <h3>YOUR AVAILABLE CARDS</h3>
-   <div class="card-grid" id="fusionCardGrid"></div>
+   <h3>YOUR CARDS</h3>
+   <div class="card-grid" id="fusionInventory"></div>
   </div>
  </div>
 </div>
 
-<!-- DAILY CHECK-IN -->
-<div class="subpage" id="dailyPage">
+<!-- DAILY REWARDS -->
+<div id="dailyPage" class="subpage">
  <div class="page-heading">
   <button class="back-btn" onclick="showVillage()">‹</button>
-  <div class="page-title">DAILY CHECK-IN<small>7 DAY REWARD CYCLE</small></div>
+  <div class="page-title">DAILY REWARDS<small>COME BACK EVERY DAY</small></div>
  </div>
+
  <div class="daily-card">
-  <h3>DAILY REWARDS</h3>
-  <p class="collection-note">Come back every day to collect your coins!</p>
+  <h2>🎁 DAILY CHECK-IN</h2>
+  <p class="collection-note">Claim your daily reward and build your streak.</p>
   <div class="daily-days" id="dailyDays"></div>
   <button class="gold-button" id="dailyClaimButton" onclick="claimDaily()">CLAIM REWARD</button>
-  <p class="collection-note" id="dailyStatus"></p>
+  <p id="dailyStatus" class="collection-note"></p>
  </div>
 </div>
 
 <!-- MISSIONS -->
-<div class="subpage" id="missionsPage">
+<div id="missionsPage" class="subpage">
  <div class="page-heading">
   <button class="back-btn" onclick="showVillage()">‹</button>
   <div class="page-title">MISSIONS<small>COMPLETE TASKS & EARN COINS</small></div>
  </div>
- <div class="page-card">
-  <h3>AVAILABLE MISSIONS</h3>
-  <div class="mission-row">
-   <div><strong>Join Official Channel</strong><small>Visit our Telegram community.</small></div>
-   <div class="mission-reward">500 COINS</div>
+
+ <div class="mission-row">
+  <div>
+   <strong>JOIN OUR TELEGRAM CHANNEL</strong>
+   <small>Follow our community updates.</small>
   </div>
-  <button class="gold-button" onclick="joinChannelMission()">JOIN CHANNEL</button>
-  <p class="collection-note">Channel membership verification will be added with the game server.</p>
+  <div>
+   <div class="mission-reward">+500 COINS</div>
+   <button id="joinChannelButton" onclick="joinChannelMission()">CLAIM</button>
+  </div>
  </div>
+
+ <div class="mission-row">
+  <div>
+   <strong>DAILY CHECK-IN</strong>
+   <small>Visit the game every day.</small>
+  </div>
+  <div>
+   <div class="mission-reward">DAILY</div>
+   <button onclick="openDaily()">OPEN</button>
+  </div>
+ </div>
+
+ <p class="collection-note">
+  Telegram membership verification is not active yet.
+  The channel mission currently uses a local test reward.
+ </p>
 </div>
 
-<!-- PACK OPENING -->
-<div id="packOpening">
- <div class="pack-opening-content">
-  <h2 style="color:#ffd477">FIRST FRUIT PACK</h2>
-  <img class="opening-pack" id="openingPackImage" src="first-fruit-pack.jpg">
-  <p id="openingStatus">OPENING YOUR PACK...</p>
-  <div class="opening-cards" id="openingCards"></div>
-  <button class="gold-button" id="packContinue" style="display:none" onclick="closePackOpening()">CONTINUE</button>
+<!-- COIN SHOP -->
+<div id="coinShopPage" class="subpage">
+ <div class="page-heading">
+  <button class="back-btn" onclick="showVillage()">‹</button>
+  <div class="page-title">COIN SHOP<small>COMING SOON</small></div>
+ </div>
+ <div class="page-card">
+  <h2>🪙 COIN SHOP</h2>
+  <p class="collection-note">New coin packages will be available in a future update.</p>
  </div>
 </div>
 
@@ -364,1040 +403,1303 @@ button:disabled{opacity:.45;cursor:not-allowed}
  <div class="detail-content">
   <div class="detail-stage">
    <div class="detail-effect" id="detailEffect"></div>
-   <div class="detail-card"><img id="detailCardImage" src=""></div>
+   <div class="detail-card">
+    <img id="detailImage" src="" alt="Card">
+   </div>
   </div>
-  <div class="detail-rarity" id="detailRarity"></div>
-  <div class="detail-name" id="detailName"></div>
-  <div class="detail-count" id="detailCount"></div>
+  <div class="detail-rarity" id="detailRarity">COMMON</div>
+  <div class="detail-name" id="detailName">CARROT</div>
+  <div class="detail-count" id="detailCount">OWNED: 0</div>
   <button class="detail-close" onclick="closeCardDetail()">CLOSE</button>
  </div>
 </div>
 
-<!-- UPGRADE ANIMATION -->
+<!-- PACK OPENING -->
+<div id="packOpening">
+ <div class="pack-opening-content">
+  <h2 id="packOpeningTitle">FIRST FRUIT</h2>
+  <img class="opening-pack" src="first-fruit-pack.jpg" alt="Pack">
+  <h3>YOUR CARDS</h3>
+  <div class="opening-cards" id="openingCards"></div>
+  <button class="gold-button" onclick="closePackOpening()">CONTINUE</button>
+ </div>
+</div>
+
+<!-- FUSION ANIMATION -->
 <div id="upgradeAnimation">
  <div class="upgrade-scene">
-  <h2 id="upgradeAnimationTitle">CARD UPGRADE</h2>
-  <div class="upgrade-cards" id="upgradeSourceCards"></div>
+  <h2 id="upgradeAnimationTitle">FUSION</h2>
+
+  <div class="upgrade-cards" id="upgradeSourceCards">
+   <img id="upgradeSource1" src="" alt="">
+   <img id="upgradeSource2" src="" alt="">
+  </div>
+
   <div class="upgrade-light"></div>
-  <img class="upgrade-result" id="upgradeResultImage" style="display:none">
-  <div class="upgrade-message" id="upgradeMessage"></div>
+
+  <img id="upgradeResultImage" class="upgrade-result" src="" alt="Result" style="display:none">
+
+  <div class="upgrade-message" id="upgradeMessage">FUSION SUCCESSFUL!</div>
+  <button class="gold-button" id="upgradeContinue" onclick="closeFusionAnimation()" style="display:none">CONTINUE</button>
  </div>
 </div>
 
 <div id="notice"></div>
+
 <script>
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
+/* =========================================
+   FRUIT WAR GRAM
+   MAIN GAME SCRIPT
+========================================= */
 
 const SAVE_KEY = "fwgSave";
 const CARDS_KEY = "fwgCards";
-
-let gameSave = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {
-  level: 1,
-  coins: 0,
-  firstFruitPacks: 0
-};
-
-let cardInventory = JSON.parse(localStorage.getItem(CARDS_KEY) || "{}");
-
-const costs = [
-  0, 100, 500, 4000, 10000,
-  40000, 100000, 1000000,
-  15000000, 100000000
-];
+const DAILY_KEY = "fwgDaily";
+const MISSION_KEY = "fwgMissionJoin";
+const WELCOME_KEY = "fwgWelcomeGift";
 
 const rarityNames = [
-  "common", "rare", "epic",
-  "legendary", "diamond", "mythic"
+ "common",
+ "rare",
+ "epic",
+ "legendary",
+ "diamond",
+ "mythic"
 ];
 
-const rarityLabels = [
-  "COMMON", "RARE", "EPIC",
-  "LEGENDARY", "DIAMOND", "MYTHIC"
+const rarityColors = {
+ common:"#b9c3cc",
+ rare:"#39a5ff",
+ epic:"#c16aff",
+ legendary:"#ffb52e",
+ diamond:"#54f2ed",
+ mythic:"#ff4c9b"
+};
+
+const cardInfo = {
+ fruit:"carrot",
+ name:"Carrot"
+};
+
+const allCardKeys = [];
+
+rarityNames.forEach(rarity=>{
+ for(let star=1;star<=3;star++){
+  allCardKeys.push(`carrot-${rarity}-${star}`);
+ }
+});
+
+const costs = [
+ 0,
+ 100,
+ 250,
+ 500,
+ 1000,
+ 2500,
+ 5000,
+ 15000,
+ 50000,
+ 100000000
 ];
 
 const fusionCosts = [
-  100, 200, 500,
-  1000, 2000, 5000,
-  10000, 20000, 50000,
-  100000, 200000, 500000,
-  1000000, 2000000, 10000000,
-  100000000, 500000000
+ 100,200,400,
+ 800,1200,2000,
+ 3500,5000,7500,
+ 10000,15000,25000,
+ 40000,60000,85000,
+ 120000,200000
 ];
 
+let gameSave = {
+ coins:1000,
+ level:1,
+ firstFruitPacks:0
+};
+
+let cardInventory = {};
 let selectedFusion = [];
-let currentDetailCard = null;
+let currentDetailKey = null;
+let lastOpenedCards = [];
+let noticeTimer = null;
+let animationTimer = null;
 
-function saveGame() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(gameSave));
+function loadGame(){
+
+ try{
+  const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+
+  if(saved && typeof saved === "object"){
+   gameSave = {
+    ...gameSave,
+    ...saved
+   };
+  }
+
+ }catch(error){
+  console.warn("Save data could not be loaded.");
+ }
+
+ gameSave.coins = Math.max(0,Number(gameSave.coins)||0);
+ gameSave.level = Math.min(10,Math.max(1,Number(gameSave.level)||1));
+ gameSave.firstFruitPacks = Math.max(0,Number(gameSave.firstFruitPacks)||0);
+
+ try{
+  const savedCards = JSON.parse(localStorage.getItem(CARDS_KEY) || "{}");
+
+  if(savedCards && typeof savedCards === "object"){
+   cardInventory = savedCards;
+  }
+
+ }catch(error){
+  cardInventory = {};
+ }
+
+ allCardKeys.forEach(key=>{
+  cardInventory[key] = Math.max(0,Number(cardInventory[key])||0);
+ });
+
 }
 
-function saveCards() {
-  localStorage.setItem(CARDS_KEY, JSON.stringify(cardInventory));
+function saveGame(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));
+  localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory));
+ }catch(error){
+  message("Unable to save game data.");
+ }
 }
 
-function message(text) {
-  const box = document.getElementById("notice");
-  if (!box) return;
-
-  box.textContent = text;
-  box.style.display = "block";
-
-  clearTimeout(window.noticeTimer);
-  window.noticeTimer = setTimeout(() => {
-    box.style.display = "none";
-  }, 2600);
+function localDateKey(){
+ const d = new Date();
+ return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 }
 
-function hideAllPages() {
-  const ids = [
-    "game",
-    "profile",
-    "mainHousePage",
-    "myCardsPage",
-    "collectionPage",
-    "cardShopPage",
-    "fruitsPage",
-    "carrotCardsPage",
-    "fusionPage",
-    "dailyPage",
-    "missionsPage"
-  ];
+function message(text){
+ const box = document.getElementById("notice");
+ if(!box)return;
 
-  ids.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  });
+ box.textContent = text;
+ box.style.display = "block";
+
+ clearTimeout(noticeTimer);
+
+ noticeTimer = setTimeout(()=>{
+  box.style.display = "none";
+ },2600);
 }
 
-function showPage(id) {
-  hideAllPages();
-  const page = document.getElementById(id);
-  if (page) page.style.display = "block";
-}
+/* =========================================
+   GAME START
+========================================= */
 
-function showVillage() {
-  hideAllPages();
-  const village = document.getElementById("game");
-  if (village) village.style.display = "block";
+function startGame(){
+ loadGame();
+
+ const loading = document.getElementById("loading");
+
+ setTimeout(()=>{
+  loading.style.display = "none";
+  showVillage();
+  giveWelcomeGift();
   updateGameUI();
+ },1200);
 }
 
-function openProfile() {
-  showPage("profile");
-  updateGameUI();
+function giveWelcomeGift(){
+
+ if(localStorage.getItem(WELCOME_KEY)==="yes")return;
+
+ gameSave.coins += 1500;
+
+ localStorage.setItem(WELCOME_KEY,"yes");
+
+ saveGame();
+ updateGameUI();
+
+ message("WELCOME GIFT: 1500 COINS 🎁");
 }
 
-function openMainHouse() {
-  showPage("mainHousePage");
-}
-
-function showMyCards() {
-  showPage("myCardsPage");
-  renderMyCards();
-}
-
-function showCollection() {
-  showPage("collectionPage");
-  renderCollection();
-}
-
-function showCardShop() {
-  showPage("cardShopPage");
-}
-
-function showFirstFruit() {
-  showPage("fruitsPage");
-}
-
-function showCarrotCards() {
-  showPage("carrotCardsPage");
-  renderCarrotCards();
-}
-
-function openHut(number) {
-  if (number === 1) {
-    showFusion();
-  } else if (number === 3) {
-    openMissions();
-  } else if (number === 6) {
-    showCardShop();
-  } else if (number === 7) {
-    openDaily();
-  } else {
-    message("This building is coming soon!");
-  }
-}
-
-function updateGameUI() {
-  const coinElements = [
-    "coins",
-    "profileCoins"
-  ];
-
-  coinElements.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = Number(gameSave.coins).toLocaleString();
-  });
-
-  const levelEl = document.getElementById("level");
-  if (levelEl) levelEl.textContent = gameSave.level;
-
-  const costEl = document.getElementById("upgradeCost");
-  if (costEl) {
-    costEl.textContent =
-      gameSave.level >= 10
-        ? "MAX LEVEL"
-        : costs[gameSave.level].toLocaleString();
-  }
-
-  const village = document.getElementById("game");
-  if (village) {
-    village.style.backgroundImage =
-      `url('village-lv${gameSave.level}.jpg')`;
-  }
-
-  const upgradeButton = document.getElementById("upgradeButton");
-  if (upgradeButton) {
-    upgradeButton.disabled =
-      gameSave.level >= 10 ||
-      gameSave.coins < costs[gameSave.level];
-  }
-}
-
-function upgradeHouse() {
-  if (gameSave.level >= 10) {
-    message("Your village is already at maximum level!");
-    return;
-  }
-
-  const price = costs[gameSave.level];
-
-  if (gameSave.coins < price) {
-    message("Not enough coins!");
-    return;
-  }
-
-  gameSave.coins -= price;
-  gameSave.level++;
-
-  saveGame();
-  updateGameUI();
-
-  const animation = document.getElementById("upgradeAnimation");
-
-  if (animation) {
-    animation.classList.add("active");
-
-    setTimeout(() => {
-      animation.classList.remove("active");
-      updateGameUI();
-    }, 2000);
-  }
-
-  message("Village upgraded!");
-}
-
-/* ---------------- CARDS ---------------- */
-
-function cardKey(rarity, stars) {
-  return `carrot-${rarity}-${stars}`;
-}
-
-function cardFile(rarity, stars) {
-  return `carrot-${rarity}-${stars}.jpg`;
-}
-
-function cardCount(key) {
-  return Number(cardInventory[key] || 0);
-}
-
-function cardInfo(key) {
-  const match = key.match(/^carrot-(common|rare|epic|legendary|diamond|mythic)-([1-3])$/);
-
-  if (!match) return null;
-
-  return {
-    fruit: "carrot",
-    rarity: match[1],
-    stars: Number(match[2]),
-    key
-  };
-}
-
-function allCardKeys() {
-  const result = [];
-
-  rarityNames.forEach(rarity => {
-    for (let stars = 1; stars <= 3; stars++) {
-      result.push(cardKey(rarity, stars));
-    }
-  });
-
-  return result;
-}
-
-function totalCards() {
-  return Object.values(cardInventory)
-    .reduce((sum, amount) => sum + Number(amount || 0), 0);
-}
-
-function cardTitle(info) {
-  if (!info) return "Unknown Card";
-
-  const rarity =
-    info.rarity.charAt(0).toUpperCase() +
-    info.rarity.slice(1);
-
-  return `${rarity} Carrot`;
-}
-
-function renderMyCards() {
-  const container = document.getElementById("myCardsGrid");
-  if (!container) return;
-
-  container.innerHTML = "";
-
-  const keys = allCardKeys().filter(key => cardCount(key) > 0);
-
-  if (keys.length === 0) {
-    container.innerHTML =
-      '<p class="empty-message">You have no cards yet.</p>';
-    return;
-  }
-
-  keys.forEach(key => {
-    const info = cardInfo(key);
-    const count = cardCount(key);
-
-    const item = document.createElement("div");
-    item.className = "card-item";
-
-    item.innerHTML = `
-      <img src="${cardFile(info.rarity, info.stars)}">
-      <div>${cardTitle(info)}</div>
-      <div>${"⭐".repeat(info.stars)}</div>
-      <div>x${count}</div>
-    `;
-
-    item.onclick = () => openCardDetail(key);
-    container.appendChild(item);
-  });
-}
-
-function renderCarrotCards() {
-  const container = document.getElementById("carrotCardsGrid");
-  if (!container) return;
-
-  container.innerHTML = "";
-
-  allCardKeys().forEach(key => {
-    const info = cardInfo(key);
-    const count = cardCount(key);
-
-    const item = document.createElement("div");
-    item.className = "card-item";
-
-    item.innerHTML = `
-      <img src="${cardFile(info.rarity, info.stars)}">
-      <div>${cardTitle(info)}</div>
-      <div>${"⭐".repeat(info.stars)}</div>
-      <div>Owned: ${count}</div>
-    `;
-
-    item.onclick = () => openCardDetail(key);
-    container.appendChild(item);
-  });
-}
-
-function renderCollection() {
-  const container = document.getElementById("collectionGrid");
-  if (!container) return;
-
-  container.innerHTML = "";
-
-  allCardKeys().forEach(key => {
-    const info = cardInfo(key);
-    const count = cardCount(key);
-
-    const item = document.createElement("div");
-    item.className = "card-item";
-
-    item.innerHTML = `
-      <img
-        src="${cardFile(info.rarity, info.stars)}"
-        style="${count === 0 ? "filter:grayscale(1);opacity:.35" : ""}"
-      >
-      <div>${cardTitle(info)}</div>
-      <div>${"⭐".repeat(info.stars)}</div>
-      <div>${count > 0 ? "Owned: " + count : "Not discovered"}</div>
-    `;
-
-    container.appendChild(item);
-  });
-}
-
-function openCardDetail(key) {
-  const info = cardInfo(key);
-  if (!info) return;
-
-  currentDetailCard = key;
-
-  const page = document.getElementById("cardDetail");
-  const image = document.getElementById("detailCardImage");
-  const title = document.getElementById("detailCardTitle");
-  const count = document.getElementById("detailCardCount");
-
-  if (image) image.src = cardFile(info.rarity, info.stars);
-  if (title) title.textContent = cardTitle(info);
-  if (count) count.textContent =
-    `Owned: ${cardCount(key)} | ${"⭐".repeat(info.stars)}`;
-
-  if (page) page.style.display = "flex";
-}
-
-function closeCardDetail() {
-  const page = document.getElementById("cardDetail");
-  if (page) page.style.display = "none";
-}
-
-/* ---------------- CARD SHOP ---------------- */
-
-function buyFirstFruit() {
-  const price = 1000;
-
-  if (gameSave.coins < price) {
-    message("Not enough coins!");
-    return;
-  }
-
-  gameSave.coins -= price;
-  gameSave.firstFruitPacks++;
-
-  const key = cardKey("common", 1);
-  cardInventory[key] = cardCount(key) + 3;
-
-  saveGame();
-  saveCards();
-  updateGameUI();
-
-  const opening = document.getElementById("packOpening");
-  const cards = document.getElementById("openingCards");
-  const button = document.getElementById("packContinue");
-
-  if (cards) {
-    cards.innerHTML = "";
-
-    for (let i = 0; i < 3; i++) {
-      const img = document.createElement("img");
-      img.src = "carrot-common-1.jpg";
-      img.className = "opening-card";
-      cards.appendChild(img);
-    }
-  }
-
-  if (button) button.style.display = "block";
-  if (opening) opening.style.display = "flex";
-
-  message("First Fruit Pack opened!");
-}
-
-function closePackOpening() {
-  const opening = document.getElementById("packOpening");
-  if (opening) opening.style.display = "none";
-  renderMyCards();
-}
-
-/* ---------------- FUSION HOUSE ---------------- */
-
-function showFusion() {
-  showPage("fusionPage");
-  selectedFusion = [];
-  renderFusion();
-}
-
-function renderFusion() {
-  renderFusionSlots();
-  renderFusionInventory();
-  updateFusionStatus();
-}
-
-function renderFusionSlots() {
-  [1, 2].forEach(slot => {
-    const button = document.getElementById(`fusionSlot${slot}`);
-    if (!button) return;
-
-    const key = selectedFusion[slot - 1];
-
-    if (!key) {
-      button.innerHTML = `
-        <div class="slot-placeholder">+</div>
-        <div>Select Card ${slot}</div>
-      `;
-      return;
-    }
-
-    const info = cardInfo(key);
-
-    button.innerHTML = `
-      <img src="${cardFile(info.rarity, info.stars)}">
-      <div>${cardTitle(info)}</div>
-      <div>${"⭐".repeat(info.stars)}</div>
-    `;
-  });
-}
-
-function renderFusionInventory() {
-  const grid = document.getElementById("fusionCardGrid");
-  if (!grid) return;
-
-  grid.innerHTML = "";
-
-  const keys = allCardKeys().filter(key => cardCount(key) > 0);
-
-  if (keys.length === 0) {
-    grid.innerHTML =
-      '<p class="empty-message">You do not have any cards.</p>';
-    return;
-  }
-
-  keys.forEach(key => {
-    const info = cardInfo(key);
-    const count = cardCount(key);
-    const selectedCount =
-      selectedFusion.filter(item => item === key).length;
-
-    const item = document.createElement("div");
-    item.className = "card-item";
-
-    if (selectedCount > 0) {
-      item.classList.add("selected");
-    }
-
-    item.innerHTML = `
-      <img src="${cardFile(info.rarity, info.stars)}">
-      <div>${cardTitle(info)}</div>
-      <div>${"⭐".repeat(info.stars)}</div>
-      <div>Owned: ${count}</div>
-      ${selectedCount ? `<div>Selected: ${selectedCount}</div>` : ""}
-    `;
-
-    item.onclick = () => selectFusionCard(key);
-    grid.appendChild(item);
-  });
-}
-
-function selectFusionCard(key) {
-  const info = cardInfo(key);
-  if (!info) return;
-
-  if (selectedFusion.length === 2) {
-    selectedFusion = [];
-  }
-
-  if (selectedFusion.length === 1 && selectedFusion[0] !== key) {
-    message("You must select two identical cards!");
-    return;
-  }
-
-  const alreadySelected =
-    selectedFusion.filter(item => item === key).length;
-
-  if (alreadySelected >= cardCount(key)) {
-    message("You do not have enough identical cards!");
-    return;
-  }
-
-  selectedFusion.push(key);
-
-  renderFusionSlots();
-  renderFusionInventory();
-  updateFusionStatus();
-}
-
-function getFusionResult(key) {
-  const info = cardInfo(key);
-  if (!info) return null;
-
-  const rarityIndex = rarityNames.indexOf(info.rarity);
-  const index = rarityIndex * 3 + (info.stars - 1);
-
-  if (index >= 17) return null;
-
-  const nextIndex = index + 1;
-  const nextRarity = rarityNames[Math.floor(nextIndex / 3)];
-  const nextStars = (nextIndex % 3) + 1;
-
-  return {
-    key: cardKey(nextRarity, nextStars),
-    rarity: nextRarity,
-    stars: nextStars,
-    cost: fusionCosts[index]
-  };
-}
-
-function updateFusionStatus() {
-  const status = document.getElementById("fusionStatus");
-  const description = document.getElementById("fusionDescription");
-  const costElement = document.getElementById("fusionCost");
-  const button = document.getElementById("fusionButton");
-
-  let valid = false;
-  let price = 0;
-
-  if (selectedFusion.length === 0) {
-    if (status) status.textContent = "Select two identical cards";
-    if (description) description.textContent =
-      "Combine two identical cards to create a stronger card.";
-  } else if (selectedFusion.length === 1) {
-    if (status) status.textContent = "Select the second identical card";
-    if (description) description.textContent =
-      "Both cards must have the same rarity and star level.";
-  } else {
-    const result = getFusionResult(selectedFusion[0]);
-
-    if (!result) {
-      if (status) status.textContent = "Maximum card level reached";
-      if (description) description.textContent =
-        "Mythic three-star cards cannot be upgraded further.";
-    } else {
-      price = result.cost;
-      valid = true;
-
-      if (status) {
-        status.textContent =
-          `${rarityLabels[rarityNames.indexOf(result.rarity)]} ${"⭐".repeat(result.stars)}`;
-      }
-
-      if (description) {
-        description.textContent =
-          `Two cards will be consumed and one new card will be created.`;
-      }
-    }
-  }
-
-  if (costElement) {
-    costElement.textContent = price.toLocaleString();
-  }
-
-  if (button) {
-    button.disabled =
-      !valid ||
-      gameSave.coins < price;
-  }
-
-  if (valid && gameSave.coins < price && status) {
-    status.textContent += " — Not enough coins";
-  }
-}
-
-function startFusion() {
-  if (selectedFusion.length !== 2) {
-    message("Select two identical cards first!");
-    return;
-  }
-
-  const key = selectedFusion[0];
-
-  if (selectedFusion[1] !== key || cardCount(key) < 2) {
-    message("You need two identical cards!");
-    return;
-  }
-
-  const result = getFusionResult(key);
-
-  if (!result) {
-    message("This card is already at maximum level!");
-    return;
-  }
-
-  if (gameSave.coins < result.cost) {
-    message("Not enough coins!");
-    return;
-  }
-
-  const sourceInfo = cardInfo(key);
-
-  gameSave.coins -= result.cost;
-  cardInventory[key] = cardCount(key) - 2;
-
-  if (cardInventory[key] <= 0) {
-    delete cardInventory[key];
-  }
-
-  cardInventory[result.key] = cardCount(result.key) + 1;
-
-  saveGame();
-  saveCards();
-  updateGameUI();
-
-  selectedFusion = [];
-
-  playFusionAnimation(sourceInfo, result);
-
-  renderFusion();
-}
-
-function playFusionAnimation(sourceInfo, result) {
-  const overlay = document.getElementById("upgradeAnimation");
-  if (!overlay) {
-    message("Fusion completed!");
-    return;
-  }
-
-  const sourceCards = document.getElementById("upgradeSourceCards");
-  const resultImage = document.getElementById("upgradeResultImage");
-  const title = document.getElementById("upgradeTitle");
-  const messageText = document.getElementById("upgradeMessage");
-
-  const rarityIndex = rarityNames.indexOf(result.rarity);
-  const duration = result.rarity === "mythic" ? 4500 : 1900;
-
-  const effects = {
-    common: ["#8b8b8b", "CARD FUSION"],
-    rare: ["#278ce8", "RARE EVOLUTION"],
-    epic: ["#a04be7", "EPIC EVOLUTION"],
-    legendary: ["#f1a52b", "LEGENDARY EVOLUTION"],
-    diamond: ["#36d9df", "DIAMOND ASCENSION"],
-    mythic: ["#ff4ce1", "MYTHIC ASCENSION"]
-  };
-
-  const effect = effects[result.rarity];
-
-  overlay.style.background =
-    `radial-gradient(circle, ${effect[0]} 0%, #151020 75%)`;
-
-  overlay.style.setProperty("--fusion-glow", effect[0]);
-
-  if (sourceCards) {
-    sourceCards.innerHTML = `
-      <img src="${cardFile(sourceInfo.rarity, sourceInfo.stars)}">
-      <img src="${cardFile(sourceInfo.rarity, sourceInfo.stars)}">
-    `;
-  }
-
-  if (resultImage) {
-    resultImage.src = cardFile(result.rarity, result.stars);
-  }
-
-  if (title) title.textContent = effect[1];
-
-  if (messageText) {
-    messageText.textContent =
-      `${result.rarity.toUpperCase()} CARROT ${"⭐".repeat(result.stars)} CREATED!`;
-  }
-
-  overlay.classList.add("active");
-
-  if (result.rarity === "mythic") {
-    overlay.style.animation = "mythicFlash .7s ease-in-out infinite alternate";
-  } else {
-    overlay.style.animation = "none";
-  }
-
-  setTimeout(() => {
-    overlay.classList.remove("active");
-    overlay.style.animation = "none";
-    overlay.style.background = "";
-    message("Fusion successful!");
-    renderFusion();
-    updateGameUI();
-  }, duration);
-}
-
-/* ---------------- COIN PARTICLES ---------------- */
-
-function playCoinAnimation() {
-  const icon = "2026-12-21-050409.jpg";
-
-  for (let i = 0; i < 16; i++) {
-    const coin = document.createElement("img");
-
-    coin.src = icon;
-    coin.style.position = "fixed";
-    coin.style.width = "28px";
-    coin.style.height = "28px";
-    coin.style.objectFit = "contain";
-    coin.style.left = "50%";
-    coin.style.top = "50%";
-    coin.style.zIndex = "99999";
-    coin.style.pointerEvents = "none";
-
-    document.body.appendChild(coin);
-
-    const angle = (Math.PI * 2 * i) / 16;
-    const distance = 100 + Math.random() * 100;
-
-    const x = Math.cos(angle) * distance;
-    const y = Math.sin(angle) * distance;
-
-    coin.animate([
-      {
-        transform: "translate(-50%, -50%) scale(.3)",
-        opacity: 0
-      },
-      {
-        transform: "translate(-50%, -50%) scale(1.2)",
-        opacity: 1,
-        offset: .2
-      },
-      {
-        transform:
-          `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(.2)`,
-        opacity: 0
-      }
-    ], {
-      duration: 1100 + Math.random() * 500,
-      easing: "ease-out"
-    });
-
-    setTimeout(() => coin.remove(), 1800);
-  }
-}
-
-/* ---------------- DAILY CHECK-IN ---------------- */
-
-const dailyRewards = [
-  100, 200, 300, 500, 700, 1000, 2000
+/* =========================================
+   PAGE MANAGEMENT
+========================================= */
+
+const pageIds = [
+ "game",
+ "profile",
+ "mainHousePage",
+ "myCardsPage",
+ "collectionPage",
+ "cardShopPage",
+ "fruitsPage",
+ "carrotCardsPage",
+ "fusionPage",
+ "dailyPage",
+ "missionsPage",
+ "coinShopPage"
 ];
 
-function localDateKey(date = new Date()) {
-  return (
-    date.getFullYear() + "-" +
-    String(date.getMonth() + 1).padStart(2, "0") + "-" +
-    String(date.getDate()).padStart(2, "0")
-  );
+function hideAllPages(){
+ pageIds.forEach(id=>{
+  const element = document.getElementById(id);
+  if(element)element.style.display = "none";
+ });
 }
 
-function dayNumber(key) {
-  const parts = key.split("-").map(Number);
-  return Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000;
+function showVillage(){
+ hideAllPages();
+ document.getElementById("game").style.display = "block";
+ updateGameUI();
 }
 
-function getDailyData() {
-  return JSON.parse(localStorage.getItem("fwgDaily") || "null") || {
-    lastClaim: "",
-    streak: 0
+function showPage(id){
+ hideAllPages();
+ const page = document.getElementById(id);
+ if(page)page.style.display = "block";
+}
+
+function openMainHouse(){
+ showPage("mainHousePage");
+}
+
+function openProfile(){
+ showPage("profile");
+
+ document.getElementById("profileCoins").textContent =
+  gameSave.coins.toLocaleString();
+
+ document.getElementById("profileFWG").textContent = "0 FWG";
+}
+
+function openHut(number){
+
+ switch(number){
+
+  case 1:
+   showFusion();
+   break;
+
+  case 3:
+   openMissions();
+   break;
+
+  case 5:
+   showPage("coinShopPage");
+   break;
+
+  case 6:
+   showCardShop();
+   break;
+
+  case 7:
+   openDaily();
+   break;
+
+  default:
+   comingSoon();
+   break;
+ }
+}
+
+function showCardShop(){
+ showPage("cardShopPage");
+}
+
+function showFusion(){
+ selectedFusion = [];
+ showPage("fusionPage");
+ renderFusionInventory();
+ updateFusionSlots();
+ updateFusionStatus();
+}
+
+function openDaily(){
+ showPage("dailyPage");
+ renderDaily();
+}
+
+function openMissions(){
+ showPage("missionsPage");
+ renderMissions();
+}
+
+/* =========================================
+   VILLAGE & HOUSE UPGRADE
+========================================= */
+
+function updateGameUI(){
+
+ document.getElementById("coins").textContent =
+  gameSave.coins.toLocaleString();
+
+ document.getElementById("level").textContent =
+  gameSave.level;
+
+ document.getElementById("profileCoins").textContent =
+  gameSave.coins.toLocaleString();
+
+ const cost = costs[gameSave.level];
+
+ const costElement = document.getElementById("upgradeCost");
+ const upgradeButton = document.getElementById("upgradeButton");
+
+ if(gameSave.level>=10){
+  costElement.textContent = "MAX LEVEL";
+  upgradeButton.disabled = true;
+ }else{
+  costElement.textContent = cost.toLocaleString()+" COINS";
+  upgradeButton.disabled = gameSave.coins<cost;
+ }
+
+ const bg = document.getElementById("villageBg");
+ const desiredImage = `village-lv${gameSave.level}.jpg`;
+
+ bg.onerror = function(){
+  if(!this.dataset.fallback){
+   this.dataset.fallback = "yes";
+   this.src = "village-lv1.jpg";
+  }
+ };
+
+ bg.dataset.fallback = "";
+ bg.src = desiredImage;
+}
+
+function upgradeHouse(){
+
+ if(gameSave.level>=10){
+  message("YOUR VILLAGE IS MAX LEVEL!");
+  return;
+ }
+
+ const cost = costs[gameSave.level];
+
+ if(gameSave.coins<cost){
+  message("NOT ENOUGH COINS!");
+  return;
+ }
+
+ gameSave.coins -= cost;
+ gameSave.level++;
+
+ saveGame();
+ updateGameUI();
+
+ message("🎉 VILLAGE UPGRADED TO LEVEL "+gameSave.level+"!");
+
+ const village = document.getElementById("village");
+
+ village.style.animation = "villagePulse .7s ease";
+
+ setTimeout(()=>{
+  village.style.animation = "";
+ },750);
+}
+
+function comingSoon(){
+ message("THIS FEATURE IS COMING SOON!");
+}
+
+function comingFruit(name){
+ message(name+" IS COMING SOON!");
+}
+
+/* =========================================
+   MY CARDS & COLLECTION
+========================================= */
+
+function showMyCards(){
+ showPage("myCardsPage");
+ renderMyCards();
+}
+
+function showCollection(){
+ showPage("collectionPage");
+ renderCollection();
+}
+
+function showFirstFruit(){
+ showPage("fruitsPage");
+}
+
+function showCarrotCards(){
+ showPage("carrotCardsPage");
+ renderCarrotCards();
+}
+
+function cardImage(key){
+ return key+".jpg";
+}
+
+function cardTitle(key){
+ const parts = key.split("-");
+ const rarity = parts[1] || "common";
+ const star = parts[2] || "1";
+
+ return rarity.toUpperCase()+" CARROT · "+star+"★";
+}
+
+function renderMyCards(){
+
+ const grid = document.getElementById("myCardsGrid");
+ grid.innerHTML = "";
+
+ const owned = allCardKeys.filter(key=>{
+  return cardInventory[key]>0;
+ });
+
+ if(owned.length===0){
+  grid.innerHTML =
+   '<div class="empty-message">YOU HAVE NO CARDS YET.<br>BUY YOUR FIRST FRUIT PACK!</div>';
+  return;
+ }
+
+ owned.forEach(key=>{
+
+  const count = cardInventory[key];
+
+  const item = document.createElement("div");
+  item.className = "card-item";
+
+  item.innerHTML = `
+   <img src="${cardImage(key)}" alt="${cardTitle(key)}">
+   <strong>${cardTitle(key)}</strong>
+   <div>OWNED: ${count}</div>
+  `;
+
+  item.onclick = ()=>openCardDetail(key);
+
+  grid.appendChild(item);
+ });
+}
+
+function renderCollection(){
+
+ const grid = document.getElementById("collectionGrid");
+
+ grid.innerHTML = `
+  <button class="fruit-button" onclick="showFirstFruit()">
+   <span class="fruit-emoji">🎁</span>
+   <strong>FIRST FRUIT</strong>
+   <small>PACKS OPENED: ${gameSave.firstFruitPacks}</small>
+  </button>
+ `;
+
+}
+
+function renderCarrotCards(){
+
+ const grid = document.getElementById("carrotCardsGrid");
+
+ grid.innerHTML = "";
+
+ allCardKeys.forEach(key=>{
+
+  const count = cardInventory[key]||0;
+
+  const item = document.createElement("button");
+
+  item.className = "collect-card"+(count===0?" locked":"");
+
+  item.innerHTML = `
+   <img src="${cardImage(key)}" alt="${cardTitle(key)}">
+   ${count>0?`<span class="card-count">x${count}</span>`:""}
+   <span class="card-caption">${count>0?cardTitle(key):"LOCKED"}</span>
+  `;
+
+  item.onclick = ()=>{
+   if(count>0){
+    openCardDetail(key);
+   }else{
+    message("YOU HAVEN'T UNLOCKED THIS CARD YET.");
+   }
   };
+
+  grid.appendChild(item);
+ });
 }
 
-function getDailyState() {
-  const data = getDailyData();
-  const today = localDateKey();
+/* =========================================
+   CARD DETAIL
+========================================= */
 
-  if (data.lastClaim === today) {
-    return {
-      claimed: true,
-      day: data.streak || 1
-    };
+function openCardDetail(key){
+
+ currentDetailKey = key;
+
+ const parts = key.split("-");
+ const rarity = parts[1];
+ const star = parts[2];
+
+ document.getElementById("detailImage").src = cardImage(key);
+ document.getElementById("detailRarity").textContent =
+  rarity.toUpperCase()+" · "+star+" STAR";
+
+ document.getElementById("detailRarity").style.color =
+  rarityColors[rarity]||"#fff";
+
+ document.getElementById("detailName").textContent = "CARROT";
+
+ document.getElementById("detailCount").textContent =
+  "OWNED: "+(cardInventory[key]||0);
+
+ document.getElementById("detailEffect").style.background =
+  `radial-gradient(circle,${rarityColors[rarity]}66,transparent 70%)`;
+
+ document.getElementById("cardDetail").classList.add("active");
+}
+
+function closeCardDetail(){
+ document.getElementById("cardDetail").classList.remove("active");
+ currentDetailKey = null;
+}
+
+/* =========================================
+   FIRST FRUIT PACK
+========================================= */
+
+function buyFirstFruit(){
+
+ const price = 1000;
+
+ if(gameSave.coins<price){
+  message("NOT ENOUGH COINS!");
+  return;
+ }
+
+ gameSave.coins -= price;
+
+ const rewards = [
+  "carrot-common-1",
+  "carrot-common-1",
+  "carrot-common-1"
+ ];
+
+ rewards.forEach(key=>{
+  cardInventory[key] = (cardInventory[key]||0)+1;
+ });
+
+ gameSave.firstFruitPacks++;
+
+ lastOpenedCards = rewards.slice();
+
+ saveGame();
+ updateGameUI();
+
+ playCoinAnimation();
+
+ showPackOpening(rewards);
+}
+
+function showPackOpening(rewards){
+
+ const box = document.getElementById("packOpening");
+ const grid = document.getElementById("openingCards");
+
+ grid.innerHTML = "";
+
+ document.getElementById("packOpeningTitle").textContent =
+  "FIRST FRUIT OPENED!";
+
+ rewards.forEach(key=>{
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "opening-card";
+
+  const img = document.createElement("img");
+  img.src = cardImage(key);
+  img.alt = cardTitle(key);
+
+  const label = document.createElement("small");
+  label.textContent = cardTitle(key);
+
+  wrapper.appendChild(img);
+  wrapper.appendChild(label);
+
+  grid.appendChild(wrapper);
+ });
+
+ box.classList.add("active");
+}
+
+function closePackOpening(){
+
+ document.getElementById("packOpening").classList.remove("active");
+
+ renderMyCards();
+ renderCollection();
+}
+
+/* =========================================
+   COIN ANIMATION
+========================================= */
+
+function playCoinAnimation(){
+
+ const village = document.getElementById("village");
+
+ for(let i=0;i<12;i++){
+
+  const coin = document.createElement("div");
+
+  coin.textContent = "🪙";
+
+  coin.style.position = "absolute";
+  coin.style.zIndex = "20";
+  coin.style.left = (35+Math.random()*30)+"%";
+  coin.style.top = (35+Math.random()*30)+"%";
+  coin.style.fontSize = "22px";
+  coin.style.pointerEvents = "none";
+  coin.style.transition = "all 1s ease";
+
+  village.appendChild(coin);
+
+  setTimeout(()=>{
+   coin.style.transform =
+    `translate(${Math.random()*150-75}px,-180px) rotate(360deg)`;
+   coin.style.opacity = "0";
+  },30);
+
+  setTimeout(()=>{
+   coin.remove();
+  },1100);
+ }
+}
+                           </script>
+
+ <script>
+/* =========================================
+   FUSION SYSTEM
+========================================= */
+
+function getFusionResult(key){
+
+ const index = allCardKeys.indexOf(key);
+
+ if(index<0 || index>=allCardKeys.length-1){
+  return null;
+ }
+
+ return allCardKeys[index+1];
+}
+
+function getFusionCost(key){
+
+ const index = allCardKeys.indexOf(key);
+
+ if(index<0)return 0;
+
+ return fusionCosts[index]||0;
+}
+
+function selectFusionCard(key){
+
+ const owned = cardInventory[key]||0;
+
+ if(owned<=0){
+  message("YOU DON'T OWN THIS CARD!");
+  return;
+ }
+
+ const alreadySelected =
+  selectedFusion.filter(item=>item===key).length;
+
+ if(alreadySelected>=owned){
+  message("YOU DON'T HAVE ANOTHER COPY!");
+  return;
+ }
+
+ if(selectedFusion.length>=2){
+  message("ONLY TWO CARDS CAN BE SELECTED!");
+  return;
+ }
+
+ if(selectedFusion.length===1 && selectedFusion[0]!==key){
+  message("SELECT TWO IDENTICAL CARDS!");
+  return;
+ }
+
+ selectedFusion.push(key);
+
+ updateFusionSlots();
+ updateFusionStatus();
+ renderFusionInventory();
+}
+
+function removeFusionCard(index){
+
+ if(index<0 || index>=selectedFusion.length)return;
+
+ selectedFusion.splice(index,1);
+
+ updateFusionSlots();
+ updateFusionStatus();
+ renderFusionInventory();
+}
+
+function updateFusionSlots(){
+
+ const slot1 = document.getElementById("fusionSlot1");
+ const slot2 = document.getElementById("fusionSlot2");
+
+ const slots = [slot1,slot2];
+
+ slots.forEach((slot,index)=>{
+
+  const key = selectedFusion[index];
+
+  if(key){
+
+   slot.innerHTML = `
+    <img src="${cardImage(key)}" alt="${cardTitle(key)}">
+    <span>${cardTitle(key)}</span>
+    <small>CLICK TO REMOVE</small>
+   `;
+
+  }else{
+
+   slot.innerHTML = `
+    <span>SELECT ${index===0?"FIRST":"SECOND"} CARD</span>
+   `;
   }
+ });
+}
 
-  if (!data.lastClaim) {
-    return {
-      claimed: false,
-      day: 1
-    };
-  }
+function updateFusionStatus(){
 
-  const gap = dayNumber(today) - dayNumber(data.lastClaim);
+ const status = document.getElementById("fusionStatus");
+ const costElement = document.getElementById("fusionCost");
+ const button = document.getElementById("fusionButton");
 
-  if (gap === 1) {
-    return {
-      claimed: false,
-      day: (data.streak % 7) + 1
-    };
-  }
+ if(selectedFusion.length===0){
+
+  status.textContent = "SELECT TWO IDENTICAL CARDS";
+  costElement.textContent = "COST: 0 COINS";
+  button.disabled = true;
+  return;
+ }
+
+ const key = selectedFusion[0];
+ const result = getFusionResult(key);
+
+ if(!result){
+
+  status.textContent = "THIS CARD IS ALREADY MAX LEVEL!";
+  costElement.textContent = "MAX LEVEL";
+  button.disabled = true;
+  return;
+ }
+
+ const cost = getFusionCost(key);
+
+ costElement.textContent =
+  "COST: "+cost.toLocaleString()+" COINS";
+
+ if(selectedFusion.length===1){
+
+  status.textContent = "SELECT ONE MORE "+cardTitle(key);
+  button.disabled = true;
+  return;
+ }
+
+ if(selectedFusion[1]!==key){
+
+  status.textContent = "CARDS MUST BE IDENTICAL!";
+  button.disabled = true;
+  return;
+ }
+
+ if(gameSave.coins<cost){
+
+  status.textContent = "NOT ENOUGH COINS!";
+  button.disabled = true;
+  return;
+ }
+
+ status.textContent =
+  "RESULT: "+cardTitle(result);
+
+ button.disabled = false;
+}
+
+function renderFusionInventory(){
+
+ const grid = document.getElementById("fusionInventory");
+
+ grid.innerHTML = "";
+
+ const owned = allCardKeys.filter(key=>{
+  return (cardInventory[key]||0)>0;
+ });
+
+ if(owned.length===0){
+
+  grid.innerHTML =
+   '<div class="empty-message">YOU HAVE NO CARDS TO FUSE.</div>';
+
+  return;
+ }
+
+ owned.forEach(key=>{
+
+  const count = cardInventory[key]||0;
+
+  const selectedCount =
+   selectedFusion.filter(item=>item===key).length;
+
+  const item = document.createElement("button");
+
+  item.className =
+   "card-item"+(selectedCount>0?" selected":"");
+
+  item.innerHTML = `
+   <img src="${cardImage(key)}" alt="${cardTitle(key)}">
+   <strong>${cardTitle(key)}</strong>
+   <div>OWNED: ${count}</div>
+   <div>SELECTED: ${selectedCount}</div>
+  `;
+
+  item.onclick = ()=>selectFusionCard(key);
+
+  grid.appendChild(item);
+ });
+}
+
+function startFusion(){
+
+ if(selectedFusion.length!==2){
+  message("SELECT TWO CARDS FIRST!");
+  return;
+ }
+
+ const key = selectedFusion[0];
+
+ if(selectedFusion[1]!==key){
+  message("CARDS MUST BE IDENTICAL!");
+  return;
+ }
+
+ const result = getFusionResult(key);
+
+ if(!result){
+  message("THIS CARD IS ALREADY MAX LEVEL!");
+  return;
+ }
+
+ const cost = getFusionCost(key);
+
+ if((cardInventory[key]||0)<2){
+  message("YOU DON'T HAVE ENOUGH CARDS!");
+  return;
+ }
+
+ if(gameSave.coins<cost){
+  message("NOT ENOUGH COINS!");
+  return;
+ }
+
+ /* Save source cards before changing inventory */
+ const source1 = key;
+ const source2 = key;
+
+ /* Consume cards */
+ cardInventory[key] -= 2;
+
+ /* Pay fusion cost */
+ gameSave.coins -= cost;
+
+ /* Add upgraded card */
+ cardInventory[result] =
+  (cardInventory[result]||0)+1;
+
+ /* Clear selected cards */
+ selectedFusion = [];
+
+ saveGame();
+ updateGameUI();
+
+ playFusionAnimation(source1,source2,result);
+
+ renderFusionInventory();
+ updateFusionSlots();
+ updateFusionStatus();
+}
+
+/* =========================================
+   FUSION ANIMATION
+========================================= */
+
+function playFusionAnimation(source1,source2,result){
+
+ const overlay = document.getElementById("upgradeAnimation");
+
+ const title = document.getElementById("upgradeAnimationTitle");
+ const sources = document.getElementById("upgradeSourceCards");
+
+ const image1 = document.getElementById("upgradeSource1");
+ const image2 = document.getElementById("upgradeSource2");
+
+ const resultImage = document.getElementById("upgradeResultImage");
+ const messageText = document.getElementById("upgradeMessage");
+ const continueButton = document.getElementById("upgradeContinue");
+
+ clearTimeout(animationTimer);
+
+ title.textContent = "CARD FUSION";
+
+ image1.src = cardImage(source1);
+ image2.src = cardImage(source2);
+
+ resultImage.src = cardImage(result);
+ resultImage.style.display = "none";
+
+ sources.style.display = "flex";
+
+ messageText.textContent = "FUSION IN PROGRESS...";
+ messageText.style.color = "#ffd477";
+
+ continueButton.style.display = "none";
+
+ overlay.classList.add("active");
+
+ animationTimer = setTimeout(()=>{
+
+  sources.style.display = "none";
+
+  resultImage.style.display = "block";
+
+  messageText.textContent =
+   "🎉 FUSION SUCCESSFUL!";
+
+  const resultRarity = result.split("-")[1];
+
+  messageText.style.color =
+   rarityColors[resultRarity]||"#ffd477";
+
+  continueButton.style.display = "block";
+
+ },1700);
+}
+
+function closeFusionAnimation(){
+
+ clearTimeout(animationTimer);
+
+ document.getElementById("upgradeAnimation")
+  .classList.remove("active");
+
+ document.getElementById("upgradeResultImage")
+  .style.display = "none";
+
+ document.getElementById("upgradeSourceCards")
+  .style.display = "flex";
+
+ document.getElementById("upgradeContinue")
+  .style.display = "none";
+
+ renderMyCards();
+ renderCarrotCards();
+ renderFusionInventory();
+ updateFusionSlots();
+ updateFusionStatus();
+}
+
+/* =========================================
+   DAILY CHECK-IN
+========================================= */
+
+function getDailyData(){
+
+ try{
+
+  const saved = JSON.parse(
+   localStorage.getItem(DAILY_KEY)||"{}"
+  );
 
   return {
-    claimed: false,
-    day: 1
+   lastDate:saved.lastDate||"",
+   streak:Number(saved.streak)||0,
+   claimed:saved.claimed===true
   };
+
+ }catch(error){
+
+  return {
+   lastDate:"",
+   streak:0,
+   claimed:false
+  };
+ }
 }
 
-function openDaily() {
-  showPage("dailyPage");
-  renderDaily();
-}
+function renderDaily(){
 
-function renderDaily() {
-  const container = document.getElementById("dailyDays");
-  const button = document.getElementById("dailyClaimButton");
-  const status = document.getElementById("dailyStatus");
+ const data = getDailyData();
 
-  if (!container) return;
+ const grid = document.getElementById("dailyDays");
 
-  const state = getDailyState();
-  container.innerHTML = "";
+ grid.innerHTML = "";
 
-  dailyRewards.forEach((reward, index) => {
-    const day = index + 1;
-    const item = document.createElement("div");
+ const rewards = [
+  100,
+  150,
+  200,
+  250,
+  300,
+  400,
+  600
+ ];
 
-    item.className = "daily-day";
+ rewards.forEach((reward,index)=>{
 
-    if (state.claimed && day <= state.day) {
-      item.classList.add("claimed");
-    } else if (!state.claimed && day === state.day) {
-      item.classList.add("today");
-    }
+  const day = document.createElement("div");
 
-    item.innerHTML = `
-      <div>DAY ${day}</div>
-      <div>🪙</div>
-      <div>${reward.toLocaleString()}</div>
-      <div>${state.claimed && day <= state.day ? "CLAIMED" : ""}</div>
-    `;
+  day.className = "daily-day";
 
-    container.appendChild(item);
-  });
-
-  if (state.claimed) {
-    if (button) {
-      button.disabled = true;
-      button.textContent = "CLAIMED TODAY";
-    }
-
-    if (status) {
-      status.textContent = "Come back tomorrow for your next reward!";
-    }
-  } else {
-    if (button) {
-      button.disabled = false;
-      button.textContent =
-        `CLAIM ${dailyRewards[state.day - 1].toLocaleString()} COINS`;
-    }
-
-    if (status) {
-      status.textContent = `Your current reward is Day ${state.day}.`;
-    }
-  }
-}
-
-function claimDaily() {
-  const state = getDailyState();
-
-  if (state.claimed) {
-    message("You have already claimed today's reward!");
-    return;
+  if(index<data.streak){
+   day.classList.add("claimed");
   }
 
-  const reward = dailyRewards[state.day - 1];
-
-  gameSave.coins += reward;
-
-  localStorage.setItem("fwgDaily", JSON.stringify({
-    lastClaim: localDateKey(),
-    streak: state.day
-  }));
-
-  saveGame();
-  updateGameUI();
-  renderDaily();
-  playCoinAnimation();
-
-  message(`You received ${reward.toLocaleString()} coins!`);
-}
-
-/* ---------------- MISSIONS ---------------- */
-
-function openMissions() {
-  showPage("missionsPage");
-  renderMissions();
-}
-
-function renderMissions() {
-  const button = document.getElementById("joinChannelButton");
-
-  if (button) {
-    const completed =
-      localStorage.getItem("fwgMissionJoin") === "yes";
-
-    button.textContent =
-      completed ? "COMPLETED" : "JOIN CHANNEL";
-    button.disabled = completed;
-  }
-}
-
-function joinChannelMission() {
-  if (localStorage.getItem("fwgMissionJoin") === "yes") {
-    message("Mission already completed!");
-    return;
+  if(index===data.streak && !data.claimed){
+   day.classList.add("today");
   }
 
-  const channel = "https://t.me/FruitWarGram";
+  day.innerHTML = `
+   DAY ${index+1}
+   <strong>🪙 ${reward}</strong>
+   ${index<data.streak?"✓":""}
+  `;
 
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink(channel);
-  } else {
-    window.open(channel, "_blank");
-  }
+  grid.appendChild(day);
+ });
 
-  /*
-    This is a local test reward.
-    It does not verify Telegram membership.
-    Real verification requires a secure backend.
-  */
+ const button = document.getElementById("dailyClaimButton");
+ const status = document.getElementById("dailyStatus");
 
-  gameSave.coins += 500;
+ if(data.claimed){
 
-  localStorage.setItem("fwgMissionJoin", "yes");
+  button.disabled = true;
+  button.textContent = "ALREADY CLAIMED";
 
-  saveGame();
-  updateGameUI();
-  renderMissions();
-  playCoinAnimation();
+  status.textContent = "COME BACK TOMORROW FOR YOUR NEXT REWARD.";
 
-  message("500 coins added! Local test mission completed.");
+ }else{
+
+  button.disabled = false;
+  button.textContent = "CLAIM REWARD";
+
+  status.textContent =
+   "CURRENT STREAK: "+data.streak+" DAYS";
+ }
 }
 
-/* ---------------- WELCOME GIFT ---------------- */
+function claimDaily(){
 
-function giveWelcomeGift() {
-  if (localStorage.getItem("fwgWelcomeGift") === "yes") {
-    return;
+ const data = getDailyData();
+ const today = localDateKey();
+
+ if(data.claimed && data.lastDate===today){
+  message("YOU ALREADY CLAIMED TODAY!");
+  return;
+ }
+
+ let streak = data.streak;
+
+ if(data.lastDate){
+
+  const previousDate = new Date(data.lastDate);
+  const currentDate = new Date(today);
+
+  const difference =
+   Math.floor((currentDate-previousDate)/86400000);
+
+  if(difference>1){
+   streak = 0;
   }
+ }
 
-  gameSave.coins += 1500;
+ if(streak>=7){
+  streak = 0;
+ }
 
-  localStorage.setItem("fwgWelcomeGift", "yes");
+ const rewards = [
+  100,
+  150,
+  200,
+  250,
+  300,
+  400,
+  600
+ ];
 
-  saveGame();
-  updateGameUI();
+ const reward = rewards[streak];
 
-  setTimeout(() => {
-    message("Welcome gift: 1,500 coins!");
-    playCoinAnimation();
-  }, 1500);
+ gameSave.coins += reward;
+
+ const newData = {
+  lastDate:today,
+  streak:streak+1,
+  claimed:true
+ };
+
+ localStorage.setItem(
+  DAILY_KEY,
+  JSON.stringify(newData)
+ );
+
+ saveGame();
+ updateGameUI();
+ renderDaily();
+
+ playCoinAnimation();
+
+ message("DAILY REWARD: +"+reward+" COINS 🎁");
 }
 
-/* ---------------- START GAME ---------------- */
+/* =========================================
+   MISSIONS
+========================================= */
 
-function startGame() {
-  saveGame();
-  saveCards();
-  updateGameUI();
+function renderMissions(){
 
-  const loading = document.getElementById("loading");
+ const button =
+  document.getElementById("joinChannelButton");
 
-  if (loading) {
-    setTimeout(() => {
-      loading.style.display = "none";
-      showVillage();
-      giveWelcomeGift();
-    }, 1200);
-  } else {
-    showVillage();
-    giveWelcomeGift();
-  }
+ const completed =
+  localStorage.getItem(MISSION_KEY)==="yes";
+
+ if(completed){
+
+  button.textContent = "COMPLETED";
+  button.disabled = true;
+
+ }else{
+
+  button.textContent = "CLAIM";
+  button.disabled = false;
+ }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  updateGameUI();
-  startGame();
+function joinChannelMission(){
+
+ if(localStorage.getItem(MISSION_KEY)==="yes"){
+  message("MISSION ALREADY COMPLETED!");
+  return;
+ }
+
+ /*
+  LOCAL TEST REWARD ONLY.
+  This does not verify Telegram membership.
+  Real verification requires a secure backend.
+ */
+
+ gameSave.coins += 500;
+
+ localStorage.setItem(MISSION_KEY,"yes");
+
+ saveGame();
+ updateGameUI();
+ renderMissions();
+
+ playCoinAnimation();
+
+ message("TEST MISSION REWARD: +500 COINS");
+}
+
+/* =========================================
+   TELEGRAM WEB APP
+========================================= */
+
+function initializeTelegram(){
+
+ try{
+
+  if(window.Telegram && window.Telegram.WebApp){
+
+   const tg = window.Telegram.WebApp;
+
+   tg.ready();
+   tg.expand();
+
+   if(tg.setHeaderColor){
+    tg.setHeaderColor("#080b10");
+   }
+
+   if(tg.setBackgroundColor){
+    tg.setBackgroundColor("#080b10");
+   }
+  }
+
+ }catch(error){
+  console.log("Telegram WebApp initialization skipped.");
+ }
+}
+
+/* =========================================
+   IMAGE FALLBACKS
+========================================= */
+
+document.addEventListener("error",function(event){
+
+ const target = event.target;
+
+ if(target && target.tagName==="IMG"){
+
+  if(target.id==="villageBg"){
+   return;
+  }
+
+  target.style.opacity = "0.25";
+  target.alt = "Image unavailable";
+ }
+
+},true);
+
+/* =========================================
+   KEYBOARD / BACK BUTTON
+========================================= */
+
+function handleBack(){
+
+ const overlayIds = [
+  "cardDetail",
+  "packOpening",
+  "upgradeAnimation"
+ ];
+
+ for(const id of overlayIds){
+
+  const element = document.getElementById(id);
+
+  if(element && element.classList.contains("active")){
+
+   if(id==="cardDetail")closeCardDetail();
+   if(id==="packOpening")closePackOpening();
+   if(id==="upgradeAnimation")closeFusionAnimation();
+
+   return;
+  }
+ }
+
+ showVillage();
+}
+
+document.addEventListener("keydown",function(event){
+
+ if(event.key==="Escape"){
+  handleBack();
+ }
+
 });
+
+/* =========================================
+   START
+========================================= */
+
+initializeTelegram();
+startGame();
+
 </script>
+
 </body>
 </html>
