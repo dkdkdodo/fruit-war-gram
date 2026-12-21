@@ -88,12 +88,12 @@ button{font:inherit;cursor:pointer}
 /* MAIN HOUSE */
 #mainHouseClick{
  position:absolute;z-index:4;
- left:32%;top:19%;width:36%;height:17%;
+ left:38%;top:22%;width:24%;height:11%;
  border:0;background:transparent;
 }
 #upgradeButton{
  position:absolute;z-index:5;
- top:14%;left:50%;transform:translateX(-50%);
+ top:7%;left:50%;transform:translateX(-50%);
  padding:7px 14px;border:0;border-radius:8px;
  background:transparent;color:#fff;
  font-size:13px;font-weight:900;
@@ -325,7 +325,6 @@ button{font:inherit;cursor:pointer}
    <small id="upgradeCost">100 COINS</small>
   </button>
 
-  <!-- Transparent clickable area over the main house in the background -->
   <button id="mainHouseClick" aria-label="Open main house" onclick="openMainHouse()"></button>
 
   <button class="hut" id="hut1" onclick="openHut(1)"><img src="hut1.png"><span class="hut-label">FUSION</span></button>
@@ -421,12 +420,10 @@ button{font:inherit;cursor:pointer}
    <strong>MY CARDS</strong>
    <small>YOUR CARD INVENTORY</small>
   </button>
-
   <button class="house-menu-card" onclick="showCollection()">
    <strong>COLLECTION</strong>
    <small>EXPLORE YOUR PACKS</small>
   </button>
-
   <button class="house-menu-card disabled" onclick="comingSoon()">
    <strong>COMING SOON</strong><small>NEW FEATURE</small>
   </button>
@@ -555,6 +552,16 @@ let firstFruitPacks=Math.max(0,Number(savedData.firstFruitPacks)||0);
 
 const costs=[0,100,500,4000,10000,40000,100000,1000000,15000000,100000000];
 
+/* ONE-TIME WELCOME GIFT */
+let receivedWelcomeGift=false;
+try{
+ if(localStorage.getItem('fwgWelcomeGift')!=='yes'){
+  coins+=1500;
+  localStorage.setItem('fwgWelcomeGift','yes');
+  receivedWelcomeGift=true;
+ }
+}catch(e){}
+
 function saveGame(){
  try{
   localStorage.setItem('fwgSave',JSON.stringify({
@@ -563,12 +570,14 @@ function saveGame(){
  }catch(e){}
 }
 
+if(receivedWelcomeGift)saveGame();
+
 function message(t){
  if(tg?.showAlert){tg.showAlert(t);return;}
  const n=document.getElementById('notice');
  n.textContent=t;n.style.display='block';
  clearTimeout(window.noticeTimer);
- window.noticeTimer=setTimeout(()=>n.style.display='none',2600);
+ window.noticeTimer=setTimeout(()=>n.style.display='none',3000);
 }
 
 /* NAVIGATION */
@@ -613,12 +622,8 @@ function showCardShop(){
  scrollTo(0,0);
 }
 
+/* COLLECTION IS VIEW-ONLY: NO SHOP REDIRECT */
 function showFirstFruit(){
- if(firstFruitPacks<=0){
-  message('You need to buy the FIRST FRUIT pack first.');
-  showCardShop();
-  return;
- }
  hideAllPages();
  document.getElementById('fruitsPage').style.display='block';
  scrollTo(0,0);
@@ -686,14 +691,10 @@ function cardFile(index){
  return 'carrot-'+item.name.toLowerCase()+'-'+item.stars+'.jpg';
 }
 
+/* ALWAYS SHOW THE PACK IN COLLECTION, EVEN IF NOT OWNED */
 function renderCollection(){
  const box=document.getElementById('collectionPacks');
  box.innerHTML='';
-
- if(firstFruitPacks<=0){
-  box.innerHTML='<div class="page-card" style="text-align:center;padding:35px 18px"><strong>NO PACKS AVAILABLE</strong><p class="collection-note">Visit CARD SHOP to purchase your first pack.</p><button class="buy-button" onclick="showCardShop()">OPEN CARD SHOP</button></div>';
-  return;
- }
 
  const card=document.createElement('div');
  card.className='page-card';
@@ -712,7 +713,7 @@ function renderCollection(){
 
  const button=document.createElement('button');
  button.className='pack-button';
- button.textContent='OPEN FIRST FRUIT';
+ button.textContent='VIEW COLLECTION';
  button.onclick=showFirstFruit;
 
  card.append(img,title,count,button);
@@ -734,7 +735,6 @@ function renderCarrotCards(){
   const img=document.createElement('img');
   img.src=cardFile(index);
   img.alt=key;
-
   card.appendChild(img);
 
   if(!locked){
@@ -745,7 +745,7 @@ function renderCarrotCards(){
   }else{
    const lock=document.createElement('div');
    lock.className='lock-layer';
-   lock.innerHTML='LOCKED';
+   lock.textContent='LOCKED';
    card.appendChild(lock);
   }
 
@@ -888,6 +888,11 @@ function startGame(){
   setTimeout(()=>{
    loading.style.display='none';
    document.getElementById('game').style.display='block';
+
+   if(receivedWelcomeGift){
+    message('WELCOME TO FRUIT WAR GRAM! YOU RECEIVED 1,500 BONUS COINS!');
+    receivedWelcomeGift=false;
+   }
   },600);
  },450);
 }
