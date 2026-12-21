@@ -2,743 +2,328 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b10">
 <title>Fruit War Gram</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#080b10;color:#fff;font-family:Arial,sans-serif}
+button{font:inherit;cursor:pointer}
 
-body{
- background:#080b10;
- color:white;
- font-family:Arial,sans-serif;
- min-height:100vh
-}
-
-button{cursor:pointer;font-family:inherit}
-
-/* LOADING SCREEN */
 #loading{
- position:fixed;
- inset:0;
- z-index:100;
- isolation:isolate;
- background:#10151c;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- padding:25px;
- transition:opacity .6s ease
+ position:fixed;inset:0;z-index:100;background:#10151c;
+ display:flex;align-items:flex-end;justify-content:center;
+ padding:28px 22px;transition:opacity .6s
 }
+#loading img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.loading-content{position:relative;z-index:2;width:100%;max-width:360px;text-align:center;padding-bottom:25px}
+.title{font-size:26px;font-weight:900;color:#ffad45;margin-bottom:18px;text-shadow:0 3px 10px #000}
+.status{font-size:11px;color:#eee;letter-spacing:2px;margin-bottom:12px}
+.progress{height:8px;border-radius:20px;background:#ffffff40;overflow:hidden;margin-bottom:22px}
+.progress-bar{height:100%;width:40%;background:linear-gradient(90deg,#ff8a24,#ffe06b);animation:load 1.5s infinite}
+@keyframes load{from{transform:translateX(-120%)}to{transform:translateX(350%)}}
+.community{display:inline-block;text-decoration:none;color:#fff;background:#14191ecc;border:1px solid #ff9e35;border-radius:14px;padding:13px 20px;font-size:13px;font-weight:bold}
+.community span{display:block;color:#ffad45;margin-bottom:6px}
 
-#loading img.bg{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- object-fit:cover;
- z-index:0
+#game{display:none;max-width:480px;margin:auto;min-height:100vh;background:#080b10}
+#village{position:relative;width:100%;height:100svh;min-height:680px;overflow:hidden;background:#243e2d}
+.village-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+
+.game-top{
+ position:absolute;z-index:5;top:10px;left:50%;transform:translateX(-50%);
+ width:94%;display:flex;justify-content:space-between;align-items:flex-start;
+ pointer-events:none
 }
-
-#loading::after{
- content:"";
- position:absolute;
- inset:0;
- background:linear-gradient(
- transparent 20%,
- rgba(0,0,0,.65) 65%,
- #10151c 100%
- );
- z-index:1
+.wallet-pill,.profile-wrap{pointer-events:auto}
+.wallet-pill{
+ display:flex;gap:8px;align-items:center;background:#08111bdc;
+ border:1px solid #d5a84a88;border-radius:13px;padding:9px 12px;
+ font-size:12px;font-weight:bold;box-shadow:0 4px 14px #0008
 }
-
-.loading-content{
- position:relative;
- z-index:2;
- width:100%;
- max-width:360px;
- margin-top:auto;
- text-align:center;
- padding-bottom:35px
-}
-
-.title{
- font-size:27px;
- font-weight:900;
- color:#ffad45;
- letter-spacing:2px;
- margin-bottom:20px;
- text-shadow:0 3px 10px black
-}
-
-.status{
- font-size:12px;
- color:#ddd;
- margin-bottom:12px;
- letter-spacing:2px
-}
-
-.progress{
- width:100%;
- height:9px;
- background:rgba(255,255,255,.2);
- border-radius:20px;
- overflow:hidden;
- margin-bottom:25px
-}
-
-.progress-bar{
- width:35%;
- height:100%;
- background:linear-gradient(90deg,#ff8a24,#ffe06b);
- border-radius:20px;
- animation:loading 1.5s ease-in-out infinite
-}
-
-@keyframes loading{
- 0%{transform:translateX(-120%)}
- 100%{transform:translateX(350%)}
-}
-
-.community{
- display:inline-block;
- text-decoration:none;
- color:white;
- background:rgba(20,25,30,.8);
- border:1px solid #ff9e35;
- border-radius:15px;
- padding:14px 22px;
- font-size:14px;
- font-weight:bold
-}
-
-.community span{
- display:block;
- color:#ffad45;
- margin-bottom:7px
-}
-
-/* MAIN PAGE */
-#game{
- display:none;
- max-width:480px;
- margin:auto;
- min-height:100vh;
- padding:20px;
- background:#080b10
-}
-
-.main-header{
- display:flex;
- justify-content:flex-end;
- align-items:center;
- padding:8px 0
-}
-
 .profile-avatar{
- width:53px;
- height:53px;
- border-radius:17px;
- border:2px solid #269cff;
- background:linear-gradient(145deg,#102b48,#071522);
- box-shadow:0 0 15px rgba(30,145,255,.25);
- display:flex;
- align-items:center;
- justify-content:center;
- cursor:pointer;
- overflow:hidden
+ width:49px;height:49px;border-radius:15px;border:2px solid #269cff;
+ background:#102b48;overflow:hidden;box-shadow:0 0 14px #269cff55
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-hint{text-align:center;font-size:9px;color:#d8e7f5;margin-top:3px;text-shadow:0 2px 4px #000}
+
+.hut{
+ position:absolute;z-index:3;border:0;background:transparent;padding:0;
+ filter:drop-shadow(0 5px 4px #0008);width:27%;height:16%;
+ display:flex;align-items:center;justify-content:center
+}
+.hut img{width:100%;height:100%;object-fit:contain}
+.hut:active{transform:scale(.96)}
+.hut-label{
+ position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+ white-space:nowrap;font-size:9px;font-weight:900;color:#fff;
+ text-shadow:0 2px 4px #000;background:#08111dcc;
+ border:1px solid #ffffff40;border-radius:8px;padding:3px 6px
 }
 
-.profile-avatar img{
- width:100%;
- height:100%;
- object-fit:cover
-}
+#hut1{left:3%;top:39%;width:29%;height:16%}
+#hut2{left:35.5%;top:39%;width:29%;height:16%}
+#hut3{right:3%;top:39%;width:29%;height:16%}
+#hut4{left:2%;top:54%;width:29%;height:16%}
+#hut5{left:35.5%;top:54%;width:29%;height:16%}
+#hut6{right:2%;top:54%;width:29%;height:16%}
+#hut7{left:3%;top:69%;width:29%;height:16%}
+#hut8{left:35.5%;top:69%;width:29%;height:16%}
+#hut9{right:3%;top:69%;width:29%;height:16%}
 
-.profile-hint{
- text-align:center;
- color:#647487;
- font-size:10px;
- margin-top:5px
+.house-level{
+ position:absolute;z-index:4;top:27%;left:50%;transform:translateX(-50%);
+ border:2px solid #ffe08a;background:linear-gradient(#ffcf55,#a95a12);
+ color:#351b05;font-weight:1000;border-radius:12px;padding:7px 15px;
+ box-shadow:0 3px 0 #693507,0 5px 14px #0008
 }
+.bottom-bar{
+ position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);
+ width:94%;display:flex;justify-content:space-around;gap:5px;
+ background:#07111be8;border:1px solid #ffffff38;border-radius:15px;
+ padding:10px 4px;font-size:10px
+}
+.bottom-bar button{border:0;background:transparent;color:#fff;font-weight:bold}
+.bottom-bar span{display:block;font-size:18px;margin-bottom:3px}
 
-/* PROFILE */
 #profile{
- display:none;
- position:relative;
- isolation:isolate;
- overflow:hidden;
- max-width:480px;
- margin:auto;
- min-height:100vh;
- padding:20px;
- background:#030405
+ display:none;max-width:480px;min-height:100vh;margin:auto;
+ padding:20px;background:#030609;position:relative;overflow:hidden
 }
-
-/* FRUIT WALLPAPER */
-.fruit-pattern{
- position:absolute;
- inset:0;
- z-index:0;
- pointer-events:none;
- opacity:.24;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23565d65' stroke-width='1.5'%3E%3Cpath d='M48 38 Q34 23 25 38 Q13 55 31 70 Q49 83 63 65 Q75 48 59 37 Q53 33 48 38Z M46 35 Q47 23 58 20 M47 31 Q36 19 29 24'/%3E%3Cpath d='M155 29 Q175 21 187 38 Q198 55 185 70 Q171 82 155 69 Q142 55 155 29Z M168 26 Q172 16 183 17'/%3E%3Cpath d='M29 151 Q42 133 55 151 Q68 168 52 183 Q37 197 24 179 Q15 165 29 151Z M39 145 Q39 134 48 131'/%3E%3Cpath d='M132 137 Q148 126 163 139 Q179 152 165 169 Q151 186 134 173 Q118 159 132 137Z M148 132 Q146 119 158 115'/%3E%3Cpath d='M214 155 Q222 139 231 155 L239 181 Q226 194 213 181Z M222 150 L218 137 M226 149 L228 135 M231 150 L238 140'/%3E%3Cpath d='M93 221 Q105 205 116 221 Q128 237 111 247 Q94 255 84 238Z M101 216 Q101 205 111 201'/%3E%3Cpath d='M195 230 Q207 216 218 230 Q229 244 215 254 Q199 258 190 244Z'/%3E%3Cpath d='M70 104 Q89 87 108 104 Q125 120 108 133 Q91 145 75 131 Q63 120 70 104Z M80 102 Q89 91 98 99'/%3E%3Cpath d='M187 95 Q202 81 216 96 Q229 111 214 126 Q198 139 184 122Z'/%3E%3C/g%3E%3C/svg%3E");
- background-size:260px 260px
-}
-
-#profile > *:not(.fruit-pattern){
- position:relative;
- z-index:1
-}
-
-/* PROFILE HEADER */
-.profile-top{
- display:flex;
- align-items:center;
- gap:14px;
- margin:10px 0 25px
-}
-
-.back-btn{
- width:43px;
- height:43px;
- border-radius:14px;
- border:1px solid #293d50;
- background:rgba(10,20,30,.9);
- color:white;
- font-size:25px;
- box-shadow:0 0 15px rgba(35,145,255,.1)
-}
-
-.profile-title{
- font-size:22px;
- font-weight:900;
- letter-spacing:.5px
-}
-
-.profile-title small{
- display:block;
- color:#64839b;
- font-size:10px;
- letter-spacing:2px;
- margin-top:5px
-}
-
-/* CARDS */
-.profile-card{
- position:relative;
- background:linear-gradient(
- 145deg,
- rgba(17,25,34,.94),
- rgba(5,9,14,.96)
- );
- border:1px solid rgba(75,145,190,.25);
- border-radius:23px;
- padding:20px;
- margin-bottom:16px;
- box-shadow:
- 0 12px 32px rgba(0,0,0,.4),
- inset 0 1px 0 rgba(255,255,255,.035)
-}
-
-.profile-user{
- text-align:center;
- padding:25px 20px
-}
-
-.big-avatar{
- width:104px;
- height:104px;
- margin:auto;
- border-radius:50%;
- overflow:hidden;
- border:2px solid #36aaff;
- background:#081a2b;
- box-shadow:
- 0 0 12px rgba(36,155,255,.55),
- 0 0 35px rgba(36,155,255,.18)
-}
-
-.big-avatar img{
- width:100%;
- height:100%;
- object-fit:cover
-}
-
-.profile-user h2{
- margin-top:16px;
- font-size:19px;
- letter-spacing:1px
-}
-
-.profile-user p{
- color:#71889b;
- font-size:10px;
- margin-top:7px;
- letter-spacing:1.5px
-}
-
-/* BALANCES */
-.section-label{
- color:#91a9bb;
- font-size:11px;
- font-weight:bold;
- letter-spacing:2px;
- margin-bottom:12px
-}
-
-.balance-row{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:14px 0;
- border-bottom:1px solid rgba(105,135,160,.13)
-}
-
-.balance-row:last-child{border-bottom:none}
-
-.balance-info{
- display:flex;
- align-items:center;
- gap:12px
-}
-
-.balance-icon{
- width:44px;
- height:44px;
- border-radius:14px;
- background:linear-gradient(145deg,#172635,#0b1119);
- border:1px solid rgba(75,145,190,.18);
- display:flex;
- align-items:center;
- justify-content:center;
- overflow:hidden
-}
-
-.balance-icon img{
- width:100%;
- height:100%;
- object-fit:cover
-}
-
-.token-icon img{
- border-radius:50%;
- padding:3px
-}
-
-.balance-info strong{
- display:block;
- font-size:13px
-}
-
-.balance-info small{
- display:block;
- color:#718397;
- font-size:10px;
- margin-top:5px
-}
-
-.balance-value{
- font-size:14px;
- font-weight:bold;
- text-align:right
-}
-
-.ton-value{color:#54bdff}
+.profile-top{display:flex;align-items:center;gap:14px;margin:10px 0 25px}
+.back-btn{width:43px;height:43px;border-radius:14px;border:1px solid #293d50;background:#0a141e;color:#fff;font-size:25px}
+.profile-title{font-size:22px;font-weight:900}
+.profile-title small{display:block;color:#64839b;font-size:10px;letter-spacing:2px;margin-top:5px}
+.profile-card{background:linear-gradient(145deg,#111922f2,#05090ef5);border:1px solid #4b91be40;border-radius:22px;padding:20px;margin-bottom:15px;box-shadow:0 12px 32px #0006}
+.profile-user{text-align:center;padding:25px 20px}
+.big-avatar{width:104px;height:104px;margin:auto;border-radius:50%;overflow:hidden;border:2px solid #36aaff;box-shadow:0 0 25px #249bff55}
+.big-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-user h2{margin-top:15px;font-size:19px}
+.profile-user p{color:#71889b;font-size:10px;margin-top:7px}
+.section-label{color:#91a9bb;font-size:11px;font-weight:bold;letter-spacing:2px;margin-bottom:12px}
+.balance-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #6987a020}
+.balance-info{display:flex;align-items:center;gap:12px}
+.balance-icon{width:42px;height:42px;border-radius:13px;background:#172635;overflow:hidden;display:grid;place-items:center}
+.balance-icon img{width:100%;height:100%;object-fit:cover}
+.balance-info strong{display:block;font-size:13px}
+.balance-info small{display:block;color:#718397;font-size:10px;margin-top:5px}
+.balance-value{font-size:13px;font-weight:bold}
 .fwg-value{color:#a7dfff}
+.ton-value{color:#54bdff}
+.wallet-status{color:#e4ad55;font-size:11px;margin:15px 0}
+.primary-btn,.action-btn{width:100%;padding:15px;border:1px solid #48b5ff;border-radius:14px;color:#fff;font-weight:900;background:linear-gradient(#299ef0,#0756a4);margin-top:8px}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.minimum,.footer{text-align:center;color:#718397;font-size:10px;line-height:1.8;margin-top:15px}
+.settings-row{display:flex;justify-content:space-between;align-items:center}
+.toggle{width:48px;height:26px;border:0;border-radius:20px;background:#168ee9}
+.toggle:after{content:"";display:block;width:20px;height:20px;margin-left:25px;border-radius:50%;background:white}
+.toggle.off{background:#344253}
+.toggle.off:after{margin-left:3px}
+#notice{position:fixed;z-index:200;left:50%;bottom:25px;transform:translateX(-50%);background:#111e2b;border:1px solid #5aaeff;border-radius:12px;padding:12px 16px;max-width:90%;font-size:13px;display:none}
 
-/* WALLET */
-.wallet-status{
- color:#e4ad55;
- font-size:11px;
- margin:15px 0;
- letter-spacing:.3px
-}
-
-.primary-btn{
- width:100%;
- padding:16px;
- border:1px solid #48b5ff;
- border-radius:15px;
- color:white;
- font-weight:900;
- font-size:13px;
- background:linear-gradient(180deg,#299ef0,#0756a4);
- box-shadow:
- 0 5px 0 #063b70,
- 0 8px 22px rgba(0,130,255,.25),
- inset 0 1px 0 rgba(255,255,255,.35);
- text-shadow:0 1px 3px #034
-}
-
-.primary-btn:active,.action-btn:active{
- transform:translateY(2px);
- box-shadow:none
-}
-
-.action-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:13px;
- margin-top:19px
-}
-
-.action-btn{
- padding:17px 8px;
- border-radius:15px;
- border:1px solid #328dd1;
- color:white;
- font-size:12px;
- font-weight:900;
- letter-spacing:1px;
- background:linear-gradient(180deg,#247fc3,#0b3e70);
- box-shadow:
- 0 5px 0 #062b50,
- 0 8px 18px rgba(0,110,220,.2),
- inset 0 1px 0 rgba(255,255,255,.3)
-}
-
-.action-btn span{
- display:block;
- font-size:22px;
- margin-bottom:9px
-}
-
-.minimum{
- text-align:center;
- color:#718397;
- font-size:10px;
- line-height:1.8;
- margin-top:18px
-}
-
-/* SETTINGS */
-.settings-row{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:8px 0
-}
-
-.settings-row strong{font-size:13px}
-
-.toggle{
- width:48px;
- height:26px;
- border-radius:20px;
- border:none;
- background:#344253;
- position:relative;
- transition:.2s
-}
-
-.toggle::after{
- content:"";
- position:absolute;
- width:20px;
- height:20px;
- left:3px;
- top:3px;
- border-radius:50%;
- background:white;
- transition:.2s
-}
-
-.toggle.active{background:#168ee9}
-.toggle.active::after{left:25px}
-
-.footer{
- text-align:center;
- color:#526171;
- font-size:10px;
- margin:25px 0 10px
+@media(max-height:740px){
+ #village{min-height:640px}
+ .hut{height:14%}
+ #hut7,#hut8,#hut9{top:68%}
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOADING SCREEN -->
 <div id="loading">
-
- <img
-  class="bg"
-  src="https://dkdkdodo.github.io/fruit-war-gram/loading.jpg"
-  alt="Loading Background">
-
+ <img src="https://dkdkdodo.github.io/fruit-war-gram/loading.jpg" alt="">
  <div class="loading-content">
   <div class="title">FRUIT WAR GRAM</div>
-
-  <div class="status" id="status">
-   ENTERING THE FRUIT WORLD...
-  </div>
-
-  <div class="progress">
-   <div class="progress-bar"></div>
-  </div>
-
-  <a class="community"
-   href="https://t.me/FruitWarGram"
-   target="_blank"
-   rel="noopener">
-   <span>🍊 JOIN OUR COMMUNITY</span>
-   @FruitWarGram
+  <div class="status" id="status">ENTERING THE FRUIT WORLD...</div>
+  <div class="progress"><div class="progress-bar"></div></div>
+  <a class="community" href="https://t.me/FruitWarGram" target="_blank">
+   <span>🍊 JOIN OUR COMMUNITY</span>@FruitWarGram
   </a>
  </div>
 </div>
 
-<!-- MAIN PAGE -->
 <div id="game">
+ <div id="village">
 
- <div class="main-header">
-  <div>
-   <div class="profile-avatar" onclick="openProfile()">
-    <img
-     src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg"
-     alt="FWG">
+  <img class="village-bg" src="village-lv1.jpg" alt="Village LV1">
+
+  <div class="game-top">
+   <div class="wallet-pill">🪙 <b id="coins">0</b> &nbsp; 💎 <b id="fwg">0</b></div>
+   <div class="profile-wrap">
+    <button class="profile-avatar" onclick="openProfile()">
+     <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="FWG">
+    </button>
+    <div class="profile-hint">PROFILE</div>
    </div>
-   <div class="profile-hint">PROFILE</div>
   </div>
- </div>
 
+  <button class="house-level" onclick="upgradeHouse()">🏰 LV <span id="level">1</span> · UPGRADE</button>
+
+  <button class="hut" id="hut1" onclick="openHut(1)"><img src="hut1.png"><span class="hut-label">FUSION</span></button>
+  <button class="hut" id="hut2" onclick="openHut(2)"><img src="hut2.png"><span class="hut-label">BATTLE</span></button>
+  <button class="hut" id="hut3" onclick="openHut(3)"><img src="hut3.png"><span class="hut-label">MISSIONS</span></button>
+  <button class="hut" id="hut4" onclick="openHut(4)"><img src="hut4.png"><span class="hut-label">EQUIPMENT</span></button>
+  <button class="hut" id="hut5" onclick="openHut(5)"><img src="hut5.png"><span class="hut-label">COIN SHOP</span></button>
+  <button class="hut" id="hut6" onclick="openHut(6)"><img src="hut6.png"><span class="hut-label">CARD SHOP</span></button>
+  <button class="hut" id="hut7" onclick="openHut(7)"><img src="hut7.png"><span class="hut-label">REWARDS</span></button>
+  <button class="hut" id="hut8" onclick="openHut(8)"><img src="hut8.png"><span class="hut-label">TOKEN NEWS</span></button>
+  <button class="hut" id="hut9" onclick="openHut(9)"><img src="hut9.png"><span class="hut-label">CARD MARKET</span></button>
+
+  <div class="bottom-bar">
+   <button onclick="openHut(3)"><span>📜</span>MISSIONS</button>
+   <button onclick="openHut(5)"><span>🪙</span>SHOP</button>
+   <button onclick="openHut(9)"><span>🃏</span>MARKET</button>
+   <button onclick="openProfile()"><span>👤</span>PROFILE</button>
+  </div>
+
+ </div>
 </div>
 
-<!-- PROFILE PAGE -->
 <div id="profile">
-
- <div class="fruit-pattern"></div>
-
  <div class="profile-top">
   <button class="back-btn" onclick="closeProfile()">‹</button>
-
-  <div class="profile-title">
-   MY PROFILE
-   <small>FRUIT WAR GRAM</small>
-  </div>
+  <div class="profile-title">MY PROFILE<small>FRUIT WAR GRAM</small></div>
  </div>
 
  <div class="profile-card profile-user">
-
   <div class="big-avatar">
-   <img
-    src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg"
-    alt="FWG Token">
+   <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="FWG">
   </div>
-
   <h2>FRUIT WARRIOR</h2>
   <p>WELCOME TO YOUR PROFILE</p>
-
  </div>
 
- <!-- GAME ASSETS -->
  <div class="profile-card">
-
   <div class="section-label">MY ASSETS</div>
-
   <div class="balance-row">
    <div class="balance-info">
-    <div class="balance-icon">
-     <img src="2026-12-21-050409.jpg" alt="Coin">
-    </div>
-
-    <div>
-     <strong>Game Coins</strong>
-     <small>In-game balance</small>
-    </div>
+    <div class="balance-icon"><img src="2026-12-21-050409.jpg"></div>
+    <div><strong>Game Coins</strong><small>In-game balance</small></div>
    </div>
-
-   <div class="balance-value">0</div>
+   <div class="balance-value" id="profileCoins">0</div>
   </div>
-
   <div class="balance-row">
    <div class="balance-info">
-    <div class="balance-icon token-icon">
-     <img
-      src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg"
-      alt="FWG">
-    </div>
-
-    <div>
-     <strong>FWG Tokens</strong>
-     <small>Fruit War Gram</small>
-    </div>
+    <div class="balance-icon"><img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg"></div>
+    <div><strong>FWG Tokens</strong><small>Fruit War Gram</small></div>
    </div>
-
    <div class="balance-value fwg-value">0 FWG</div>
   </div>
-
  </div>
 
- <!-- TON WALLET -->
  <div class="profile-card">
-
   <div class="section-label">TON WALLET</div>
-
   <div class="balance-row">
    <div class="balance-info">
     <div class="balance-icon">💎</div>
-
-    <div>
-     <strong>Wallet Balance</strong>
-     <small>Your TON wallet</small>
-    </div>
+    <div><strong>Wallet Balance</strong><small>Your TON wallet</small></div>
    </div>
-
    <div class="balance-value ton-value">-- TON</div>
   </div>
-
   <div class="balance-row">
    <div class="balance-info">
     <div class="balance-icon">◈</div>
-
-    <div>
-     <strong>Game TON</strong>
-     <small>In-game TON balance</small>
-    </div>
+    <div><strong>Game TON</strong><small>In-game TON balance</small></div>
    </div>
-
    <div class="balance-value ton-value">0 TON</div>
   </div>
-
-  <div class="wallet-status" id="walletStatus">
-   ● Wallet not connected
-  </div>
-
-  <button class="primary-btn" onclick="connectWallet()">
-   CONNECT TON WALLET
-  </button>
-
+  <div class="wallet-status">● Wallet not connected</div>
+  <button class="primary-btn" onclick="message('TON wallet connection will be activated in a future update.')">CONNECT TON WALLET</button>
   <div class="action-grid">
-
-   <button class="action-btn" onclick="walletAction('Deposit')">
-    <span>↓</span>DEPOSIT
-   </button>
-
-   <button class="action-btn" onclick="walletAction('Withdraw')">
-    <span>↑</span>WITHDRAW
-   </button>
-
+   <button class="action-btn" onclick="message('Deposit will be available after wallet integration.')">↓ DEPOSIT</button>
+   <button class="action-btn" onclick="message('Withdraw will be available after wallet integration.')">↑ WITHDRAW</button>
   </div>
-
-  <div class="minimum">
-   MINIMUM DEPOSIT: 0.1 TON<br>
-   MINIMUM WITHDRAW: 0.1 TON
-  </div>
-
+  <div class="minimum">MINIMUM DEPOSIT: 0.1 TON<br>MINIMUM WITHDRAW: 0.1 TON</div>
  </div>
 
- <!-- SETTINGS -->
  <div class="profile-card">
-
   <div class="section-label">SETTINGS</div>
-
   <div class="settings-row">
    <strong>♫ &nbsp; Background Music</strong>
-
-   <button
-    class="toggle active"
-    id="musicToggle"
-    onclick="toggleMusic()">
-   </button>
+   <button class="toggle" id="musicToggle" onclick="this.classList.toggle('off')"></button>
   </div>
-
  </div>
-
  <div class="footer">FRUIT WAR GRAM © 2026</div>
-
 </div>
 
-<script>
-const tg = window.Telegram.WebApp;
+<div id="notice"></div>
 
-tg.ready();
-tg.expand();
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand()}
+
+let level=1,coins=0;
+const costs=[0,100,500,4000,10000,40000,100000,1000000,15000000,100000000];
+
+function message(t){
+ if(tg?.showAlert)tg.showAlert(t);
+ else{
+  const n=document.getElementById('notice');
+  n.textContent=t;n.style.display='block';
+  setTimeout(()=>n.style.display='none',2600);
+ }
+}
 
 function openProfile(){
- document.getElementById("game").style.display="none";
- document.getElementById("profile").style.display="block";
- window.scrollTo(0,0);
+ document.getElementById('game').style.display='none';
+ document.getElementById('profile').style.display='block';
+ scrollTo(0,0);
 }
 
 function closeProfile(){
- document.getElementById("profile").style.display="none";
- document.getElementById("game").style.display="block";
- window.scrollTo(0,0);
+ document.getElementById('profile').style.display='none';
+ document.getElementById('game').style.display='block';
+ scrollTo(0,0);
 }
 
-function connectWallet(){
- showMessage(
-  "TON wallet connection will be activated in a future update."
- );
-}
-
-function walletAction(action){
- showMessage(
-  action+" will be available after TON wallet integration."
- );
-}
-
-function toggleMusic(){
- document.getElementById("musicToggle")
- .classList.toggle("active");
-}
-
-function showMessage(message){
- if(tg.showAlert) tg.showAlert(message);
- else alert(message);
-}
-
-/* LOADING CONTROL */
-
-const loadingImage = document.querySelector(".bg");
-
-const imageReady = new Promise(resolve=>{
-
- if(loadingImage.complete){
-  resolve();
- }else{
-  loadingImage.addEventListener("load",resolve,{once:true});
-  loadingImage.addEventListener("error",resolve,{once:true});
+function upgradeHouse(){
+ if(level>=10){message('Your village is already LV10!');return}
+ const cost=costs[level];
+ if(coins<cost){
+  message('You need '+cost.toLocaleString()+' coins to upgrade to LV'+(level+1)+'.');
+  return;
  }
+ coins-=cost;
+ level++;
+ document.getElementById('coins').textContent=coins.toLocaleString();
+ document.getElementById('level').textContent=level;
+ message('Village upgraded to LV'+level+'! Visual map upgrades will be added in the next stage.');
+}
 
-});
+const hutNames=[
+ 'Fusion House','Battle Arena','Goblin Missions',
+ 'Equipment Workshop','Coin & Token Shop','Card Shop',
+ 'Reward Missions','Token News','Card Market'
+];
 
-const pageReady = new Promise(resolve=>{
+function openHut(i){
+ message(hutNames[i-1]+' — this building will be activated in a future update.');
+}
 
- if(document.readyState==="complete"){
-  resolve();
- }else{
-  window.addEventListener("load",resolve,{once:true});
- }
+const img=new Image();
+img.src='https://dkdkdodo.github.io/fruit-war-gram/loading.jpg';
 
-});
-
-Promise.all([imageReady,pageReady]).then(()=>{
-
- document.getElementById("status").textContent =
- "WELCOME TO FRUIT WAR GRAM!";
-
+img.onload=img.onerror=()=>{
+ document.getElementById('status').textContent='WELCOME TO FRUIT WAR GRAM!';
  setTimeout(()=>{
-
-  const loading = document.getElementById("loading");
-
-  loading.style.opacity="0";
-
+  const l=document.getElementById('loading');
+  l.style.opacity='0';
   setTimeout(()=>{
-
-   loading.style.display="none";
-
-   document.getElementById("game").style.display="block";
-
+   l.style.display='none';
+   document.getElementById('game').style.display='block';
   },600);
+ },450);
+};
 
- },500);
-
-});
-
+setTimeout(()=>{
+ if(document.getElementById('loading').style.display!=='none'){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('game').style.display='block';
+ }
+},5000);
 </script>
 
 </body>
