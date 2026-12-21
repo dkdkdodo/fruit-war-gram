@@ -649,52 +649,65 @@ function showFusion(){
 
 function comingSoon(){message('This feature is coming soon!');}
 function comingFruit(name){message(name+' cards will be added soon!');}
-
 /* PROFILE */
 function openProfile(){
- hideAllPages();
- document.getElementById('profile').style.display='block';
- scrollTo(0,0);
-}
-
-/* PACK PURCHASE */
-function buyFirstFruit(){
- const price=1000;
-
- if(coins<price){
-  message('You need '+(price-coins).toLocaleString()+' more coins!');
-  return;
- }
-
- coins-=price;
- firstFruitPacks++;
- saveGame();
- updateGameUI();
- renderCollection();
- message('FIRST FRUIT pack purchased successfully!');
+hideAllPages();
+document.getElementById('profile').style.display='block';
+scrollTo(0,0);
 }
 
 /* COLLECTION INVENTORY */
 const rarities=[
- {name:'COMMON',stars:1},{name:'COMMON',stars:2},{name:'COMMON',stars:3},
- {name:'RARE',stars:1},{name:'RARE',stars:2},{name:'RARE',stars:3},
- {name:'EPIC',stars:1},{name:'EPIC',stars:2},{name:'EPIC',stars:3},
- {name:'LEGENDARY',stars:1},{name:'LEGENDARY',stars:2},{name:'LEGENDARY',stars:3},
- {name:'DIAMOND',stars:1},{name:'DIAMOND',stars:2},{name:'DIAMOND',stars:3},
- {name:'MYTHIC',stars:1},{name:'MYTHIC',stars:2},{name:'MYTHIC',stars:3}
+{name:'COMMON',stars:1},{name:'COMMON',stars:2},{name:'COMMON',stars:3},
+{name:'RARE',stars:1},{name:'RARE',stars:2},{name:'RARE',stars:3},
+{name:'EPIC',stars:1},{name:'EPIC',stars:2},{name:'EPIC',stars:3},
+{name:'LEGENDARY',stars:1},{name:'LEGENDARY',stars:2},{name:'LEGENDARY',stars:3},
+{name:'DIAMOND',stars:1},{name:'DIAMOND',stars:2},{name:'DIAMOND',stars:3},
+{name:'MYTHIC',stars:1},{name:'MYTHIC',stars:2},{name:'MYTHIC',stars:3}
 ];
 
 let cardInventory={};
-try{cardInventory=JSON.parse(localStorage.getItem('fwgCards'))||{};}catch(e){cardInventory={};}
+try{
+cardInventory=JSON.parse(localStorage.getItem('fwgCards'))||{};
+}catch(e){
+cardInventory={};
+}
 
 function saveCards(){
- try{localStorage.setItem('fwgCards',JSON.stringify(cardInventory));}catch(e){}
+try{
+localStorage.setItem('fwgCards',JSON.stringify(cardInventory));
+}catch(e){}
 }
 
 function cardFile(index){
- const item=rarities[index];
- return 'carrot-'+item.name.toLowerCase()+'-'+item.stars+'.jpg';
+const item=rarities[index];
+return 'carrot-'+item.name.toLowerCase()+'-'+item.stars+'.jpg';
 }
+
+/* PACK PURCHASE */
+function buyFirstFruit(){
+const price=1000;
+
+if(coins<price){
+message('You need '+(price-coins).toLocaleString()+' more coins!');
+return;
+}
+
+coins-=price;
+firstFruitPacks++;
+
+cardInventory['carrot-common-1'] =
+(cardInventory['carrot-common-1'] || 0) + 3;
+
+saveGame();
+saveCards();
+
+updateGameUI();
+renderCollection();
+renderMyCards();
+
+message('FIRST FRUIT pack purchased! You received 3 Common 1 Carrot cards!');
+ }
 
 /* ALWAYS SHOW THE PACK IN COLLECTION, EVEN IF NOT OWNED */
 function renderCollection(){
