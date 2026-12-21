@@ -29,7 +29,21 @@ button{font:inherit;cursor:pointer}
 
 #game{display:none;max-width:480px;margin:auto;min-height:100vh;background:#080b10}
 #village{position:relative;width:100%;height:100svh;min-height:680px;overflow:hidden;background:#243e2d}
-.village-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.village-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:opacity .35s}
+
+#upgradeEffect{
+ position:absolute;inset:0;z-index:20;pointer-events:none;display:none;
+ background:radial-gradient(circle,rgba(255,218,100,.65),rgba(255,190,40,.15) 45%,transparent 75%);
+}
+#upgradeEffect.active{display:block;animation:goldFlash 2s ease-in-out}
+@keyframes goldFlash{
+ 0%{opacity:0;transform:scale(.8)}
+ 25%{opacity:1;transform:scale(1.08)}
+ 65%{opacity:.8;transform:scale(1)}
+ 100%{opacity:0;transform:scale(1.15)}
+}
+.house-level.upgrading{filter:brightness(1.8);animation:housePulse .5s infinite alternate}
+@keyframes housePulse{from{filter:brightness(1)}to{filter:brightness(2)}}
 
 .game-top{
  position:absolute;z-index:5;top:10px;left:50%;transform:translateX(-50%);
@@ -77,8 +91,11 @@ button{font:inherit;cursor:pointer}
  position:absolute;z-index:4;top:27%;left:50%;transform:translateX(-50%);
  border:2px solid #ffe08a;background:linear-gradient(#ffcf55,#a95a12);
  color:#351b05;font-weight:1000;border-radius:12px;padding:7px 15px;
- box-shadow:0 3px 0 #693507,0 5px 14px #0008
+ box-shadow:0 3px 0 #693507,0 5px 14px #0008;
+ transition:filter .2s
 }
+.house-level small{display:block;font-size:9px;margin-top:3px}
+
 .bottom-bar{
  position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);
  width:94%;display:flex;justify-content:space-around;gap:5px;
@@ -121,7 +138,12 @@ button{font:inherit;cursor:pointer}
 .toggle:after{content:"";display:block;width:20px;height:20px;margin-left:25px;border-radius:50%;background:white}
 .toggle.off{background:#344253}
 .toggle.off:after{margin-left:3px}
-#notice{position:fixed;z-index:200;left:50%;bottom:25px;transform:translateX(-50%);background:#111e2b;border:1px solid #5aaeff;border-radius:12px;padding:12px 16px;max-width:90%;font-size:13px;display:none}
+
+#notice{
+ position:fixed;z-index:200;left:50%;bottom:25px;transform:translateX(-50%);
+ background:#111e2b;border:1px solid #5aaeff;border-radius:12px;
+ padding:12px 16px;max-width:90%;font-size:13px;display:none;text-align:center
+}
 
 @media(max-height:740px){
  #village{min-height:640px}
@@ -148,7 +170,8 @@ button{font:inherit;cursor:pointer}
 <div id="game">
  <div id="village">
 
-  <img class="village-bg" src="village-lv1.jpg" alt="Village LV1">
+  <img class="village-bg" id="villageBg" src="village-lv1.jpg" alt="Village LV1">
+  <div id="upgradeEffect"></div>
 
   <div class="game-top">
    <div class="wallet-pill">🪙 <b id="coins">0</b> &nbsp; 💎 <b id="fwg">0</b></div>
@@ -160,7 +183,10 @@ button{font:inherit;cursor:pointer}
    </div>
   </div>
 
-  <button class="house-level" onclick="upgradeHouse()">🏰 LV <span id="level">1</span> · UPGRADE</button>
+  <button class="house-level" id="upgradeButton" onclick="upgradeHouse()">
+   🏰 LV <span id="level">1</span> · UPGRADE
+   <small id="upgradeCost">100 COINS</small>
+  </button>
 
   <button class="hut" id="hut1" onclick="openHut(1)"><img src="hut1.png"><span class="hut-label">FUSION</span></button>
   <button class="hut" id="hut2" onclick="openHut(2)"><img src="hut2.png"><span class="hut-label">BATTLE</span></button>
@@ -255,18 +281,41 @@ button{font:inherit;cursor:pointer}
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand()}
 
-let level=1,coins=0;
-const costs=[0,100,500,4000,10000,40000,100000,1000000,15000000,100000000];
+/* GAME SAVE */
+let savedData={};
+try{
+ savedData=JSON.parse(localStorage.getItem('fwgSave'))||{};
+}catch(e){}
+
+let level=Math.min(10,Math.max(1,Number(savedData.level)||1));
+let coins=Math.max(0,Number(savedData.coins)||0);
+
+const costs=[
+ 0,100,500,4000,10000,40000,
+ 100000,1000000,15000000,100000000
+];
+
+function saveGame(){
+ try{
+  localStorage.setItem('fwgSave',JSON.stringify({
+   level:level,
+   coins:coins
+  }));
+ }catch(e){}
+}
 
 function message(t){
  if(tg?.showAlert)tg.showAlert(t);
  else{
   const n=document.getElementById('notice');
-  n.textContent=t;n.style.display='block';
-  setTimeout(()=>n.style.display='none',2600);
+  n.textContent=t;
+  n.style.display='block';
+  clearTimeout(window.noticeTimer);
+  window.noticeTimer=setTimeout(()=>n.style.display='none',2600);
  }
 }
 
+/* PROFILE */
 function openProfile(){
  document.getElementById('game').style.display='none';
  document.getElementById('profile').style.display='block';
@@ -279,20 +328,76 @@ function closeProfile(){
  scrollTo(0,0);
 }
 
-function upgradeHouse(){
- if(level>=10){message('Your village is already LV10!');return}
- const cost=costs[level];
- if(coins<cost){
-  message('You need '+cost.toLocaleString()+' coins to upgrade to LV'+(level+1)+'.');
-  return;
- }
- coins-=cost;
- level++;
+/* UPDATE GAME DISPLAY */
+function updateGameUI(){
  document.getElementById('coins').textContent=coins.toLocaleString();
  document.getElementById('level').textContent=level;
- message('Village upgraded to LV'+level+'! Visual map upgrades will be added in the next stage.');
+ document.getElementById('profileCoins').textContent=coins.toLocaleString();
+
+ const bg=document.getElementById('villageBg');
+ bg.src='village-lv'+level+'.jpg';
+ bg.alt='Village LV'+level;
+
+ const costText=document.getElementById('upgradeCost');
+ const button=document.getElementById('upgradeButton');
+
+ if(level>=10){
+  button.innerHTML='🏰 MAX LEVEL';
+  button.disabled=true;
+ }else{
+  button.disabled=false;
+  costText.textContent=costs[level].toLocaleString()+' COINS';
+ }
 }
 
+/* HOUSE UPGRADE */
+let upgrading=false;
+
+function upgradeHouse(){
+ if(upgrading)return;
+
+ if(level>=10){
+  message('Your village is already LV10!');
+  return;
+ }
+
+ const cost=costs[level];
+
+ if(coins<cost){
+  message('You need '+(cost-coins).toLocaleString()+' more coins!');
+  return;
+ }
+
+ upgrading=true;
+
+ const button=document.getElementById('upgradeButton');
+ const effect=document.getElementById('upgradeEffect');
+
+ button.disabled=true;
+ button.classList.add('upgrading');
+
+ effect.classList.remove('active');
+ void effect.offsetWidth;
+ effect.classList.add('active');
+
+ coins-=cost;
+ level++;
+
+ saveGame();
+
+ setTimeout(()=>{
+  updateGameUI();
+
+  button.classList.remove('upgrading');
+  effect.classList.remove('active');
+
+  upgrading=false;
+
+  message('Congratulations! Village upgraded to LV'+level+'!');
+ },2000);
+}
+
+/* HUTS */
 const hutNames=[
  'Fusion House','Battle Arena','Goblin Missions',
  'Equipment Workshop','Coin & Token Shop','Card Shop',
@@ -303,27 +408,36 @@ function openHut(i){
  message(hutNames[i-1]+' — this building will be activated in a future update.');
 }
 
-const img=new Image();
-img.src='https://dkdkdodo.github.io/fruit-war-gram/loading.jpg';
+/* LOADING */
+const loadingImage=new Image();
+loadingImage.src='https://dkdkdodo.github.io/fruit-war-gram/loading.jpg';
 
-img.onload=img.onerror=()=>{
+let gameStarted=false;
+
+function startGame(){
+ if(gameStarted)return;
+ gameStarted=true;
+
  document.getElementById('status').textContent='WELCOME TO FRUIT WAR GRAM!';
+
  setTimeout(()=>{
-  const l=document.getElementById('loading');
-  l.style.opacity='0';
+  const loading=document.getElementById('loading');
+  loading.style.opacity='0';
+
   setTimeout(()=>{
-   l.style.display='none';
+   loading.style.display='none';
    document.getElementById('game').style.display='block';
   },600);
  },450);
-};
+}
 
-setTimeout(()=>{
- if(document.getElementById('loading').style.display!=='none'){
-  document.getElementById('loading').style.display='none';
-  document.getElementById('game').style.display='block';
- }
-},5000);
+loadingImage.onload=startGame;
+loadingImage.onerror=startGame;
+
+setTimeout(startGame,5000);
+
+/* INITIAL DISPLAY */
+updateGameUI();
 </script>
 
 </body>
