@@ -564,37 +564,43 @@ function claimDaily(){const s=getDailyState();if(s.claimed){message("Already cla
 function openMissions(){showPage("missionsPage");renderMissions()}
 function renderMissions(){const b=document.getElementById("joinChannelButton"),done=localStorage.getItem("fwgMissionJoin")==="yes";b.textContent=done?"COMPLETED":"JOIN CHANNEL";b.disabled=done}
 function joinChannelMission(){if(localStorage.getItem("fwgMissionJoin")==="yes"){message("Mission already completed!");return}const url="https://t.me/FruitWarGram";if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");gameSave.coins+=500;localStorage.setItem("fwgMissionJoin","yes");saveGame();updateGameUI();renderMissions();message("500 coins added! Note: membership is not verified in this demo.")}
-function giveWelcomeGift(){if(localStorage.getItem("fwgWelcomeGift")==="yes")return;gameSave.coins+=1500;localStorage.setItem("fwgWelcomeGift","yes");saveGame();updateGameUI();setTimeout(()=>message("Welcome gift:function startFusion(){
- const key=selectedFusion[0];
- if(!key||selectedFusion[1]!==key||cardCount(key)<2){
-  message("Select two identical cards first!");
-  return;
- }
- const result=getFusionResult(key);
- if(!result){
-  message("This card is already at maximum level!");
-  return;
- }
- if(gameSave.coins<result.cost){
-  message("Not enough coins!");
-  return;
- }
- const source=cardInfo(key);
- gameSave.coins-=result.cost;
- cardInventory[key]-=2;
- if(cardInventory[key]<=0)delete cardInventory[key];
- cardInventory[result.key]=cardCount(result.key)+1;
- selectedFusion=[null,null];
- saveGame();
- saveCards();
- updateGameUI();
- renderFusion();
- playFusionAnimation(source,result);
-                          } 1,500 coins!"),1500)}
-function startGame(){updateGameUI();const loading=document.getElementById("loading");setTimeout(()=>{loading.style.display="none";showVillage();giveWelcomeGift()},900)}
-document.addEventListener("DOMContentLoaded",()=>{
- document.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.classList.add("asset-missing");img.alt=img.alt||"Image unavailable"},{once:true}));
- startGame();
+function giveWelcomeGift(){
+if(localStorage.getItem("fwgWelcomeGift")==="yes")return;
+gameSave.coins+=1500;
+localStorage.setItem("fwgWelcomeGift","yes");
+saveGame();
+updateGameUI();
+setTimeout(()=>message("Welcome gift: 1,500 coins!"),1500);
+}
+
+function startFusion(){
+const key=selectedFusion[0];
+if(!key||selectedFusion[1]!==key||cardCount(key)<2){
+message("Select two identical cards first!");
+return;
+}
+const result=getFusionResult(key);
+if(!result){
+message("This card is already at maximum level!");
+return;
+}
+if(gameSave.coins<result.cost){
+message("Not enough coins!");
+return;
+}
+const source=cardInfo(key);
+gameSave.coins-=result.cost;
+cardInventory[key]-=2;
+if(cardInventory[key]<=0)delete cardInventory[key];
+cardInventory[result.key]=cardCount(result.key)+1;
+selectedFusion=[null,null];
+saveGame();
+saveCards();
+updateGameUI();
+renderFusion();
+playFusionAnimation(source,result);
+}
+startGame();
 });
 </script>
 </body>
