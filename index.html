@@ -96,7 +96,12 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .card-item.selected{border:2px solid #ffd477;box-shadow:0 0 12px #ffd47755}
 .empty-message{grid-column:1/-1;text-align:center;color:#8fa4b5;padding:25px;font-size:13px}
 .daily-card{background:linear-gradient(145deg,#172638,#080d14);border:1px solid #d3a64b;border-radius:17px;padding:16px;margin-bottom:15px}
-.daily-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}
+.daily-days{
+display:flex;
+flex-direction:column;
+gap:9px;
+margin-top:18px;
+} 
 .daily-day{
 display:block;
 width:100%;
