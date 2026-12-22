@@ -292,8 +292,23 @@ const snow=document.getElementById("detailSnow");
 snow.innerHTML="";
 const colors={common:"#ffffff",rare:"#278ce8",epic:"#a04be7",legendary:"#f1c04b",diamond:"#7feaff",mythic:"#ff3434"};
 const color=colors[info.rarity];
- if(info.rarity==="common"){for(let i=0;i<30;i++){const flake=document.createElement("i");flake.className="snowflake";flake.style.left=(Math.random()*100)+"%";flake.style.animationDuration=(2.2+Math.random()*3.2)+"s";flake.style.animationDelay=(-Math.random()*4)+"s";flake.style.setProperty("--drift",(Math.random()*60-30)+"px");flake.style.opacity=(.45+Math.random()*.5);snow.appendChild(flake)}}
- 
+snow.classList.toggle("active",!!color);
+
+if(color){
+  const count=info.rarity==="mythic"?60:30;
+  for(let i=0;i<count;i++){
+    const flake=document.createElement("i");
+    flake.className="snowflake";
+    flake.style.left=(Math.random()*100)+"%";
+    flake.style.animationDuration=(2.2+Math.random()*3.2)+"s";
+    flake.style.animationDelay=(-Math.random()*4)+"s";
+    flake.style.setProperty("--drift",(Math.random()*60-30)+"px");
+    flake.style.opacity=(.45+Math.random()*.5);
+    flake.style.background=color;
+    flake.style.boxShadow=`0 0 7px 2px ${color}`;
+    snow.appendChild(flake);
+  }
+}
   document.getElementById("cardDetail").classList.add("active");
 }
 function closeCardDetail(){document.getElementById("cardDetail").classList.remove("active");const snow=document.getElementById("detailSnow");if(snow){snow.classList.remove("active");snow.innerHTML=""}}
