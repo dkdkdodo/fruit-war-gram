@@ -445,6 +445,7 @@ function makeCardElement(key,showLocked=false){
  item.onclick=()=>openCardDetail(key);return item;
 }
 function renderMyCards(){const box=document.getElementById("myCardsContent");box.innerHTML="";const keys=allCardKeys().filter(k=>cardCount(k)>0);if(!keys.length){box.innerHTML='<p class="empty-message">You have no cards yet. Buy a pack to get started.</p>';return}keys.forEach(k=>box.appendChild(makeCardElement(k)))}
+
 function renderCarrotCards(){const box=document.getElementById("carrotCardGrid");box.innerHTML="";allCardKeys().forEach(k=>box.appendChild(makeCardElement(k,true)))}
 function renderCollection(){const box=document.getElementById("collectionPacks");box.innerHTML=`<button class="page-card" style="width:100%;color:white;text-align:center" onclick="showFirstFruit()"><img class="shop-pack-image" src="first-fruit-pack.jpg" alt=""><h3>FIRST FRUIT</h3><p class="collection-note">Explore the fruit cards in this collection.</p><strong>${gameSave.firstFruitPacks} PACKS OPENED</strong></button>`}
 function openCardDetail(key){
@@ -523,7 +524,24 @@ function updateFusionStatus(){
 }
 function startFusion(){
  const key=selectedFusion[0];if(!key||selectedFusion[1]!==key||cardCount(key)<2){message("Select two identical cards first!");return}
- const result=getFusionResult(key);if(!result){message("This card is already at maximum level!");return}
+ const result=getFusionResult(key);if(!result){message("This card is already at maximumfunction renderBattleCollection(){
+ const box=document.getElementById("battleCardCollection");
+ box.innerHTML="";
+
+ const keys=allCardKeys().filter(k=>cardCount(k)>0);
+
+ if(!keys.length){
+  box.innerHTML='<p class="empty-message">You have no cards yet.</p>';
+  return;
+ }
+
+ keys.forEach(k=>{
+  const card=makeCardElement(k);
+  card.style.width="calc(33.333% - 7px)";
+  card.style.maxWidth="110px";
+  box.appendChild(card);
+ });
+                                              } level!");return}
  if(gameSave.coins<result.cost){message("Not enough coins!");return}
  const source=cardInfo(key);gameSave.coins-=result.cost;cardInventory[key]-=2;if(cardInventory[key]<=0)delete cardInventory[key];cardInventory[result.key]=cardCount(result.key)+1;
  selectedFusion=[null,null];saveGame();saveCards();updateGameUI();renderFusion();playFusionAnimation(source,result)
