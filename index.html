@@ -304,6 +304,99 @@ font-size:11px;
  background-repeat:no-repeat;
  min-height:100vh;
   }
+  
+/* COLLECTION - FULL SCREEN FRUIT WORLD */
+#collectionPage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, #07100b22, #07100b44),
+    url("collection-bg.png") center center / cover no-repeat;
+  background-attachment: scroll;
+}
+
+/* Sunlight rays */
+#collectionPage::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    108deg,
+    transparent 0px,
+    transparent 35px,
+    #fff4bd12 48px,
+    #fff9d833 54px,
+    #fff4bd12 60px,
+    transparent 85px,
+    transparent 125px
+  );
+  filter: blur(13px);
+  opacity: .65;
+  transform: translateX(-8%);
+  animation: collectionSunMove 16s ease-in-out infinite alternate;
+}
+
+/* Soft sunlight glow */
+#collectionPage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 5%,
+      #fff4bd35 0%,
+      #fff0b511 35%,
+      transparent 70%
+    );
+  animation: collectionSunGlow 7s ease-in-out infinite alternate;
+}
+
+/* Keep all controls above lighting */
+#collectionPage > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Remove pack button frame without disabling touch */
+#collectionPage #collectionPacks > button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Sunlight movement */
+@keyframes collectionSunMove {
+  0% {
+    transform: translateX(-9%) translateY(-2%) rotate(-2deg);
+    opacity: .35;
+  }
+  100% {
+    transform: translateX(9%) translateY(2%) rotate(2deg);
+    opacity: .8;
+  }
+}
+
+@keyframes collectionSunGlow {
+  from { opacity: .35; }
+  to { opacity: .85; }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  #collectionPage::before,
+  #collectionPage::after {
+    animation: none;
+  }
+}
+
 </style>
 </head>
 <body>
