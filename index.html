@@ -538,30 +538,7 @@ function updateFusionStatus(){
  else{result=getFusionResult(selectedFusion[0]);if(!result){status.textContent="MAXIMUM CARD LEVEL";desc.textContent="Mythic 3-star cards cannot be upgraded."}else{status.textContent=`${result.rarity.toUpperCase()} ${"⭐".repeat(result.stars)}`;desc.textContent="Two cards will be consumed and one stronger card created."}}
  const price=result?.cost||0;cost.textContent="COST: "+price.toLocaleString()+" COINS";btn.disabled=!result||gameSave.coins<price;
 }
-function startFusion(){
- const key=selectedFusion[0];if(!key||selectedFusion[1]!==key||cardCount(key)<2){message("Select two identical cards first!");return}
-const result=getFusionResult(key);if(!result){message("This card is already at maximum level!");return}
-  const box=document.getElementById("battleCardCollection");
- box.innerHTML="";
 
- const keys=allCardKeys().filter(k=>cardCount(k)>0);
-
- if(!keys.length){
-  box.innerHTML='<p class="empty-message">You have no cards yet.</p>';
-  return;
- }
-
- keys.forEach(k=>{
-  const card=makeCardElement(k);
-  card.style.width="calc(33.333% - 7px)";
-  card.style.maxWidth="110px";
-  box.appendChild(card);
- });
-                                              } level!");return}
- if(gameSave.coins<result.cost){message("Not enough coins!");return}
- const source=cardInfo(key);gameSave.coins-=result.cost;cardInventory[key]-=2;if(cardInventory[key]<=0)delete cardInventory[key];cardInventory[result.key]=cardCount(result.key)+1;
- selectedFusion=[null,null];saveGame();saveCards();updateGameUI();renderFusion();playFusionAnimation(source,result)
-}
 function playFusionAnimation(source,result){
  const overlay=document.getElementById("upgradeAnimation"),sourceBox=document.getElementById("upgradeSourceCards"),resultImg=document.getElementById("upgradeResultImage");
  const color=({common:"#8b8b8b",rare:"#278ce8",epic:"#a04be7",legendary:"#f1a52b",diamond:"#36d9df",mythic:"#ff4ce1"})[result.rarity];
@@ -587,7 +564,33 @@ function claimDaily(){const s=getDailyState();if(s.claimed){message("Already cla
 function openMissions(){showPage("missionsPage");renderMissions()}
 function renderMissions(){const b=document.getElementById("joinChannelButton"),done=localStorage.getItem("fwgMissionJoin")==="yes";b.textContent=done?"COMPLETED":"JOIN CHANNEL";b.disabled=done}
 function joinChannelMission(){if(localStorage.getItem("fwgMissionJoin")==="yes"){message("Mission already completed!");return}const url="https://t.me/FruitWarGram";if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");gameSave.coins+=500;localStorage.setItem("fwgMissionJoin","yes");saveGame();updateGameUI();renderMissions();message("500 coins added! Note: membership is not verified in this demo.")}
-function giveWelcomeGift(){if(localStorage.getItem("fwgWelcomeGift")==="yes")return;gameSave.coins+=1500;localStorage.setItem("fwgWelcomeGift","yes");saveGame();updateGameUI();setTimeout(()=>message("Welcome gift: 1,500 coins!"),1500)}
+function giveWelcomeGift(){if(localStorage.getItem("fwgWelcomeGift")==="yes")return;gameSave.coins+=1500;localStorage.setItem("fwgWelcomeGift","yes");saveGame();updateGameUI();setTimeout(()=>message("Welcome gift:function startFusion(){
+ const key=selectedFusion[0];
+ if(!key||selectedFusion[1]!==key||cardCount(key)<2){
+  message("Select two identical cards first!");
+  return;
+ }
+ const result=getFusionResult(key);
+ if(!result){
+  message("This card is already at maximum level!");
+  return;
+ }
+ if(gameSave.coins<result.cost){
+  message("Not enough coins!");
+  return;
+ }
+ const source=cardInfo(key);
+ gameSave.coins-=result.cost;
+ cardInventory[key]-=2;
+ if(cardInventory[key]<=0)delete cardInventory[key];
+ cardInventory[result.key]=cardCount(result.key)+1;
+ selectedFusion=[null,null];
+ saveGame();
+ saveCards();
+ updateGameUI();
+ renderFusion();
+ playFusionAnimation(source,result);
+                          } 1,500 coins!"),1500)}
 function startGame(){updateGameUI();const loading=document.getElementById("loading");setTimeout(()=>{loading.style.display="none";showVillage();giveWelcomeGift()},900)}
 document.addEventListener("DOMContentLoaded",()=>{
  document.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.classList.add("asset-missing");img.alt=img.alt||"Image unavailable"},{once:true}));
