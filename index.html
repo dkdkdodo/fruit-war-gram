@@ -302,7 +302,7 @@ function message(text){const box=document.getElementById("notice");box.textConte
 function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
-function showBattleMenu(){hideAllPages();const p=document.getElementById("battleMenuPage");p.style.display="block";p.classList.add("active");window.scrollTo(0,0)}
+function showBattleMenu(){showPage("battleMenuPage")}
 function openProfile(){showPage("profile");updateGameUI()}
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){showPage("myCardsPage");renderMyCards()}
