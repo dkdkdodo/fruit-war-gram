@@ -404,8 +404,8 @@ const fusionCosts=[100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,50
 let selectedFusion=[null,null],fusionSelectingSlot=0,currentDetailCard=null,noticeTimer=null,fusionTimer=null;
 function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave))}
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory))}
+function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","battleMemoryPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
 function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
-function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
 function showBattleMenu(){showPage("battleMenuPage")}
