@@ -154,49 +154,39 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .rarity-aura{position:absolute;inset:-20px;border-radius:50%;filter:blur(10px);opacity:.55;animation:effectPulse 1.7s infinite alternate;pointer-events:none}
 @media(max-height:740px){#village{min-height:640px}.hut{height:14%}#hut7,#hut8,#hut9{top:68%}}
 /* BATTLE MENU DESIGN */
-.battle-mode-list{
- display:flex;
- flex-direction:column;
- gap:24px;
- padding:35px 20px;
-}
-
-.battle-mode{
+.battle-art{
+ position:relative;
  width:100%;
- min-height:170px;
- border:2px solid #8bdcff;
- border-radius:24px;
- color:white;
- display:flex;
- flex-direction:column;
- justify-content:center;
- align-items:center;
- gap:12px;
+ max-width:600px;
+ margin:10px auto 0;
+ padding:0 10px;
+}
+
+.battle-art img{
+ display:block;
+ width:100%;
+ height:auto;
+ object-fit:contain;
+}
+
+.battle-touch{
+ position:absolute;
+ left:10px;
+ width:calc(100% - 20px);
+ border:0;
+ background:transparent;
  cursor:pointer;
- box-shadow:0 12px 25px #0008;
- text-align:center;
 }
 
-.online-mode{
- background:linear-gradient(145deg,#1266a5,#092b58);
+.online-touch{
+ top:0;
+ height:43%;
 }
 
-.memory-mode{
- background:linear-gradient(145deg,#6336a5,#28134f);
+.memory-touch{
+ bottom:0;
+ height:43%;
 }
-
-.battle-mode strong{
- font-size:22px;
-}
-
-.battle-mode small{
- font-size:11px;
- letter-spacing:1px;
-}
-.battle-mode strong,
-.battle-mode small{
- display:none;
-} 
 </style>
 </head>
 <body>
@@ -270,17 +260,15 @@ battle <div class="subpage" id="battleMenuPage">
   <div class="page-title">BATTLE<small>CHOOSE YOUR BATTLE MODE</small></div>
  </div>
 
- <div class="battle-mode-list">
-  <button class="battle-mode online-mode" onclick="message('Online Battle coming soon!')">
-   <strong>ONLINE BATTLE</strong>
-   <small>FIGHT AGAINST OTHER PLAYERS</small>
-  </button>
+ <div class="battle-art">
+ <img src="battle-menu.png" alt="Battle Modes">
 
-  <button class="battle-mode memory-mode" onclick="message('Battle Memory coming soon!')">
-   <strong>BATTLE MEMORY</strong>
-   <small>FIGHT THROUGH 90 LEVELS</small>
-  </button>
- </div>
+ <button class="battle-touch online-touch"
+ onclick="message('Online Battle coming soon!')"></button>
+
+ <button class="battle-touch memory-touch"
+ onclick="message('Battle Memory coming soon!')"></button>
+</div>
 </div>
   <div id="packOpening"><div class="pack-opening-content"><h2 style="color:#ffd477">FIRST FRUIT PACK</h2><img class="opening-pack" src="first-fruit-pack.jpg" alt=""><p id="openingStatus">YOU RECEIVED 3 COMMON CARDS!</p><div class="opening-cards" id="openingCards"></div><button class="gold-button" id="packContinue" onclick="closePackOpening()">CONTINUE</button></div></div>
 <div id="cardDetail"><div class="detail-content"><div class="detail-stage"><div class="detail-effect" id="detailEffect"></div><div class="detail-card"><img id="detailCardImage" src="" alt=""><div id="detailSnow"></div></div></div><div class="detail-rarity" id="detailRarity"></div><div class="detail-name" id="detailName"></div><div class="detail-count" id="detailCount"></div><button class="detail-close" onclick="closeCardDetail()">CLOSE</button></div></div>
