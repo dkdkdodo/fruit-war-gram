@@ -446,6 +446,21 @@ function makeCardElement(key,showLocked=false){
 }
 function renderMyCards(){const box=document.getElementById("myCardsContent");box.innerHTML="";const keys=allCardKeys().filter(k=>cardCount(k)>0);if(!keys.length){box.innerHTML='<p class="empty-message">You have no cards yet. Buy a pack to get started.</p>';return}keys.forEach(k=>box.appendChild(makeCardElement(k)))}
 
+function renderBattleCollection(){
+ const box=document.getElementById("battleCardCollection");
+ box.innerHTML="";
+ const keys=allCardKeys().filter(k=>cardCount(k)>0);
+ if(!keys.length){
+  box.innerHTML='<p class="empty-message">You have no cards yet.</p>';
+  return;
+ }
+ keys.forEach(k=>{
+  const card=makeCardElement(k);
+  card.style.width="calc(33.333% - 7px)";
+  card.style.maxWidth="110px";
+  box.appendChild(card);
+ });
+}
 function renderCarrotCards(){const box=document.getElementById("carrotCardGrid");box.innerHTML="";allCardKeys().forEach(k=>box.appendChild(makeCardElement(k,true)))}
 function renderCollection(){const box=document.getElementById("collectionPacks");box.innerHTML=`<button class="page-card" style="width:100%;color:white;text-align:center" onclick="showFirstFruit()"><img class="shop-pack-image" src="first-fruit-pack.jpg" alt=""><h3>FIRST FRUIT</h3><p class="collection-note">Explore the fruit cards in this collection.</p><strong>${gameSave.firstFruitPacks} PACKS OPENED</strong></button>`}
 function openCardDetail(key){
