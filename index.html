@@ -556,9 +556,27 @@ function getDailyData(){return readJSON("fwgDaily",{lastClaim:"",streak:0})}
 function getDailyState(){const d=getDailyData(),today=localDateKey();if(d.lastClaim===today)return{claimed:true,day:d.streak||1};if(!d.lastClaim)return{claimed:false,day:1};const gap=dayNumber(today)-dayNumber(d.lastClaim);return{claimed:false,day:gap===1?(d.streak%7)+1:1}}
 function openDaily(){showPage("dailyPage");renderDaily()}
 function renderDaily(){
- const box=document.getElementById("dailyDays"),btn=document.getElementById("dailyClaimButton"),status=document.getElementById("dailyStatus"),s=getDailyState();box.innerHTML="";
- dailyRewards.forEach((r,i)=>{const n=i+1,d=document.createElement("div");d.className="daily-day"+(s.claimed&&n<=s.day?" claimed":!s.claimed&&n===s.day?" today":""); d.innerHTML=`DAY ${n}<br><img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" style="width:24px;height:24px;object-fit:contain;vertical-align:middle"><strong>${r.toLocaleString()}</strong><br>${s.claimed&&n<=s.day?"CLAIMED":""}`;box.appendChild(d)});
- btn.disabled=s.claimed;btn.textContent=s.claimed?"CLAIMED TODAY":"CLAIM "+dailyRewards[s.day-1].toLocaleString()+" COINS";status.textContent=s.claimed?"Come back tomorrow for your next reward!":`Your current reward is Day ${s.day}.`
+const box=document.getElementById("dailyDays"),btn=document.getElementById("dailyClaimButton"),status=document.getElementById("dailyStatus"),s=getDailyState();
+box.innerHTML="";
+
+dailyRewards.forEach((r,i)=>{
+const n=i+1,d=document.createElement("details");
+d.className="daily-day"+(s.claimed&&n<=s.day?" claimed":!s.claimed&&n===s.day?" today":"");
+d.innerHTML=`
+
+   <summary>
+    <span>DAY ${n}</span>
+    <strong>${r.toLocaleString()} COINS</strong>
+    <span class="daily-arrow">⌄</span>
+   </summary>
+   <div class="daily-detail">
+    DAILY COIN REWARD
+    <span>${s.claimed&&n<=s.day?"CLAIMED":n===s.day&&!s.claimed?"AVAILABLE":"UPCOMING"}</span>
+   </div>`;
+  box.appendChild(d);
+ });btn.disabled=s.claimed;
+btn.textContent=s.claimed?"CLAIMED TODAY":"CLAIM "+dailyRewards[s.day-1].toLocaleString()+" COINS";
+status.textContent=s.claimed?"Come back tomorrow for your next reward!":"Your current reward is Day ${s.day}.";
 }
 function claimDaily(){const s=getDailyState();if(s.claimed){message("Already claimed today!");return}const reward=dailyRewards[s.day-1];gameSave.coins+=reward;localStorage.setItem("fwgDaily",JSON.stringify({lastClaim:localDateKey(),streak:s.day}));saveGame();updateGameUI();renderDaily();message(`You received ${reward.toLocaleString()} coins!`)}
 function openMissions(){showPage("missionsPage");renderMissions()}
