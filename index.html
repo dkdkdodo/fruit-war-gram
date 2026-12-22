@@ -154,14 +154,22 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .rarity-aura{position:absolute;inset:-20px;border-radius:50%;filter:blur(10px);opacity:.55;animation:effectPulse 1.7s infinite alternate;pointer-events:none}
 @media(max-height:740px){#village{min-height:640px}.hut{height:14%}#hut7,#hut8,#hut9{top:68%}}
 /* BATTLE MENU DESIGN */
+#battleMenuPage{
+ padding:20px 0;
+}
+
+#battleMenuPage .page-heading{
+ padding:0 20px;
+}
+
 .battle-art{
-position:relative;
-width:100%;
-max-width:750px;
-margin:0 auto;
-padding:0;
-background:red;
-} 
+ position:relative;
+ width:100%;
+ max-width:none;
+ margin:0 auto;
+ padding:0;
+ background:transparent;
+}
 
 .battle-art img{
  display:block;
