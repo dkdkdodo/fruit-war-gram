@@ -39,7 +39,26 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 #mainHouseClick{position:absolute;z-index:8;left:36%;top:19%;width:28%;height:13%;border:0;background:transparent;touch-action:manipulation}
 .bottom-bar{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:94%;display:flex;justify-content:space-around;background:#07111be8;border:1px solid #ffffff38;border-radius:15px;padding:10px 4px;font-size:10px}
 .bottom-bar button{border:0;background:transparent;color:#fff;font-weight:bold}.bottom-bar span{display:block;font-size:18px;margin-bottom:3px}
-.subpage,.fusion-screen{display:none;max-width:480px;min-height:100vh;margin:auto;padding:20px;background:#030609;position:relative;overflow:hidden;isolation:isolate}
+.subpage,.fusion-screen{display:none;max-width:480px;min-height:100vh;margin:auto;padding:20px;background:#030609;position:relative;overflow:hidden;isolation:isolate}#profile{
+  background-color:#030303;
+  background-image:
+    radial-gradient(ellipse at 15% 20%,#ffffff0b 0 2px,transparent 3px),
+    radial-gradient(ellipse at 80% 65%,#ffffff0b 0 2px,transparent 3px),
+    repeating-linear-gradient(135deg,transparent 0 48px,#ffffff08 49px 50px,transparent 51px 95px);
+}
+#profile::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.22;
+  background-image:
+    radial-gradient(ellipse 22px 28px at 20% 25%,transparent 90%,#999 94%,transparent 100%),
+    radial-gradient(ellipse 25px 20px at 75% 45%,transparent 90%,#999 94%,transparent 100%),
+    radial-gradient(ellipse 18px 25px at 45% 80%,transparent 90%,#999 94%,transparent 100%);
+  background-size:150px 150px;
+}
+#profile>*{position:relative;z-index:1}
 .page-heading,.profile-top{display:flex;align-items:center;gap:13px;margin:8px 0 25px}
 .back-btn{width:43px;height:43px;border-radius:14px;border:1px solid #293d50;background:#0a141e;color:#fff;font-size:25px}
 .page-title,.profile-title{font-size:21px;font-weight:900}.page-title small,.profile-title small{display:block;color:#66839b;font-size:10px;letter-spacing:2px;margin-top:5px}
