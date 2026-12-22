@@ -97,9 +97,37 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .empty-message{grid-column:1/-1;text-align:center;color:#8fa4b5;padding:25px;font-size:13px}
 .daily-card{background:linear-gradient(145deg,#172638,#080d14);border:1px solid #d3a64b;border-radius:17px;padding:16px;margin-bottom:15px}
 .daily-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}
-.daily-day{border:1px solid #526276;border-radius:10px;padding:10px 3px;text-align:center;background:#101a27;font-size:10px}
-.daily-day.claimed{border-color:#50c98a;background:#123325}.daily-day.today{border-color:#ffcf63;box-shadow:0 0 12px #ffcf6355}
-.daily-day strong{display:block;color:#ffd477;font-size:13px;margin-top:5px}
+.daily-day{
+display:block;
+width:100%;
+border:1px solid #34495c;
+border-radius:12px;
+background:linear-gradient(110deg,#14202d,#0a111a);
+overflow:hidden;
+font-size:13px;
+}
+.daily-day summary{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px;
+cursor:pointer;
+list-style:none;
+}
+.daily-day summary::-webkit-details-marker{display:none}
+.daily-day summary strong{color:#ffd477;font-size:14px}
+.daily-day summary span{color:#aab9c8}
+.daily-day[open]{border-color:#b9934c}
+.daily-day.claimed{border-color:#347b5b}
+.daily-day.today{border-color:#d5ad53;box-shadow:0 0 12px #ffcf6322}
+.daily-detail{
+padding:12px 15px;
+border-top:1px solid #34495c;
+color:#91a5b8;
+font-size:11px;
+}
+.daily-arrow{transition:transform .2s}
+.daily-day[open] .daily-arrow{transform:rotate(180deg)}
 .mission-row{border:1px solid #34495c;background:#101923;border-radius:13px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .mission-row small{display:block;color:#8fa4b5;margin-top:5px}.mission-reward{color:#ffd477;font-weight:bold;white-space:nowrap}
 .mission-row button{padding:9px 12px;border:1px solid #d9a84c;border-radius:9px;background:#55360e;color:white;font-weight:bold}
