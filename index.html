@@ -196,6 +196,74 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
  bottom:0;
  height:43%;
 }
+/* BATTLE MEMORY ARENA */
+
+#battleMemoryPage{
+ padding:20px 10px;
+}
+
+.battle-arena{
+ position:relative;
+ width:100%;
+ max-width:480px;
+ margin:10px auto;
+}
+
+.arena-background{
+ display:block;
+ width:100%;
+ height:auto;
+}
+
+.enemy-slots,
+.player-slots{
+ position:absolute;
+ left:19%;
+ width:62%;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:5px;
+}
+
+.enemy-slots{
+ top:22%;
+ height:15%;
+}
+
+.player-slots{
+ top:58%;
+ height:15%;
+}
+
+.enemy-slot,
+.player-slot{
+ min-width:0;
+ min-height:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.battle-collection{
+ margin-top:20px;
+ text-align:center;
+}
+
+#battleCardCollection{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+}
+
+#startBattleBtn{
+ display:block;
+ margin:20px auto;
+ padding:14px 35px;
+ border:0;
+ border-radius:12px;
+ font-weight:bold;
+}
 </style>
 </head>
 <body>
@@ -341,6 +409,9 @@ function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collect
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
 function showBattleMenu(){showPage("battleMenuPage")}
+function showBattleMemory(){
+ showPage("battleMemoryPage");
+}
 function openProfile(){showPage("profile");updateGameUI()}
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){showPage("myCardsPage");renderMyCards()}
