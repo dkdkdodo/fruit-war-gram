@@ -350,7 +350,12 @@ function openCardDetail(key){
  document.getElementById("detailEffect").style.background=`radial-gradient(circle,${rarityColor}66,transparent 70%)`;
  const snow=document.getElementById("detailSnow");snow.innerHTML="";snow.classList.toggle("active",info.rarity==="common");
  if(info.rarity==="common"){for(let i=0;i<30;i++){const flake=document.createElement("i");flake.className="snowflake";flake.style.left=(Math.random()*100)+"%";flake.style.animationDuration=(2.2+Math.random()*3.2)+"s";flake.style.animationDelay=(-Math.random()*4)+"s";flake.style.setProperty("--drift",(Math.random()*60-30)+"px");flake.style.opacity=(.45+Math.random()*.5);snow.appendChild(flake)}}
- document.getElementById("cardDetail").classList.add("active");
+ const stage=document.querySelector(".detail-stage");
+stage.classList.remove("rare-1","rare-2","rare-3");
+if(info.rarity==="rare"){
+ stage.classList.add("rare-"+info.stars);
+}
+  document.getElementById("cardDetail").classList.add("active");
 }
 function closeCardDetail(){document.getElementById("cardDetail").classList.remove("active");const snow=document.getElementById("detailSnow");if(snow){snow.classList.remove("active");snow.innerHTML=""}}
 function buyFirstFruit(){
