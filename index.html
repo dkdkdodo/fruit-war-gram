@@ -318,14 +318,30 @@ font-size:11px;
     url("collection-bg.png") center center / cover no-repeat;
   background-attachment: scroll;
 }
+  /* FRUIT SELECTION - FULL SCREEN BACKGROUND */
 
-/* Sunlight rays */
-#collectionPage::before {
+#fruitsPage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+
+  background:
+    linear-gradient(180deg, #07100b22, #07100b44),
+    url("collection-bg.png") center center / cover no-repeat;
+}
+
+/* SUNLIGHT RAYS */
+
+#fruitsPage::before {
   content: "";
   position: absolute;
   inset: -35%;
   z-index: 0;
   pointer-events: none;
+
   background: repeating-linear-gradient(
     108deg,
     transparent 0px,
@@ -336,65 +352,62 @@ font-size:11px;
     transparent 85px,
     transparent 125px
   );
+
   filter: blur(13px);
   opacity: .65;
-  transform: translateX(-8%);
-  animation: collectionSunMove 16s ease-in-out infinite alternate;
+
+  animation: fruitSunMove 16s ease-in-out infinite alternate;
 }
 
-/* Soft sunlight glow */
-#collectionPage::after {
+/* SUN GLOW */
+
+#fruitsPage::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at 50% 5%,
-      #fff4bd35 0%,
-      #fff0b511 35%,
-      transparent 70%
-    );
-  animation: collectionSunGlow 7s ease-in-out infinite alternate;
+
+  background: radial-gradient(
+    ellipse at 50% 5%,
+    #fff4bd35 0%,
+    #fff0b511 35%,
+    transparent 70%
+  );
+
+  animation: fruitSunGlow 7s ease-in-out infinite alternate;
 }
 
-/* Keep all controls above lighting */
-#collectionPage > * {
+/* KEEP BUTTONS AND FRUITS ABOVE BACKGROUND */
+
+#fruitsPage > * {
   position: relative;
   z-index: 2;
 }
 
-/* Remove pack button frame without disabling touch */
-#collectionPage #collectionPacks > button {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
+/* SUN ANIMATION */
 
-/* Sunlight movement */
-@keyframes collectionSunMove {
+@keyframes fruitSunMove {
   0% {
     transform: translateX(-9%) translateY(-2%) rotate(-2deg);
     opacity: .35;
   }
+
   100% {
     transform: translateX(9%) translateY(2%) rotate(2deg);
     opacity: .8;
   }
 }
 
-@keyframes collectionSunGlow {
+@keyframes fruitSunGlow {
   from { opacity: .35; }
   to { opacity: .85; }
 }
 
-/* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  #collectionPage::before,
-  #collectionPage::after {
+  #fruitsPage::before,
+  #fruitsPage::after {
     animation: none;
-  }
 }
 
 </style>
