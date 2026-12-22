@@ -153,6 +153,47 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 @keyframes snowFall{0%{transform:translate3d(0,-15px,0) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translate3d(var(--drift),360px,0) rotate(360deg);opacity:0}}
 .rarity-aura{position:absolute;inset:-20px;border-radius:50%;filter:blur(10px);opacity:.55;animation:effectPulse 1.7s infinite alternate;pointer-events:none}
 @media(max-height:740px){#village{min-height:640px}.hut{height:14%}#hut7,#hut8,#hut9{top:68%}}
+/* BATTLE MENU DESIGN */
+.battle-mode-list{
+ display:flex;
+ flex-direction:column;
+ gap:24px;
+ padding:35px 20px;
+}
+
+.battle-mode{
+ width:100%;
+ min-height:170px;
+ border:2px solid #8bdcff;
+ border-radius:24px;
+ color:white;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:12px;
+ cursor:pointer;
+ box-shadow:0 12px 25px #0008;
+ text-align:center;
+}
+
+.online-mode{
+ background:linear-gradient(145deg,#1266a5,#092b58);
+}
+
+.memory-mode{
+ background:linear-gradient(145deg,#6336a5,#28134f);
+}
+
+.battle-mode strong{
+ font-size:22px;
+}
+
+.battle-mode small{
+ font-size:11px;
+ letter-spacing:1px;
+}
+</style>
 </style>
 </head>
 <body>
@@ -259,9 +300,10 @@ let selectedFusion=[null,null],fusionSelectingSlot=0,currentDetailCard=null,noti
 function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave))}
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory))}
 function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
-function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
+function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
+function showBattleMenu(){hideAllPages();document.getElementById("battleMenuPage").classList.add("active");window.scrollTo(0,0)}
 function openProfile(){showPage("profile");updateGameUI()}
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){showPage("myCardsPage");renderMyCards()}
@@ -271,8 +313,7 @@ function showFirstFruit(){showPage("fruitsPage")}
 function showCarrotCards(){showPage("carrotCardsPage");renderCarrotCards()}
 function comingSoon(){message("This feature is coming soon!")}
 function comingFruit(name){message(name+" cards are coming soon!")}
-function openHut(n){if(n===1)showFusion();else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
-
+function openHut(n){if(n===1)showFusion();else if(n===2)showBattleMenu();else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
 /* Village background is permanently fixed to level 1. */
 function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
