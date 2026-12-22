@@ -540,8 +540,8 @@ function updateFusionStatus(){
 }
 function startFusion(){
  const key=selectedFusion[0];if(!key||selectedFusion[1]!==key||cardCount(key)<2){message("Select two identical cards first!");return}
- const result=getFusionResult(key);if(!result){message("This card is already at maximumfunction renderBattleCollection(){
- const box=document.getElementById("battleCardCollection");
+const result=getFusionResult(key);if(!result){message("This card is already at maximum level!");return}
+  const box=document.getElementById("battleCardCollection");
  box.innerHTML="";
 
  const keys=allCardKeys().filter(k=>cardCount(k)>0);
