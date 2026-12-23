@@ -806,6 +806,73 @@ button:disabled {
   position: relative;
   z-index: 1;
 }
+/* ===== COLLECTION PACK CLEAN DESIGN ===== */
+
+#collectionPacks {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+#collectionPacks .collection-pack-item {
+  width: 100%;
+  max-width: 330px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 0;
+  margin: 0;
+
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  overflow: visible;
+  color: white;
+  text-align: center;
+}
+
+#collectionPacks .collection-pack-image {
+  display: block;
+  width: 100%;
+  max-height: 310px;
+  object-fit: contain;
+
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#collectionPacks .collection-pack-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+#collectionPacks .collection-pack-info strong {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: #f3d49a;
+}
+
+#collectionPacks .collection-pack-info small {
+  font-size: 9px;
+  color: #bdbdbd;
+}
+
+#collectionPacks .collection-pack-info span {
+  font-size: 9px;
+  color: #d6b477;
+  font-weight: bold;
+}
 </style>
 </head>
 <body>
@@ -1032,8 +1099,27 @@ function renderBattleCollection(){
  });
 }
 function renderCarrotCards(){const box=document.getElementById("carrotCardGrid");box.innerHTML="";allCardKeys().forEach(k=>box.appendChild(makeCardElement(k,true)))}
-function renderCollection(){const box=document.getElementById("collectionPacks");box.innerHTML=`<button class="page-card" style="width:100%;color:white;text-align:center" onclick="showFirstFruit()"><img class="shop-pack-image" src="first-fruit-pack.jpg" alt=""><h3>FIRST FRUIT</h3><p class="collection-note">Explore the fruit cards in this collection.</p><strong>${gameSave.firstFruitPacks} PACKS OPENED</strong></button>`}
-function openCardDetail(key){
+function renderCollection() {
+  const box = document.getElementById("collectionPacks");
+
+  box.innerHTML = `
+    <button class="collection-pack-item"
+      onclick="showFirstFruit()">
+
+      <img
+        class="collection-pack-image"
+        src="first-fruit-pack.jpg"
+        alt="First Fruit Pack">
+
+      <div class="collection-pack-info">
+        <strong>FIRST FRUIT</strong>
+        <small>Explore the fruit cards in this collection.</small>
+        <span>${gameSave.firstFruitPacks} PACKS OPENED</span>
+      </div>
+
+    </button>
+  `;
+}function openCardDetail(key){
  const info=cardInfo(key);if(!info)return;currentDetailCard=key;
  document.getElementById("detailCardImage").src=cardFile(info.rarity,info.stars);
  document.getElementById("detailRarity").textContent=info.rarity.toUpperCase();
