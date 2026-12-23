@@ -895,6 +895,28 @@ button:disabled {
   position: relative;
   z-index: 1;
 } 
+  /* ===== COLLECTION BACKGROUND FIX ===== */
+
+#collectionPage {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 20px;
+
+  background-color: #030609;
+  background-image:
+    linear-gradient(#03060918, #03060930),
+    url("fruitvault-bg.png");
+
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
 </style>
 </head>
 <body>
