@@ -765,6 +765,47 @@ button:disabled {
   opacity: .45;
   filter: grayscale(.6);
 }
+/* ===== MAIN HOUSE FULL SCREEN BACKGROUND ===== */
+
+#mainHousePage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      180deg,
+      #08060422 0%,
+      #08060410 45%,
+      #08060455 100%
+    ),
+    url("mainhouse-bg.png") center center / cover no-repeat;
+
+  background-attachment: scroll;
+}
+
+/* DARK CINEMATIC OVERLAY */
+#mainHousePage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      transparent 20%,
+      #08060444 100%
+    );
+}
+
+/* KEEP ALL CONTENT ABOVE BACKGROUND */
+#mainHousePage > * {
+  position: relative;
+  z-index: 1;
+}
 </style>
 </head>
 <body>
