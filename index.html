@@ -1406,10 +1406,6 @@ function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collect
 function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
-function showBattleMenu(){showPage("battleMenuPage")}
-function showBattleMemory(){
- showPage("battleMemoryPage");
- renderBattleCollection();
 }
 function openProfile(){showPage("profile");updateGameUI()}
 function openMainHouse(){showPage("mainHousePage")}
@@ -1420,7 +1416,7 @@ function showFirstFruit(){showPage("fruitsPage")}
 function showCarrotCards(){showPage("carrotCardsPage");renderCarrotCards()}
 function comingSoon(){message("This feature is coming soon!")}
 function comingFruit(name){message(name+" cards are coming soon!")}
-function openHut(n){if(n===1)showFusion();else if(n===2)showBattleMenu();else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
+function openHut(n){if(n===1)showFusion();else if(n===2)else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
 /* Village background is permanently fixed to level 1. */
 function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
