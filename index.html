@@ -993,6 +993,45 @@ function dayNumber(k){const p=k.split("-").map(Number);return Date.UTC(p[0],p[1]
 function getDailyData(){return readJSON("fwgDaily",{lastClaim:"",streak:0})}
 function getDailyState(){const d=getDailyData(),today=localDateKey();if(d.lastClaim===today)return{claimed:true,day:d.streak||1};if(!d.lastClaim)return{claimed:false,day:1};const gap=dayNumber(today)-dayNumber(d.lastClaim);return{claimed:false,day:gap===1?(d.streak%7)+1:1}}
 function openDaily(){showPage("dailyPage");renderDaily()}
+  function toggleDailyRewards() {
+  const content = document.getElementById("dailyContent");
+  const toggle = document.getElementById("dailyToggle");
+  const arrow = document.getElementById("dailyToggleArrow");
+
+  if (!content || !toggle) return;
+
+  const opening = content.hidden;
+  content.hidden = !opening;
+  toggle.setAttribute("aria-expanded", String(opening));
+
+  if (arrow) arrow.textContent = opening ? "⌃" : "⌄";
+}
+
+function playDailyCoinBurst() {
+  const area = document.getElementById("dailyCoinBurst");
+  if (!area) return;
+
+  area.innerHTML = "";
+
+  for (let i = 0; i < 14; i++) {
+    const coin = document.createElement("span");
+    coin.className = "daily-flying-coin";
+    coin.textContent = "🪙";
+
+    const angle = Math.PI * 2 * i / 14;
+    const distance = 55 + Math.random() * 85;
+
+    coin.style.setProperty("--tx", Math.cos(angle) * distance + "px");
+    coin.style.setProperty("--ty", Math.sin(angle) * distance - 20 + "px");
+    coin.style.setProperty("--rot", (Math.random() * 360 - 180) + "deg");
+
+    area.appendChild(coin);
+  }
+
+  setTimeout(() => {
+    area.innerHTML = "";
+  }, 1000);
+       }
 function renderDaily() {
   const box = document.getElementById("dailyDays");
   const btn = document.getElementById("dailyClaimButton");
