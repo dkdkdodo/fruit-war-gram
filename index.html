@@ -910,15 +910,15 @@ button:disabled {
   background-position: center !important;
   background-repeat: no-repeat !important;
 }
-  /* BLUE WATERFALL STEAM */
+/* BLUE WATERFALL STEAM */
 #collectionPage .blue-water-steam {
   position: absolute;
-  right: -15px;
-  bottom: 24%;
-  width: 150px;
-  height: 260px;
+  right: -10px;
+  bottom: 18%;
+  width: 160px;
+  height: 250px;
   pointer-events: none;
-  z-index: 1;
+  z-index: 20;
   overflow: visible;
 }
 
@@ -926,51 +926,46 @@ button:disabled {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 38px;
-  height: 130px;
-
+  width: 45px;
+  height: 140px;
+  border-radius: 50%;
   background: linear-gradient(
     to top,
-    rgba(35, 145, 255, 0),
-    rgba(45, 155, 255, 0.18),
-    rgba(90, 195, 255, 0)
+    transparent,
+    rgba(40,150,255,.35),
+    rgba(100,205,255,.12),
+    transparent
   );
-
-  filter: blur(13px);
-  border-radius: 50%;
+  filter: blur(15px);
   opacity: 0;
-
-  animation: blueSteamRise 4s infinite ease-out;
+  animation: blueSteamRise 3.8s infinite ease-out;
 }
 
 #collectionPage .blue-water-steam span:nth-child(2) {
-  animation-delay: 1s;
-  left: 30%;
-  height: 160px;
+  left: 20%;
+  animation-delay: .9s;
 }
 
 #collectionPage .blue-water-steam span:nth-child(3) {
-  animation-delay: 2s;
-  left: 65%;
-  height: 120px;
+  left: 70%;
+  animation-delay: 1.8s;
 }
 
 #collectionPage .blue-water-steam span:nth-child(4) {
-  animation-delay: 3s;
-  left: 45%;
-  height: 180px;
+  left: 40%;
+  animation-delay: 2.7s;
 }
 
 @keyframes blueSteamRise {
   0% {
-    transform: translate(0, 35px) scale(.7);
+    transform: translate(0,20px) scale(.7);
     opacity: 0;
   }
-  30% {
-    opacity: .8;
+  35% {
+    opacity: .9;
   }
   100% {
-    transform: translate(-25px, -150px) scale(1.8);
+    transform: translate(-25px,-160px) scale(1.7);
     opacity: 0;
   }
 }
