@@ -1324,6 +1324,31 @@ function hitVillageCarrot(event) {
     carrot.dataset.hit = "0";
   }, 60000);
 }
+  function restoreVillageCarrot() {
+  const carrot = document.getElementById("villageCarrot");
+  if (!carrot) return;
+
+  const remaining = (Number(gameSave.carrotReadyAt) || 0) - Date.now();
+
+  if (remaining > 0) {
+    carrot.style.display = "none";
+    carrot.dataset.hit = "1";
+
+    setTimeout(() => {
+      carrot.style.display = "block";
+      carrot.dataset.hit = "0";
+    }, remaining);
+  } else {
+    carrot.style.display = "block";
+    carrot.dataset.hit = "0";
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", restoreVillageCarrot);
+} else {
+  restoreVillageCarrot();
+}
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory))}
 function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","battleMemoryPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
 function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
