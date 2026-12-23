@@ -2149,14 +2149,6 @@ async function preloadGameImages(){
   return failed;
 }
 
-  clearInterval(messageTimer);
-
-  if(bar) bar.style.width = "100%";
-  if(percent) percent.textContent = "100%";
-
-  return failed;
-}
-
 async function startGame(){
   updateGameUI();
 
