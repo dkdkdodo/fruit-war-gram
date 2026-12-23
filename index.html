@@ -1262,6 +1262,68 @@ const rarityLabels=["COMMON","RARE","EPIC","LEGENDARY","DIAMOND","MYTHIC"];
 const fusionCosts=[100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,10000000,100000000,500000000];
 let selectedFusion=[null,null],fusionSelectingSlot=0,currentDetailCard=null,noticeTimer=null,fusionTimer=null;
 function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave))}
+function hitVillageCarrot(event) {
+  const carrot = document.getElementById("villageCarrot");
+  const village = document.getElementById("village");
+
+  if (!carrot || !village) return;
+
+  const now = Date.now();
+  const readyAt = Number(gameSave.carrotReadyAt) || 0;
+
+  if (now < readyAt || carrot.dataset.hit === "1") return;
+
+  carrot.dataset.hit = "1";
+
+  // Give one coin
+  gameSave.coins += 1;
+  gameSave.carrotReadyAt = now + 60000;
+
+  saveGame();
+  updateGameUI();
+
+  // Floating coin message at tap position
+  const rect = village.getBoundingClientRect();
+  const popup = document.createElement("div");
+  popup.className = "carrot-coin-popup";
+  popup.textContent = "+1 COIN";
+
+  popup.style.left = (event.clientX - rect.left) + "px";
+  popup.style.top = (event.clientY - rect.top - 15) + "px";
+
+  village.appendChild(popup);
+  setTimeout(() => popup.remove(), 1300);
+
+  // Colorful particles
+  const colors = ["#ffb52e", "#36d9ff", "#ff4f76", "#8dff45", "#c477ff", "#fff06a"];
+
+  for (let i = 0; i < 12; i++) {
+    const particle = document.createElement("div");
+    particle.className = "carrot-particle";
+    particle.style.left = (event.clientX - rect.left) + "px";
+    particle.style.top = (event.clientY - rect.top) + "px";
+    particle.style.background = colors[i % colors.length];
+    particle.style.setProperty("--dx", (Math.cos(i * Math.PI / 6) * 65) + "px");
+    particle.style.setProperty("--dy", (Math.sin(i * Math.PI / 6) * 65) + "px");
+
+    village.appendChild(particle);
+    setTimeout(() => particle.remove(), 800);
+  }
+
+  // Squash animation
+  carrot.classList.add("carrot-hit");
+
+  setTimeout(() => {
+    carrot.style.display = "none";
+    carrot.classList.remove("carrot-hit");
+  }, 550);
+
+  // Return after 60 seconds
+  setTimeout(() => {
+    carrot.style.display = "block";
+    carrot.dataset.hit = "0";
+  }, 60000);
+}
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory))}
 function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","battleMemoryPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
 function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
