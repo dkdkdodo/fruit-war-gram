@@ -15,8 +15,40 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .loading-content{position:relative;z-index:2;width:100%;max-width:360px;text-align:center;padding-bottom:25px}
 .title{font-size:26px;font-weight:900;color:#ffad45;margin-bottom:18px}
 .status{font-size:11px;color:#eee;letter-spacing:2px;margin-bottom:12px}
-.progress{height:8px;border-radius:20px;background:#ffffff40;overflow:hidden;margin-bottom:22px}
-.progress-bar{height:100%;width:40%;background:linear-gradient(90deg,#ff8a24,#ffe06b);animation:load 1.5s infinite}
+.progress-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  margin-bottom:22px;
+}
+
+.progress{
+  flex:1;
+  height:12px;
+  border-radius:20px;
+  background:#ffffff35;
+  overflow:hidden;
+  border:1px solid #ffffff25;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#087bff,#28c4ff,#75e5ff);
+  box-shadow:0 0 12px #159bff99;
+  transition:width .2s ease;
+}
+
+#loadingPercent{
+  min-width:42px;
+  color:#55caff;
+  font-size:14px;
+  font-weight:900;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+} 
 @keyframes load{from{transform:translateX(-120%)}to{transform:translateX(350%)}}
 .community{display:inline-block;text-decoration:none;color:#fff;background:#14191ecc;border:1px solid #ff9e35;border-radius:14px;padding:13px 20px;font-size:13px;font-weight:bold}
 .community span{display:block;color:#ffad45;margin-bottom:6px}
