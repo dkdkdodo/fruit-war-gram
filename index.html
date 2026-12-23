@@ -704,6 +704,50 @@ font-size:11px;
     animation: none !important;
   }
 }
+  /* ===== FRUIT WAR GRAM - WOODEN BUTTON THEME ===== */
+
+button:not(.hut):not(#mainHouseClick):not(.profile-avatar) {
+  position: relative;
+  border: 1px solid #e7bd72;
+  border-top-color: #ffe0a0;
+  border-bottom: 3px solid #70401e;
+  border-radius: 12px;
+
+  background:
+    linear-gradient(90deg,
+      #633817 0%,
+      #a96b35 18%,
+      #c18a4d 48%,
+      #925526 82%,
+      #633817 100%
+    );
+
+  color: #fff8df;
+  text-shadow: 0 1px 2px #3b1e0c;
+  box-shadow:
+    inset 0 2px 3px #ffe3a455,
+    inset 0 -3px 4px #44220c88,
+    0 3px 5px #0009;
+
+  transition:
+    transform .09s ease,
+    filter .12s ease,
+    box-shadow .09s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(.hut):not(#mainHouseClick):not(.profile-avatar):active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow:
+    inset 0 3px 6px #351a0b99,
+    0 1px 2px #0008;
+  filter: brightness(.92);
+}
+
+button:disabled {
+  filter: grayscale(.6);
+}
 </style>
 </head>
 <body>
