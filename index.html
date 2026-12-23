@@ -1034,8 +1034,32 @@ function renderDaily() {
     "Come back tomorrow for your next reward!" :
     `Your current reward is Day ${s.day}.`;
 }
-function claimDaily(){const s=getDailyState();if(s.claimed){message("Already claimed today!");return}const reward=dailyRewards[s.day-1];gameSave.coins+=reward;localStorage.setItem("fwgDaily",JSON.stringify({lastClaim:localDateKey(),streak:s.day}));saveGame();updateGameUI();renderDaily();message(`You received ${reward.toLocaleString()} coins!`)}
-function openMissions(){showPage("missionsPage");renderMissions()}
+function claimDaily() {
+  const s = getDailyState();
+
+  if (s.claimed) {
+    message("Already claimed today!");
+    return;
+  }
+
+  const reward = dailyRewards[s.day - 1];
+  if (!reward) return;
+
+  gameSave.coins += reward;
+
+  localStorage.setItem("fwgDaily", JSON.stringify({
+    lastClaim: localDateKey(),
+    streak: s.day
+  }));
+
+  saveGame();
+  updateGameUI();
+  playDailyCoinBurst();
+  renderDaily();
+
+  message(`You received ${reward.toLocaleString()} coins!`);
+}
+  function openMissions(){showPage("missionsPage");renderMissions()}
 function renderMissions(){const b=document.getElementById("joinChannelButton"),done=localStorage.getItem("fwgMissionJoin")==="yes";b.textContent=done?"COMPLETED":"JOIN CHANNEL";b.disabled=done}
 function joinChannelMission(){if(localStorage.getItem("fwgMissionJoin")==="yes"){message("Mission already completed!");return}const url="https://t.me/FruitWarGram";if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");gameSave.coins+=500;localStorage.setItem("fwgMissionJoin","yes");saveGame();updateGameUI();renderMissions();message("500 coins added! Note: membership is not verified in this demo.")}
 function giveWelcomeGift(){
