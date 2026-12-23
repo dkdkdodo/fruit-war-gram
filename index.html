@@ -177,8 +177,37 @@ font-size:11px;
 /* MAIN HOUSE uses the supplied castle artwork as its own background. */
 #mainHousePage{padding:20px;background-color:#080d14;background-image:linear-gradient(180deg,#03070b55,#03070be8 48%,#03070bf5),url('%D9%BE%D8%B3%E2%80%8C%D8%B2%D9%85%DB%8C%D9%86%D9%87%20%D9%82%D9%84%D8%B9%D9%87%20%D8%A8%D8%A7%D8%B4%DA%A9%D9%88%D9%87%20%D9%81%D8%A7%D9%86%D8%AA%D8%B2%DB%8C.png');background-size:cover;background-position:center top;background-attachment:scroll;}
 #mainHousePage .house-menu-grid{position:relative;margin-top:34vh;}
-#mainHousePage .house-menu-card{background:linear-gradient(145deg,#102235eF,#050a12ed);border-color:#5aa9d488;box-shadow:0 8px 24px #0008;min-height:105px}
-/* Card rarity presentation: Common cards have the falling-snow effect. */
+#mainHousePage .house-menu-card{
+  position:relative;
+  background:
+    linear-gradient(180deg,#ffffff20,#00000020),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      #542c1420 3px,
+      transparent 7px
+    ),
+    linear-gradient(145deg,#bd8750,#80502c 48%,#60391f);
+  border:2px solid #e0ae70;
+  border-radius:13px;
+  box-shadow:
+    0 7px 0 #402515,
+    0 10px 18px #0009,
+    inset 0 2px 3px #ffe0aa88,
+    inset 0 -4px 5px #3b211b88;
+  min-height:105px;
+  color:#fff0ce;
+  text-shadow:0 2px 3px #32190d;
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+
+#mainHousePage .house-menu-card:active{
+  transform:translateY(5px);
+  box-shadow:
+    0 2px 0 #402515,
+    0 4px 9px #0008,
+    inset 0 2px 4px #3b211b66;
+}/* Card rarity presentation: Common cards have the falling-snow effect. */
 .detail-card{background:#08121c;}
 #detailSnow{position:absolute;inset:0;<dindex:4;pointer-events:none;overflow:hidden;border-radius:15px;display:none}
 #detailSnow.active{display:block}
