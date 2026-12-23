@@ -555,9 +555,36 @@ font-size:11px;
  <div class="fusion-owned"><h3>YOUR AVAILABLE CARDS</h3><div class="card-grid" id="fusionCardGrid"></div></div>
  </div></div>
 
-<div class="subpage" id="dailyPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">DAILY CHECK-IN<small>7 DAY REWARD CYCLE</small></div></div>
- <div class="daily-card"><h3>DAILY REWARDS</h3><p class="collection-note">Come back every day to collect your coins!</p><div class="daily-days" id="dailyDays"></div><button class="gold-button" id="dailyClaimButton" onclick="claimDaily()">CLAIM REWARD</button><p class="collection-note" id="dailyStatus"></p></div></div>
+<div class="subpage" id="dailyPage">
+  <div class="page-heading">
+    <button class="back-btn" onclick="showVillage()">‹</button>
+    <div class="page-title">DAILY CHECK-IN<small>7 DAY REWARD CYCLE</small></div>
+  </div>
 
+  <div class="daily-card">
+    <button class="daily-toggle" id="dailyToggle"
+      onclick="toggleDailyRewards()" aria-expanded="false">
+      <span class="daily-toggle-text">
+        <strong>🎁 DAILY REWARD</strong>
+        <small>YOUR DAILY COIN BONUS</small>
+      </span>
+      <span class="daily-toggle-right">
+        <span>7 DAYS</span>
+        <b id="dailyToggleArrow">⌄</b>
+      </span>
+      <span id="dailyCoinBurst" class="daily-coin-burst"></span>
+    </button>
+
+    <div class="daily-content" id="dailyContent" hidden>
+      <h3>DAILY REWARDS</h3>
+      <p class="collection-note">Come back every day to collect your coins!</p>
+      <div class="daily-days" id="dailyDays"></div>
+      <button class="gold-button" id="dailyClaimButton" onclick="claimDaily()">CLAIM REWARD</button>
+      <p class="collection-note" id="dailyStatus"></p>
+    </div>
+  </div>
+</div>
+  
 <div class="subpage" id="missionsPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MISSIONS<small>COMPLETE TASKS & EARN COINS</small></div></div>
  <div class="page-card"><h3>AVAILABLE MISSIONS</h3><div class="mission-row"><div><strong>Join Official Channel</strong><small>Visit our Telegram community.</small></div><div class="mission-reward">500 COINS</div></div><button class="gold-button" id="joinChannelButton" onclick="joinChannelMission()">JOIN CHANNEL</button><p class="collection-note">Membership is not verified in this local demo.</p></div></div>
 
