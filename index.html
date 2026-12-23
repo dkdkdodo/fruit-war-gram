@@ -494,6 +494,187 @@ font-size:11px;
   opacity: 0 !important;
   pointer-events: auto !important;
 }
+  #dailyPage .daily-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 10px 0;
+  overflow: visible;
+}
+
+#dailyPage .daily-toggle {
+  position: relative;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: visible;
+  border: 1px solid #a77c37;
+  border-radius: 13px;
+  background: linear-gradient(110deg,#263b32,#101c20 65%,#342716);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 18px #0005,inset 0 1px 0 #ffffff18;
+}
+
+.daily-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.daily-toggle-text strong {
+  color: #ffda88;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.daily-toggle-text small {
+  color: #a9b9b0;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.daily-toggle-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.daily-toggle-right span {
+  color: #e8c77d;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.daily-toggle-right b {
+  color: #ffe0a0;
+  font-size: 23px;
+  transition: transform .25s ease;
+}
+
+#dailyPage .daily-toggle[aria-expanded="true"] .daily-toggle-right b {
+  transform: rotate(180deg);
+}
+
+#dailyPage .daily-content {
+  margin-top: 16px;
+  animation: dailyReveal .3s ease both;
+}
+
+#dailyPage .daily-content[hidden] {
+  display: none !important;
+}
+
+@keyframes dailyReveal {
+  from {opacity:0;transform:translateY(-8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+#dailyPage .daily-content h3 {
+  color: #f5d28b;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+#dailyPage .daily-days {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+#dailyPage .daily-day {
+  width: 100%;
+  border: 1px solid #34495c;
+  border-radius: 12px;
+  background: linear-gradient(110deg,#14202d,#0a111a);
+  overflow: hidden;
+  font-size: 13px;
+}
+
+#dailyPage .daily-day summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#dailyPage .daily-day summary::-webkit-details-marker {
+  display: none;
+}
+
+#dailyPage .daily-day summary strong {
+  color: #ffd477;
+  font-size: 14px;
+}
+
+#dailyPage .daily-day summary span {
+  color: #aab9c8;
+}
+
+#dailyPage .daily-day[open] {
+  border-color: #b9934c;
+}
+
+#dailyPage .daily-day.claimed {
+  border-color: #347b5b;
+}
+
+#dailyPage .daily-day.today {
+  border-color: #d5ad53;
+  box-shadow: 0 0 12px #ffcf6322;
+}
+
+#dailyPage .daily-detail {
+  padding: 12px 15px;
+  border-top: 1px solid #34495c;
+  color: #91a5b8;
+  font-size: 11px;
+}
+
+.daily-coin-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.daily-flying-coin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: none;
+  animation: dailyCoinFly 850ms cubic-bezier(.15,.7,.25,1) forwards;
+  filter: drop-shadow(0 0 5px #ffd45a);
+}
+
+@keyframes dailyCoinFly {
+  0% {opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  15% {opacity:1;transform:translate(-50%,-50%) scale(1.2)}
+  100% {
+    opacity:0;
+    transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) rotate(var(--rot)) scale(.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dailyPage .daily-content,
+  .daily-flying-coin {
+    animation: none !important;
+  }
+}
 </style>
 </head>
 <body>
