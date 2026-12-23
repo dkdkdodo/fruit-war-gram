@@ -1304,7 +1304,67 @@ function hitVillageCarrot(event) {
   // Give one coin
   gameSave.coins += 1;
   gameSave.carrotReadyAt = now + 60000;
+function hitVillageTomato(event) {
+  const tomato = document.getElementById("villageTomato");
+  const village = document.getElementById("village");
 
+  if (!tomato || !village) return;
+
+  const now = Date.now();
+  const readyAt = Number(gameSave.tomatoReadyAt) || 0;
+
+  if (now < readyAt || tomato.dataset.hit === "1") return;
+
+  tomato.dataset.hit = "1";
+
+  // Give one coin
+  gameSave.coins += 1;
+  gameSave.tomatoReadyAt = now + 60000;
+
+  saveGame();
+  updateGameUI();
+
+  const rect = village.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+
+  // Coin popup
+  const popup = document.createElement("div");
+  popup.className = "carrot-coin-popup";
+  popup.textContent = "+1 COIN";
+  popup.style.left = x + "px";
+  popup.style.top = (y - 15) + "px";
+  village.appendChild(popup);
+
+  setTimeout(() => popup.remove(), 1300);
+
+  // Particles
+  const colors = ["#ffb52e", "#36d9ff", "#ff4f76", "#8dff45", "#c477ff", "#fff06a"];
+
+  for (let i = 0; i < 12; i++) {
+    const particle = document.createElement("div");
+    particle.className = "carrot-particle";
+    particle.style.left = x + "px";
+    particle.style.top = y + "px";
+    particle.style.background = colors[i % colors.length];
+    particle.style.setProperty("--dx", (Math.cos(i * Math.PI / 6) * 65) + "px");
+    particle.style.setProperty("--dy", (Math.sin(i * Math.PI / 6) * 65) + "px");
+    village.appendChild(particle);
+    setTimeout(() => particle.remove(), 800);
+  }
+
+  tomato.classList.add("carrot-hit");
+
+  setTimeout(() => {
+    tomato.style.display = "none";
+    tomato.classList.remove("carrot-hit");
+  }, 550);
+
+  setTimeout(() => {
+    tomato.style.display = "block";
+    tomato.dataset.hit = "0";
+  }, 60000);
+}
   saveGame();
   updateGameUI();
 
