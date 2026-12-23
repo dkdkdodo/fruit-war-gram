@@ -1864,11 +1864,13 @@ function registerGameAssets(...assets){
   });
 }
 
+
 function collectGameImageURLs(){
   const urls = new Set();
 
   function addURL(value){
     if(!value || typeof value !== "string") return;
+
     value = value.trim().replace(/^['"]|['"]$/g,"");
 
     if(!value || /^(data:|blob:|#)/.test(value)) return;
@@ -1878,14 +1880,17 @@ function collectGameImageURLs(){
     }catch(e){}
   }
 
+  // تمام تصاویر HTML
   document.querySelectorAll("img").forEach(img=>{
     addURL(img.getAttribute("src"));
     addURL(img.currentSrc);
     addURL(img.getAttribute("data-src"));
   });
 
+  // تصاویر ثبت‌شده در فهرست اصلی
   GAME_ASSETS.forEach(addURL);
 
+  // تمام تصاویر کارت‌ها
   if(typeof rarityNames !== "undefined" &&
      typeof cardFile === "function"){
     rarityNames.forEach(rarity=>{
@@ -1895,6 +1900,7 @@ function collectGameImageURLs(){
     });
   }
 
+  // تصاویر پس‌زمینه CSS
   function scanRules(rules){
     if(!rules) return;
 
@@ -1906,28 +1912,38 @@ function collectGameImageURLs(){
       }
 
       if(rule.cssRules){
-        try{scanRules(rule.cssRules);}catch(e){}
+        try{
+          scanRules(rule.cssRules);
+        }catch(e){}
       }
     }
   }
 
   for(const sheet of document.styleSheets){
-    try{scanRules(sheet.cssRules);}catch(e){}
+    try{
+      scanRules(sheet.cssRules);
+    }catch(e){}
   }
 
+  // بک‌گراند عناصر و pseudo-element ها
   document.querySelectorAll("*").forEach(el=>{
-    try{
-      const bg = getComputedStyle(el).backgroundImage;
-      if(bg && bg !== "none"){
-        for(const match of bg.matchAll(/url\(([^)]+)\)/g)){
-          addURL(match[1]);
+    ["", "::before", "::after"].forEach(pseudo=>{
+      try{
+        const style = getComputedStyle(el,pseudo);
+        const bg = style.backgroundImage;
+
+        if(bg && bg !== "none"){
+          for(const match of bg.matchAll(/url\(([^)]+)\)/g)){
+            addURL(match[1]);
+          }
         }
-      }
-    }catch(e){}
+      }catch(e){}
+    });
   });
 
   return [...urls];
 }
+
 
 async function preloadGameImages(){
   const urls = collectGameImageURLs();
