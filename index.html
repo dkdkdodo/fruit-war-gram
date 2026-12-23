@@ -921,50 +921,71 @@ button:disabled {
   overflow: visible;
 }
 
-#collectionPage .blue-water-steam span {
+/* MAGICAL BLUE WATERFALL STEAM */
+#village .waterfall-steam {
+  position: absolute;
+  left: 4%;
+  top: 12%;
+  width: 130px;
+  height: 220px;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+#village .waterfall-steam span {
   position: absolute;
   bottom: 0;
   left: 50%;
   width: 45px;
-  height: 140px;
+  height: 120px;
   border-radius: 50%;
-  background: linear-gradient(
-    to top,
-    transparent,
-    rgba(40,150,255,.35),
-    rgba(100,205,255,.12),
-    transparent
+
+  background: radial-gradient(
+    ellipse,
+    rgba(80, 190, 255, 0.42),
+    rgba(40, 140, 255, 0.18),
+    transparent 70%
   );
-  filter: blur(15px);
+
+  filter: blur(12px);
   opacity: 0;
-  animation: blueSteamRise 3.8s infinite ease-out;
+
+  animation: waterfallMist 4s infinite ease-out;
 }
 
-#collectionPage .blue-water-steam span:nth-child(2) {
+#village .waterfall-steam span:nth-child(2) {
   left: 20%;
-  animation-delay: .9s;
+  animation-delay: 0.8s;
 }
 
-#collectionPage .blue-water-steam span:nth-child(3) {
+#village .waterfall-steam span:nth-child(3) {
   left: 70%;
-  animation-delay: 1.8s;
+  animation-delay: 1.6s;
 }
 
-#collectionPage .blue-water-steam span:nth-child(4) {
-  left: 40%;
-  animation-delay: 2.7s;
+#village .waterfall-steam span:nth-child(4) {
+  left: 35%;
+  animation-delay: 2.4s;
 }
 
-@keyframes blueSteamRise {
+#village .waterfall-steam span:nth-child(5) {
+  left: 60%;
+  animation-delay: 3.2s;
+}
+
+@keyframes waterfallMist {
   0% {
-    transform: translate(0,20px) scale(.7);
+    transform: translate(0, 20px) scale(0.7);
     opacity: 0;
   }
-  35% {
-    opacity: .9;
+
+  30% {
+    opacity: 0.8;
   }
+
   100% {
-    transform: translate(-25px,-160px) scale(1.7);
+    transform: translate(-18px, -150px) scale(1.6);
     opacity: 0;
   }
 }
@@ -980,6 +1001,13 @@ button:disabled {
 
 <div id="game"><div id="village">
  <img class="village-bg" id="villageBg" src="village-lv1.jpg" alt="">
+  <div class="waterfall-steam">
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+  </div>
  <div class="game-top"><div class="wallet-pill">COINS: <b id="coins">0</b> &nbsp; FWG: <b id="fwg">0</b></div>
  <div><button class="profile-avatar" onclick="openProfile()"><img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt=""></button><div class="profile-hint">PROFILE</div></div></div>
  <button id="mainHouseClick" onclick="openMainHouse()" aria-label="Main house"></button>
