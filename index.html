@@ -895,27 +895,20 @@ button:disabled {
   position: relative;
   z-index: 1;
 } 
-  /* ===== COLLECTION BACKGROUND FIX ===== */
-
 #collectionPage {
+  display: none;
+  position: relative !important;
   width: 100%;
   max-width: 480px;
   min-height: 100vh;
   min-height: 100svh;
+  margin: auto;
   padding: 20px;
 
-  background-color: #030609;
-  background-image:
-    linear-gradient(#03060918, #03060930),
-    url("fruitvault-bg.png");
-
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+  background-image: url("https://dkdkdodo.github.io/fruit-war-gram/fruitvault-bg.png") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
 </style>
 </head>
