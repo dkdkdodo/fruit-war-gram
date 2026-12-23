@@ -1402,8 +1402,8 @@ if (document.readyState === "loading") {
   restoreVillageTomato();
 }
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory))}
-function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","battleMemoryPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
-function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
+function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
+  function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
 }
@@ -1416,7 +1416,7 @@ function showFirstFruit(){showPage("fruitsPage")}
 function showCarrotCards(){showPage("carrotCardsPage");renderCarrotCards()}
 function comingSoon(){message("This feature is coming soon!")}
 function comingFruit(name){message(name+" cards are coming soon!")}
-function openHut(n){if(n===1)showFusion();else if(n===2)else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
+function openHut(n){if(n===1)showFusion();else if(n===2)comingSoon();else if(n===3)openMissions();else if(n===6)showCardShop();else if(n===7)openDaily();else message("This building is coming soon!")}
 /* Village background is permanently fixed to level 1. */
 function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
@@ -1441,21 +1441,7 @@ function makeCardElement(key,showLocked=false){
 }
 function renderMyCards(){const box=document.getElementById("myCardsContent");box.innerHTML="";const keys=allCardKeys().filter(k=>cardCount(k)>0);if(!keys.length){box.innerHTML='<p class="empty-message">You have no cards yet. Buy a pack to get started.</p>';return}keys.forEach(k=>box.appendChild(makeCardElement(k)))}
 
-function renderBattleCollection(){
- const box=document.getElementById("battleCardCollection");
- box.innerHTML="";
- const keys=allCardKeys().filter(k=>cardCount(k)>0);
- if(!keys.length){
-  box.innerHTML='<p class="empty-message">You have no cards yet.</p>';
-  return;
- }
- keys.forEach(k=>{
-  const card=makeCardElement(k);
-  card.style.width="calc(33.333% - 7px)";
-  card.style.maxWidth="110px";
-  box.appendChild(card);
- });
-}
+
 function renderCarrotCards(){const box=document.getElementById("carrotCardGrid");box.innerHTML="";allCardKeys().forEach(k=>box.appendChild(makeCardElement(k,true)))}
 function renderCollection() {
   const box = document.getElementById("collectionPacks");
