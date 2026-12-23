@@ -2017,7 +2017,7 @@ async function startGame(){
   await preloadGameImages();
 
   const elapsed = Date.now() - startTime;
-  const remaining = Math.max(0, 10000 - elapsed);
+  const remaining = Math.max(0, 7000 - elapsed);
 
   await new Promise(resolve => setTimeout(resolve, remaining));
 
