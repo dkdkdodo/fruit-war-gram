@@ -910,6 +910,70 @@ button:disabled {
   background-position: center !important;
   background-repeat: no-repeat !important;
 }
+  /* BLUE WATERFALL STEAM */
+#collectionPage .blue-water-steam {
+  position: absolute;
+  right: -15px;
+  bottom: 24%;
+  width: 150px;
+  height: 260px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+#collectionPage .blue-water-steam span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 38px;
+  height: 130px;
+
+  background: linear-gradient(
+    to top,
+    rgba(35, 145, 255, 0),
+    rgba(45, 155, 255, 0.18),
+    rgba(90, 195, 255, 0)
+  );
+
+  filter: blur(13px);
+  border-radius: 50%;
+  opacity: 0;
+
+  animation: blueSteamRise 4s infinite ease-out;
+}
+
+#collectionPage .blue-water-steam span:nth-child(2) {
+  animation-delay: 1s;
+  left: 30%;
+  height: 160px;
+}
+
+#collectionPage .blue-water-steam span:nth-child(3) {
+  animation-delay: 2s;
+  left: 65%;
+  height: 120px;
+}
+
+#collectionPage .blue-water-steam span:nth-child(4) {
+  animation-delay: 3s;
+  left: 45%;
+  height: 180px;
+}
+
+@keyframes blueSteamRise {
+  0% {
+    transform: translate(0, 35px) scale(.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: .8;
+  }
+  100% {
+    transform: translate(-25px, -150px) scale(1.8);
+    opacity: 0;
+  }
+}
 </style>
 </head>
 <body>
@@ -954,8 +1018,24 @@ button:disabled {
  </div></div>
 
 <div class="subpage" id="myCardsPage"><div class="page-heading"><button class="back-btn" onclick="openMainHouse()">‹</button><div class="page-title">MY CARDS<small>YOUR CARD INVENTORY</small></div></div><div id="myCardsContent" class="card-grid"></div></div>
-<div class="subpage" id="collectionPage"><div class="page-heading"><button class="back-btn" onclick="openMainHouse()">‹</button><div class="page-title">COLLECTION<small>AVAILABLE PACKS</small></div></div><div id="collectionPacks"></div></div>
+<div class="subpage" id="collectionPage">
+  <div class="page-heading">
+    <button class="back-btn" onclick="openMainHouse()">‹</button>
+    <div class="page-title">
+      COLLECTION
+      <small>AVAILABLE PACKS</small>
+    </div>
+  </div>
 
+  <div id="collectionPacks"></div>
+
+  <div class="blue-water-steam">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
 <div class="subpage" id="cardShopPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">CARD SHOP<small>BUY YOUR CARD PACKS</small></div></div>
  <div class="page-card"><img class="shop-pack-image" src="first-fruit-pack.png" alt="First Fruit Pack"><h3>FIRST FRUIT</h3><p class="collection-note">A pack containing three Common 1-star carrot cards.</p><div class="shop-price"><span>PRICE</span><strong>1,000 COINS</strong></div><button class="buy-button" onclick="buyFirstFruit()">BUY PACK</button></div></div>
 
