@@ -2004,20 +2004,24 @@ async function preloadGameImages(){
   return failed;
 }
 
+
 async function startGame(){
+  const loading = document.getElementById("loading");
+  const startTime = Date.now();
+
   updateGameUI();
 
-  const loading = document.getElementById("loading");
-  const failedImages = await preloadGameImages();
+  await preloadGameImages();
+
+  const elapsed = Date.now() - startTime;
+  const remaining = Math.max(0, 10000 - elapsed);
+
+  await new Promise(resolve => setTimeout(resolve, remaining));
 
   if(loading) loading.style.display = "none";
 
   showVillage();
   giveWelcomeGift();
-
-  if(failedImages > 0){
-    console.warn(failedImages + " game images could not be loaded.");
-  }
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
