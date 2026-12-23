@@ -409,7 +409,84 @@ font-size:11px;
 
 /* MOVE ALL FRUIT BUTTONS DOWN */
 #fruitsPage .fruit-button {
-  transform: translateY(180px);
+  transform: translateY(170px);
+}
+  /* =================================
+   CINEMATIC SUNLIGHT - FRUIT WAR GRAM
+================================= */
+
+/* MAIN VILLAGE SUNLIGHT */
+#village {
+  position: relative;
+  isolation: isolate;
+}
+
+#village::before,
+#fruitsPage::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    repeating-conic-gradient(
+      from 0deg at 18% 12%,
+      transparent 0deg 7deg,
+      rgba(255, 245, 200, 0.13) 8deg,
+      rgba(255, 255, 225, 0.28) 9deg,
+      transparent 12deg 20deg
+    );
+
+  filter: blur(20px);
+  opacity: 0.65;
+  transform-origin: 18% 12%;
+
+  animation: goldenSunRays 35s ease-in-out infinite alternate;
+}
+
+/* SUN GLOW */
+#village::after,
+#fruitsPage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 5% 3%,
+      rgba(255, 239, 175, 0.32) 0%,
+      rgba(255, 220, 140, 0.14) 25%,
+      transparent 60%
+    );
+
+  animation: goldenSunGlow 18s ease-in-out infinite alternate;
+}
+
+/* SLOW SUN MOVEMENT */
+@keyframes goldenSunRays {
+  0% {
+    transform: rotate(-2deg) scale(1);
+    opacity: 0.35;
+  }
+
+  100% {
+    transform: rotate(2deg) scale(1.08);
+    opacity: 0.75;
+  }
+}
+
+/* SOFT LIGHT INTENSITY */
+@keyframes goldenSunGlow {
+  0% {
+    opacity: 0.45;
+  }
+
+  100% {
+    opacity: 0.9;
+  }
 }
 </style>
 </head>
