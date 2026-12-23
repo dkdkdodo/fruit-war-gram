@@ -873,6 +873,28 @@ button:disabled {
   color: #d6b477;
   font-weight: bold;
 }
+ /* ===== FRUIT VAULT COLLECTION BACKGROUND ===== */
+
+#collectionPage {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 20px;
+  overflow: hidden;
+  isolation: isolate;
+
+  background:
+    linear-gradient(180deg, #05081715, #05081730),
+    url("fruitvault-bg.png") center center / cover no-repeat;
+
+  background-attachment: scroll;
+}
+
+#collectionPage > * {
+  position: relative;
+  z-index: 1;
+} 
 </style>
 </head>
 <body>
