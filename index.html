@@ -1320,7 +1320,25 @@ function hitVillageTomato(event) {
   // Give one coin
   gameSave.coins += 1;
   gameSave.tomatoReadyAt = now + 60000;
+function restoreVillageTomato() {
+  const tomato = document.getElementById("villageTomato");
+  if (!tomato) return;
 
+  const remaining = (Number(gameSave.tomatoReadyAt) || 0) - Date.now();
+
+  if (remaining > 0) {
+    tomato.style.display = "none";
+    tomato.dataset.hit = "1";
+
+    setTimeout(() => {
+      tomato.style.display = "block";
+      tomato.dataset.hit = "0";
+    }, remaining);
+  } else {
+    tomato.style.display = "block";
+    tomato.dataset.hit = "0";
+  }
+}
   saveGame();
   updateGameUI();
 
