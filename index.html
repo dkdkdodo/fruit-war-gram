@@ -365,16 +365,22 @@ font-size:11px;
  background-repeat:no-repeat;
  min-height:100vh;
   }
-  /* COLLECTION PAGE - NO BACKGROUND IMAGE */
+/* COLLECTION PAGE */
 #collectionPage {
   position: relative;
+  width: 100%;
   min-height: 100vh;
   min-height: 100svh;
   padding: 20px;
   overflow: hidden;
   isolation: isolate;
-  background: #030609 !important;
-  }
+
+  background:
+    linear-gradient(180deg, #05081715, #05081730),
+    url("fruitvault-bg.png") center center / cover no-repeat;
+
+  background-attachment: scroll;
+}
   /* FRUIT SELECTION - FULL SCREEN BACKGROUND */
 
 #fruitsPage {
