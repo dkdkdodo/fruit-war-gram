@@ -1281,59 +1281,7 @@ button:disabled {
 <div class="subpage" id="missionsPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MISSIONS<small>COMPLETE TASKS & EARN COINS</small></div></div>
  <div class="page-card"><h3>AVAILABLE MISSIONS</h3><div class="mission-row"><div><strong>Join Official Channel</strong><small>Visit our Telegram community.</small></div><div class="mission-reward">500 COINS</div></div><button class="gold-button" id="joinChannelButton" onclick="joinChannelMission()">JOIN CHANNEL</button><p class="collection-note">Membership is not verified in this local demo.</p></div></div>
 
-<div class="subpage" id="battleMenuPage">
- <div class="page-heading">
-  <button class="back-btn" onclick="showVillage()">‹</button>
-  <div class="page-title">BATTLE<small>CHOOSE YOUR BATTLE MODE</small></div>
- </div>
 
- <div class="battle-art">
- <img src="battle-menu.png" alt="Battle Modes">
-
- <button class="battle-touch online-touch"
- onclick="message('Online Battle coming soon!')"></button>
-
- <button class="battle-touch memory-touch"
- onclick="showBattleMemory()"></button>
-</div>
-  <!-- BATTLE MEMORY PAGE -->
-</div>
-<div class="subpage" id="battleMemoryPage">
-
-  <div class="page-heading">
-    <button class="back-btn" onclick="showBattleMenu()">‹</button>
-    <div class="page-title">
-      BATTLE MEMORY
-      <small>CHOOSE YOUR CARDS</small>
-    </div>
-  </div>
-
-  <div class="battle-arena">
-    <img src="battle-arena.png" class="arena-background">
-
-    <div class="enemy-slots">
-      <div class="enemy-slot"></div>
-      <div class="enemy-slot"></div>
-      <div class="enemy-slot"></div>
-    </div>
-
-    <div class="player-slots">
-      <div class="player-slot"></div>
-      <div class="player-slot"></div>
-      <div class="player-slot"></div>
-    </div>
-  </div>
-
-  <div class="battle-collection">
-    <h3>YOUR CARDS</h3>
-    <div id="battleCardCollection"></div>
-  </div>
-
-  <button id="startBattleBtn" disabled>
-    SELECT 3 CARDS
-  </button>
-
-</div>
   <div id="packOpening"><div class="pack-opening-content"><h2 style="color:#ffd477">FIRST FRUIT PACK</h2><img class="opening-pack" src="first-fruit-pack.png" alt=""><p id="openingStatus">YOU RECEIVED 3 COMMON CARDS!</p><div class="opening-cards" id="openingCards"></div><button class="gold-button" id="packContinue" onclick="closePackOpening()">CONTINUE</button></div></div>
 <div id="cardDetail"><div class="detail-content"><div class="detail-stage"><div class="detail-effect" id="detailEffect"></div><div class="detail-card"><img id="detailCardImage" src="" alt=""><div id="detailSnow"></div></div></div><div class="detail-rarity" id="detailRarity"></div><div class="detail-name" id="detailName"></div><div class="detail-count" id="detailCount"></div><button class="detail-close" onclick="closeCardDetail()">CLOSE</button></div></div>
 <div id="upgradeAnimation"><div class="upgrade-scene"><h2 id="upgradeAnimationTitle">CARD UPGRADE</h2><div class="upgrade-cards" id="upgradeSourceCards"></div><div class="upgrade-light"></div><img class="upgrade-result" id="upgradeResultImage" style="display:none" alt=""><div class="upgrade-message" id="upgradeMessage"></div></div></div>
