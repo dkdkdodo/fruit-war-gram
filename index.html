@@ -1791,15 +1791,214 @@ updateGameUI();
 renderFusion();
 playFusionAnimation(source,result);
 }
-function startGame(){
- updateGameUI();
- const loading=document.getElementById("loading");
- setTimeout(()=>{
-  loading.style.display="none";
+
+const loadingMessages = [
+  "Play, explore, upgrade, fight. 🛡",
+  "Welcome to the world of fruits.",
+  "Go to the market and buy powerful cards and mine them to become stronger. 💸",
+  "True warriors only listen and act.",
+  "This land is full of fruity secrets.!"
+];
+
+function collectGameImageURLs(){
+  const urls = new Set();
+
+  function addURL(value){
+    if(!value) return;
+
+    value = value.trim().replace(/^['"]|['"]$/g,"");
+
+    if(!value || value.startsWith("data:") ||
+       value.startsWith("blob:") ||
+       value.startsWith("#")) return;
+
+    try{
+      urls.add(new URL(value,document.baseURI).href);
+    }catch(e){}
+  }
+
+  // تصاویر موجود در HTML
+  document.querySelectorAll("img").forEach(img=>{
+    addURL(img.getAttribute("src"));
+    addURL(img.currentSrc);
+  });
+
+  // تصاویر تمام کارت‌هایی که بعداً ساخته می‌شوند
+  rarityNames.forEach(rarity=>{
+    [1,2,3].forEach(stars=>{
+      addURL(cardFile(rarity,stars));
+    });
+  });
+
+  // تصاویر اصلی بازی
+  [
+    "loading.jpg",
+    "village-lv1.jpg",
+    "carrot-mascot.png",
+    "tomato-mascot.png",
+    "hut1.png",
+    "hut2.png",
+    "hut3.png",
+    "hut4.png",
+    "hut5.png",
+    "hut6.png",
+    "hut7.png",
+    "hut8.png",
+    "hut9.png",
+    "first-fruit-pack.png",
+    "fusion-house.jpg",
+    "battle-menu.png",
+    "battle-arena.png",
+    "2026-12-21-050409.jpg",
+    "seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg"
+  ].forEach(addURL);
+
+  // استخراج تصاویر پس‌زمینه از CSS
+  function scanRules(rules){
+    if(!rules) return;
+
+    for(const rule of rules){
+      if(rule.cssText){
+        const matches = rule.cssText.matchAll(/url\(([^)]+)\)/g);
+
+        for(const match of matches){
+          addURL(match[1]);
+        }
+      }
+
+      if(rule.cssRules){
+        try{
+          scanRules(rule.cssRules);
+        }catch(e){}
+      }
+    }
+  }
+
+  for(const sheet of document.styleSheets){
+    try{
+      scanRules(sheet.cssRules);
+    }catch(e){}
+  }
+
+  // پس‌زمینه‌های تنظیم‌شده مستقیم روی عناصر
+  document.querySelectorAll("*").forEach(el=>{
+    try{
+      const bg = getComputedStyle(el).backgroundImage;
+      if(bg && bg !== "none"){
+        const matches = bg.matchAll(/url\(([^)]+)\)/g);
+        for(const match of matches){
+          addURL(match[1]);
+        }
+      }
+    }catch(e){}
+  });
+
+  return [...urls];
+}
+
+async function preloadGameImages(){
+  const urls = collectGameImageURLs();
+
+  const bar = document.getElementById("loadingProgressBar");
+  const percent = document.getElementById("loadingPercent");
+  const messageBox = document.getElementById("loadingMessage");
+
+  let completed = 0;
+  let failed = 0;
+  let messageIndex = 0;
+
+  if(messageBox){
+    messageBox.textContent = loadingMessages[0];
+  }
+
+  const messageTimer = setInterval(()=>{
+    messageIndex = (messageIndex + 1) % loadingMessages.length;
+
+    if(messageBox){
+      messageBox.textContent = loadingMessages[messageIndex];
+    }
+  },5000);
+
+  function updateProgress(){
+    const value = urls.length
+      ? Math.floor((completed / urls.length) * 100)
+      : 100;
+
+    if(bar) bar.style.width = value + "%";
+    if(percent) percent.textContent = value + "%";
+  }
+
+  updateProgress();
+
+  await Promise.all(urls.map(url=>{
+    return new Promise(resolve=>{
+      const img = new Image();
+      let finished = false;
+
+      function finish(success){
+        if(finished) return;
+        finished = true;
+
+        if(!success) failed++;
+
+        completed++;
+        updateProgress();
+        resolve();
+      }
+
+      img.onload = ()=>finish(true);
+      img.onerror = ()=>finish(false);
+
+      // جلوگیری از گیر کردن لودینگ روی یک تصویر
+      const timeout = setTimeout(()=>{
+        finish(false);
+      },20000);
+
+      const originalFinish = finish;
+
+      function safeFinish(success){
+        clearTimeout(timeout);
+        originalFinish(success);
+      }
+
+      img.onload = ()=>safeFinish(true);
+      img.onerror = ()=>safeFinish(false);
+
+      img.src = url;
+
+      if(img.complete){
+        safeFinish(img.naturalWidth > 0);
+      }
+    });
+  }));
+
+  clearInterval(messageTimer);
+
+  if(bar) bar.style.width = "100%";
+  if(percent) percent.textContent = "100%";
+
+  return failed;
+}
+
+async function startGame(){
+  updateGameUI();
+
+  const loading = document.getElementById("loading");
+
+  const failedImages = await preloadGameImages();
+
+  if(loading){
+    loading.style.display = "none";
+  }
+
   showVillage();
   giveWelcomeGift();
- },900);
+
+  if(failedImages > 0){
+    console.warn(failedImages + " game images could not be loaded.");
+  }
 }
+
 
 document.addEventListener("DOMContentLoaded",()=>{
  document.querySelectorAll("img").forEach(img=>{
