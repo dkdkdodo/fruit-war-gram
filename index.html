@@ -2232,11 +2232,35 @@ function showBattleMenu() {
 function openOfflineBattle() {
   showPage("offlineBattlePage");
 
+  clearInterval(battleTipTimer);
+
+  battleBusy = false;
+  activePlayerAttacker = null;
+
+  const header = document.querySelector(
+    "#offlineBattlePage .battle-select-header"
+  );
+
+  const preview = document.querySelector(
+    "#offlineBattlePage .battle-enemy-preview"
+  );
+
+  const stage = document.getElementById("battleFightStage");
+
+  if (header) header.style.display = "";
+  if (preview) preview.style.display = "";
+
+  if (stage) {
+    stage.style.display = "none";
+    stage.innerHTML = "";
+  }
+
   document.getElementById("battleTeamArea").style.display = "none";
   document.getElementById("battleTeamFooter").style.display = "none";
 
   renderOfflineEnemyPreview();
 }
+
 
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){showPage("myCardsPage");renderMyCards()}
