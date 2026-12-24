@@ -1110,7 +1110,33 @@ button:disabled {
   box-shadow: 0 3px 12px #0009;
   -webkit-tap-highlight-color: transparent;
 } 
+.offline-battle-button {
+  position: absolute;
+  left: 50%;
+  top: 75%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  max-width: 58vw;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 5;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
+.offline-battle-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 9px #000b);
+}
+
+.offline-battle-button:active {
+  transform: translate(-50%, -50%) scale(.95);
+} 
+  
 #offlineBattlePage {
   position: fixed;
   inset: 0;
