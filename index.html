@@ -2702,6 +2702,7 @@ function selectEnemyTarget(enemyIndex) {
       setTimeout(enemyBattleTurn,700);
     } else {
       battleBusy = false;
+      renderBattleFight();
       setBattleStatus("YOUR TURN - SELECT ANOTHER CARD");
     }
 
