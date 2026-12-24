@@ -3541,12 +3541,42 @@ function chooseFusionCard(key){
 }
 function getFusionResult(key){const info=cardInfo(key);if(!info)return null;const i=rarityNames.indexOf(info.rarity)*3+info.stars-1;if(i>=17)return null;const n=i+1;return{key:cardKey(rarityNames[Math.floor(n/3)],n%3+1),rarity:rarityNames[Math.floor(n/3)],stars:n%3+1,cost:fusionCosts[i]}}
 function updateFusionStatus(){
- const status=document.getElementById("fusionStatus"),desc=document.getElementById("fusionDescription"),cost=document.getElementById("fusionCost"),btn=document.getElementById("fusionButton");
- let result=null,valid=!!selectedFusion[0]&&!!selectedFusion[1]&&selectedFusion[0]===selectedFusion[1];
- if(!selectedFusion[0]&&!selectedFusion[1]){status.textContent="SELECT TWO IDENTICAL CARDS";desc.textContent="Choose a card, then select the same card again."}
- else if(!valid){status.textContent="SELECT THE SECOND IDENTICAL CARD";desc.textContent="Both cards must have the same rarity and star level."}
- else{result=getFusionResult(selectedFusion[0]);if(!result){status.textContent="MAXIMUM CARD LEVEL";desc.textContent="Mythic 3-star cards cannot be upgraded."}else{status.textContent=`${result.rarity.toUpperCase()} ${"⭐".repeat(result.stars)}`;desc.textContent="Two cards will be consumed and one stronger card created."}}
- const price=result?.cost||0;cost.textContent="COST: "+price.toLocaleString()+" COINS";btn.disabled=!result||gameSave.coins<price;
+  const status = document.getElementById("fusionStatus");
+  const desc = document.getElementById("fusionDescription");
+  const cost = document.getElementById("fusionCost");
+  const btn = document.getElementById("fusionButton");
+
+  const key = selectedFusion[0];
+  const filled = selectedFusion.filter(x => x !== null).length;
+  const valid = filled === fusionMode &&
+    selectedFusion.every(x => x === key);
+
+  let result = null;
+  let price = 0;
+
+  if(filled === 0){
+    status.textContent = `SELECT ${fusionMode} IDENTICAL CARDS`;
+    desc.textContent = `Choose ${fusionMode} copies of the same card.`;
+  }
+  else if(!valid){
+    status.textContent = `SELECT ${fusionMode - filled} MORE CARDS`;
+    desc.textContent = "All cards must be identical.";
+  }
+  else{
+    result = getFusionResult(key);
+
+    if(!result){
+      status.textContent = "MAXIMUM CARD LEVEL";
+      desc.textContent = "Mythic 3-star cards cannot be upgraded.";
+    }else{
+      price = result.cost * (fusionMode / 2);
+      status.textContent = `${result.rarity.toUpperCase()} ${"⭐".repeat(result.stars)}`;
+      desc.textContent = `${fusionMode} cards will be consumed and ${fusionMode / 2} stronger cards created.`;
+    }
+  }
+
+  cost.textContent = "COST: " + price.toLocaleString() + " COINS";
+  btn.disabled = !valid || !result || gameSave.coins < price;
 }
 
 async function playFusionAnimation(source, result) {
