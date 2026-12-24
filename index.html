@@ -2528,26 +2528,6 @@ if (document.readyState === "loading") {
   restoreVillageCarrot();
   restoreVillageTomato();
 }
-  function restoreVillageCarrot() {
-  const carrot = document.getElementById("villageCarrot");
-  if (!carrot) return;
-
-  const remaining = (Number(gameSave.carrotReadyAt) || 0) - Date.now();
-
-  if (remaining > 0) {
-    carrot.style.display = "none";
-    carrot.dataset.hit = "1";
-
-    setTimeout(() => {
-      carrot.style.display = "block";
-      carrot.dataset.hit = "0";
-    }, remaining);
-  } else {
-    carrot.style.display = "block";
-    carrot.dataset.hit = "0";
-  }
-}
-
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     restoreVillageCarrot();
