@@ -1552,6 +1552,42 @@ function updateGameUI(){
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();if(pf)pf.textContent="0";
 }
 
+// ===============================
+// FRUIT WAR GRAM - CARROT BATTLE STATS
+// ===============================
+
+const BATTLE_CARD_STATS = {
+  "carrot-common-1":    { damage: 5,   hp: 10 },
+  "carrot-common-2":    { damage: 7,   hp: 14 },
+  "carrot-common-3":    { damage: 9,   hp: 21 },
+
+  "carrot-rare-1":      { damage: 12,  hp: 30 },
+  "carrot-rare-2":      { damage: 17,  hp: 43 },
+  "carrot-rare-3":      { damage: 29,  hp: 68 },
+
+  "carrot-epic-1":      { damage: 33,  hp: 88 },
+  "carrot-epic-2":      { damage: 38,  hp: 94 },
+  "carrot-epic-3":      { damage: 55,  hp: 110 },
+
+  "carrot-legendary-1": { damage: 77,  hp: 140 },
+  "carrot-legendary-2": { damage: 88,  hp: 178 },
+  "carrot-legendary-3": { damage: 99,  hp: 200 },
+
+  "carrot-diamond-1":   { damage: 110, hp: 300 },
+  "carrot-diamond-2":   { damage: 132, hp: 400 },
+  "carrot-diamond-3":   { damage: 175, hp: 500 },
+
+  "carrot-mythic-1":    { damage: 220, hp: 550 },
+  "carrot-mythic-2":    { damage: 275, hp: 700 },
+  "carrot-mythic-3":    { damage: 500, hp: 1500 }
+};
+
+// Get base battle stats for a card
+function getBattleCardStats(cardKey) {
+  return BATTLE_CARD_STATS[cardKey] || null;
+}
+
+  
 function cardKey(rarity,stars){return `carrot-${rarity}-${stars}`}
 function cardFile(rarity,stars){return `${cardKey(rarity,stars)}.jpg`}
 function cardCount(key){return Math.max(0,Number(cardInventory[key])||0)}
