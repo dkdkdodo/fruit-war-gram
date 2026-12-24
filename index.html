@@ -1178,8 +1178,7 @@ button:disabled {
   alt="Tomato"
   onclick="hitVillageTomato(event)"
  >
-  <img id="villageBanana" class="village-banana" src="banana-knight.png" alt="Banana Knight">
-
+<img id="villageBanana" class="village-banana" src="banana-knight.png" alt="Banana Knight" onclick="hitVillageBanana(event)">
  <div class="waterfall-steam">
   <span></span>
   <span></span>
@@ -1334,7 +1333,24 @@ function hitVillageTomato(event) {
   updateGameUI();
   showFruitEffect(event, tomato, village);
 }
+function hitVillageBanana(event) {
+  const banana = document.getElementById("villageBanana");
+  const village = document.getElementById("village");
+  if (!banana || !village) return;
 
+  const now = Date.now();
+
+  if (now < (Number(gameSave.bananaReadyAt) || 0) ||
+      banana.dataset.hit === "1") return;
+
+  banana.dataset.hit = "1";
+  gameSave.coins += 1;
+  gameSave.bananaReadyAt = now + 60000;
+
+  saveGame();
+  updateGameUI();
+  showFruitEffect(event, banana, village);
+}
 function showFruitEffect(event, fruit, village) {
   const rect = village.getBoundingClientRect();
   const x = event.clientX - rect.left;
@@ -1375,7 +1391,9 @@ function showFruitEffect(event, fruit, village) {
   }, 550);
 
   const readyAt = fruit.id === "villageCarrot"
-    ? gameSave.carrotReadyAt
+  ? gameSave.carrotReadyAt
+  : fruit.id === "villageBanana"
+    ? gameSave.bananaReadyAt
     : gameSave.tomatoReadyAt;
 
   setTimeout(() => {
