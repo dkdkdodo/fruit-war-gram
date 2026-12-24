@@ -3949,6 +3949,30 @@ async function startGame(){
 }
 
 
+/* START GAME */
+(function(){
+  function bootFruitWarGram(){
+    document.querySelectorAll("img").forEach(img=>{
+      img.addEventListener("error",()=>{
+        img.classList.add("asset-missing");
+        img.alt = img.alt || "Image unavailable";
+      },{once:true});
+    });
+
+    startGame();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener(
+      "DOMContentLoaded",
+      bootFruitWarGram,
+      {once:true}
+    );
+  } else {
+    bootFruitWarGram();
+  }
+})();
+
 
 
 </script>
