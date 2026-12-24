@@ -2456,15 +2456,396 @@ function renderBattleTeam() {
     count !== 3;
 }
 
-// Temporary until the actual battle screen is built
+
+/* ==================================
+   FRUIT WAR GRAM - OFFLINE COMBAT
+================================== */
+
+let playerBattleTeam = [];
+let enemyBattleTeam = [];
+let activePlayerAttacker = null;
+let battleBusy = false;
+let battleTipTimer = null;
+let battleLevelNow = 1;
+let battleRewardClaimed = false;
+
 function startOfflineBattle() {
   if (selectedBattleTeam.some(card => !card)) {
     message("Select 3 cards first!");
     return;
   }
 
-  message("Your team is ready! Battle screen is coming next.");
+  battleLevelNow = offlineBattleLevel;
+  battleRewardClaimed = false;
+  battleBusy = true;
+  activePlayerAttacker = null;
+
+  playerBattleTeam = selectedBattleTeam.map(key =>
+    createBattleCard(key)
+  );
+
+  enemyBattleTeam = getOfflineEnemyTeam(battleLevelNow).map(key =>
+    createBattleCard(key)
+  );
+
+  document.querySelector(".battle-select-header").style.display = "none";
+  document.querySelector(".battle-enemy-preview").style.display = "none";
+  document.getElementById("battleTeamArea").style.display = "none";
+  document.getElementById("battleTeamFooter").style.display = "none";
+
+  const stage = document.getElementById("battleFightStage");
+  stage.style.display = "block";
+
+  stage.innerHTML = `
+    <div class="battle-start-text">BATTLE START!</div>
+
+    <div class="battle-tip" id="battleTip">
+      Select one of your cards, then choose an enemy.
+    </div>
+
+    <div class="battle-fighters">
+
+      <div>
+        <div class="battle-side-title">ENEMY TEAM</div>
+        <div class="battle-fighter-row" id="battleEnemyRow"></div>
+      </div>
+
+      <div>
+        <div class="battle-status" id="battleStatus">
+          YOUR TURN
+        </div>
+        <div class="battle-side-title">YOUR TEAM</div>
+        <div class="battle-fighter-row" id="battlePlayerRow"></div>
+      </div>
+
+    </div>
+  `;
+
+  const tips = [
+    "Select one of your cards, then choose an enemy.",
+    "Each warrior can attack only once per turn.",
+    "Watch the HP bars to find your best target.",
+    "Defeat all enemies to win coins!"
+  ];
+
+  let tipIndex = 0;
+
+  clearInterval(battleTipTimer);
+
+  battleTipTimer = setInterval(() => {
+    const tip = document.getElementById("battleTip");
+    if (!tip) return;
+
+    tipIndex = (tipIndex + 1) % tips.length;
+    tip.textContent = tips[tipIndex];
+  }, 4000);
+
+  renderBattleFight();
+
+  setTimeout(() => {
+    const intro = stage.querySelector(".battle-start-text");
+    if (intro) intro.remove();
+
+    battleBusy = false;
+    setBattleStatus("YOUR TURN - SELECT A CARD");
+  }, 1500);
 }
+
+
+function setBattleStatus(text) {
+  const el = document.getElementById("battleStatus");
+  if (el) el.textContent = text;
+}
+
+
+function makeBattleFighter(card, index, enemy) {
+  const info = cardInfo(card.key);
+  const percent = Math.max(0, (card.hp / card.maxHP) * 100);
+
+  const element = document.createElement("button");
+
+  element.type = "button";
+
+  element.className =
+    "battle-fighter " +
+    (enemy ? "battle-enemy-card" : "battle-player-card");
+
+  if (card.hp <= 0) element.classList.add("dead");
+  if (!enemy && card.used) element.classList.add("used");
+
+  if (!enemy && activePlayerAttacker === index) {
+    element.classList.add("selected");
+  }
+
+  element.innerHTML = `
+    <div class="battle-hp-track">
+      <div class="battle-hp-fill" style="width:${percent}%"></div>
+    </div>
+
+    <small>HP ${Math.max(0,card.hp)} / ${card.maxHP}</small>
+
+    <img src="${cardFile(info.rarity,info.stars)}"
+         alt="${cardTitle(info)}">
+
+    <strong>${cardTitle(info)}</strong>
+
+    <small>DMG ${card.damage}</small>
+  `;
+
+  if (enemy) {
+    element.disabled = card.hp <= 0 || battleBusy;
+
+    element.onclick = () => selectEnemyTarget(index);
+  } else {
+    element.disabled = card.hp <= 0 || card.used || battleBusy;
+
+    element.onclick = () => selectPlayerAttacker(index);
+  }
+
+  return element;
+}
+
+
+function renderBattleFight() {
+  const enemyRow = document.getElementById("battleEnemyRow");
+  const playerRow = document.getElementById("battlePlayerRow");
+
+  if (!enemyRow || !playerRow) return;
+
+  enemyRow.innerHTML = "";
+  playerRow.innerHTML = "";
+
+  enemyBattleTeam.forEach((card,index) => {
+    enemyRow.appendChild(
+      makeBattleFighter(card,index,true)
+    );
+  });
+
+  playerBattleTeam.forEach((card,index) => {
+    playerRow.appendChild(
+      makeBattleFighter(card,index,false)
+    );
+  });
+}
+
+
+function selectPlayerAttacker(index) {
+  if (battleBusy) return;
+
+  const card = playerBattleTeam[index];
+
+  if (!card || card.hp <= 0 || card.used) return;
+
+  activePlayerAttacker = index;
+
+  renderBattleFight();
+
+  setBattleStatus("NOW SELECT AN ENEMY TARGET");
+}
+
+
+function selectEnemyTarget(enemyIndex) {
+  if (battleBusy) return;
+
+  if (activePlayerAttacker === null) {
+    setBattleStatus("FIRST SELECT YOUR ATTACKER!");
+    return;
+  }
+
+  const attacker = playerBattleTeam[activePlayerAttacker];
+  const target = enemyBattleTeam[enemyIndex];
+
+  if (!attacker || !target || target.hp <= 0) return;
+
+  battleBusy = true;
+
+  const attackerIndex = activePlayerAttacker;
+  const damage = attacker.damage;
+
+  const attackerElement =
+    document.querySelectorAll("#battlePlayerRow .battle-fighter")[attackerIndex];
+
+  const targetElement =
+    document.querySelectorAll("#battleEnemyRow .battle-fighter")[enemyIndex];
+
+  if (attackerElement) attackerElement.classList.add("attacking");
+  if (targetElement) targetElement.classList.add("hit");
+
+  setBattleStatus("ATTACK!");
+
+  setTimeout(() => {
+    attacker.used = true;
+    target.hp = Math.max(0,target.hp - damage);
+
+    showBattleDamage(targetElement,damage);
+
+    activePlayerAttacker = null;
+
+    renderBattleFight();
+
+    if (enemyBattleTeam.every(card => card.hp <= 0)) {
+      finishOfflineBattle(true);
+      return;
+    }
+
+    if (playerBattleTeam.every(card => card.used || card.hp <= 0)) {
+      setBattleStatus("ENEMY TURN!");
+      setTimeout(enemyBattleTurn,700);
+    } else {
+      battleBusy = false;
+      setBattleStatus("YOUR TURN - SELECT ANOTHER CARD");
+    }
+
+  },450);
+}
+
+
+function showBattleDamage(element,damage) {
+  if (!element) return;
+
+  const pop = document.createElement("div");
+  pop.className = "battle-damage-pop";
+  pop.textContent = "-" + damage;
+
+  element.appendChild(pop);
+
+  setTimeout(() => pop.remove(),850);
+}
+
+
+async function enemyBattleTurn() {
+  if (enemyBattleTeam.every(card => card.hp <= 0)) {
+    finishOfflineBattle(true);
+    return;
+  }
+
+  battleBusy = true;
+  activePlayerAttacker = null;
+
+  const livingEnemies = enemyBattleTeam.filter(card => card.hp > 0);
+  const livingPlayers = playerBattleTeam
+    .map((card,index) => ({card,index}))
+    .filter(item => item.card.hp > 0);
+
+  if (!livingPlayers.length) {
+    finishOfflineBattle(false);
+    return;
+  }
+
+  // Enemy chooses one to three different targets.
+  const shuffled = [...livingPlayers].sort(() => Math.random() - .5);
+
+  const targetCount = Math.min(
+    shuffled.length,
+    Math.floor(Math.random() * 3) + 1
+  );
+
+  const targets = shuffled.slice(0,targetCount);
+
+  for (const item of targets) {
+    const enemy = livingEnemies[
+      Math.floor(Math.random() * livingEnemies.length)
+    ];
+
+    const target = item.card;
+    const damage = enemy.damage;
+
+    const targetElement =
+      document.querySelectorAll("#battlePlayerRow .battle-fighter")[item.index];
+
+    if (targetElement) targetElement.classList.add("hit");
+
+    await new Promise(resolve => setTimeout(resolve,500));
+
+    target.hp = Math.max(0,target.hp - damage);
+
+    showBattleDamage(targetElement,damage);
+
+    renderBattleFight();
+
+    await new Promise(resolve => setTimeout(resolve,350));
+
+    if (playerBattleTeam.every(card => card.hp <= 0)) {
+      finishOfflineBattle(false);
+      return;
+    }
+  }
+
+  // New round: living player cards can attack again.
+  playerBattleTeam.forEach(card => {
+    card.used = false;
+  });
+
+  activePlayerAttacker = null;
+  battleBusy = false;
+
+  renderBattleFight();
+
+  setBattleStatus("YOUR TURN - NEW ROUND!");
+}
+
+
+function finishOfflineBattle(victory) {
+  battleBusy = true;
+  clearInterval(battleTipTimer);
+
+  if (victory) {
+    if (!battleRewardClaimed) {
+      const reward = battleLevelNow * 1000;
+
+      gameSave.coins += reward;
+      saveGame();
+      updateGameUI();
+
+      offlineBattleLevel = Math.min(54,battleLevelNow + 1);
+
+      localStorage.setItem(
+        OFFLINE_BATTLE_PROGRESS_KEY,
+        String(offlineBattleLevel)
+      );
+
+      battleRewardClaimed = true;
+    }
+
+    showBattleResult(
+      "VICTORY!",
+      "🏆",
+      (battleLevelNow * 1000).toLocaleString() + " COINS EARNED"
+    );
+
+  } else {
+    showBattleResult(
+      "DEFEAT",
+      "⚔️",
+      "YOUR TEAM WAS DEFEATED"
+    );
+  }
+}
+
+
+function showBattleResult(title,emoji,description) {
+  const stage = document.getElementById("battleFightStage");
+
+  const result = document.createElement("div");
+  result.className = "battle-result";
+
+  result.innerHTML = `
+    <div style="font-size:55px">${emoji}</div>
+    <h1>${title}</h1>
+    <p>${description}</p>
+
+    <button onclick="openOfflineBattle()">
+      ${title === "VICTORY!" ? "NEXT LEVEL" : "TRY AGAIN"}
+    </button>
+
+    <button onclick="showBattleMenu()">
+      BACK TO BATTLE MENU
+    </button>
+  `;
+
+  stage.appendChild(result);
+}
+
 
 
 // ================================
