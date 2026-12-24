@@ -1497,10 +1497,12 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     restoreVillageCarrot();
     restoreVillageTomato();
+    restoreVillageBanana();
   });
 } else {
   restoreVillageCarrot();
   restoreVillageTomato();
+  restoreVillageBanana();
 }
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventory))}
 function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage"," battleMenuPage ","offlineBattlePage"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"})}
