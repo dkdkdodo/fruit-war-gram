@@ -3765,6 +3765,7 @@ function registerGameAssets(...assets){
 }
 
 
+
 function collectGameImageURLs(){
   const urls = new Set();
 
@@ -3780,17 +3781,19 @@ function collectGameImageURLs(){
     }catch(e){}
   }
 
-  // تمام تصاویر HTML
+  // HTML images
   document.querySelectorAll("img").forEach(img=>{
     addURL(img.getAttribute("src"));
-    addURL(img.currentSrc);
     addURL(img.getAttribute("data-src"));
+    addURL(img.currentSrc);
   });
 
-  // تصاویر ثبت‌شده در فهرست اصلی
-  GAME_ASSETS.forEach(addURL);
+  // Registered game assets
+  if(Array.isArray(GAME_ASSETS)){
+    GAME_ASSETS.forEach(addURL);
+  }
 
-  // تمام تصاویر کارت‌ها
+  // Card images
   if(typeof rarityNames !== "undefined" &&
      typeof cardFile === "function"){
     rarityNames.forEach(rarity=>{
@@ -3800,7 +3803,7 @@ function collectGameImageURLs(){
     });
   }
 
-  // تصاویر پس‌زمینه CSS
+  // CSS background images
   function scanRules(rules){
     if(!rules) return;
 
@@ -3825,24 +3828,18 @@ function collectGameImageURLs(){
     }catch(e){}
   }
 
-  // بک‌گراند عناصر و pseudo-element ها
-  document.querySelectorAll("*").forEach(el=>{
-    ["", "::before", "::after"].forEach(pseudo=>{
-      try{
-        const style = getComputedStyle(el,pseudo);
-        const bg = style.backgroundImage;
+  // Inline backgrounds
+  document.querySelectorAll("[style]").forEach(el=>{
+    const styleText = el.getAttribute("style") || "";
 
-        if(bg && bg !== "none"){
-          for(const match of bg.matchAll(/url\(([^)]+)\)/g)){
-            addURL(match[1]);
-          }
-        }
-      }catch(e){}
-    });
+    for(const match of styleText.matchAll(/url\(([^)]+)\)/g)){
+      addURL(match[1]);
+    }
   });
 
   return [...urls];
 }
+
 
 
 async function preloadGameImages(){
