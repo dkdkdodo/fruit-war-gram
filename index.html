@@ -1105,6 +1105,230 @@ button:disabled {
   background: url("card-battle-arena.jpg") center center / 100% 100% no-repeat;
   z-index: 20;
 }
+  
+/* ================================
+   OFFLINE BATTLE TEAM SELECTION
+================================ */
+
+#offlineBattlePage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #05081755, #050817aa),
+    url("card-battle-arena.jpg") center / 100% 100% no-repeat;
+  z-index: 20;
+  color: white;
+}
+
+.battle-select-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.battle-select-title {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.battle-select-title small {
+  display: block;
+  color: #a9c1d7;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+.battle-section-title {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  color: #dcecff;
+}
+
+.battle-enemy-preview {
+  margin-bottom: 28px;
+}
+
+.enemy-slots,
+.battle-team-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.enemy-slot {
+  aspect-ratio: 3 / 4;
+  border: 1px dashed #ff777788;
+  border-radius: 14px;
+  background: #160d17aa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffaaaa;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.battle-team-area {
+  margin-top: 10px;
+}
+
+.battle-team-slot {
+  aspect-ratio: 3 / 4;
+  min-width: 0;
+  border: 2px dashed #7fcaff88;
+  border-radius: 14px;
+  background: #071827bb;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.battle-team-slot > span {
+  font-size: 42px;
+  line-height: 1;
+  color: #7fcaff;
+}
+
+.battle-team-slot small {
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.battle-team-footer {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#battleTeamCount {
+  font-size: 12px;
+  font-weight: 900;
+  color: #d8eaff;
+}
+
+#battleFightButton {
+  min-width: 130px;
+  padding: 14px 22px;
+  border: 1px solid #8cffc4;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #16a66b, #087343);
+  color: white;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+#battleFightButton:disabled {
+  opacity: .35;
+  filter: grayscale(1);
+}
+
+/* CARD PICKER */
+
+#battleCardPicker {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  padding: 18px;
+  overflow-y: auto;
+  background: #050b16f5;
+}
+
+.battle-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  font-size: 17px;
+}
+
+.battle-picker-header button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #52677d;
+  border-radius: 12px;
+  background: #172536;
+  color: white;
+  font-size: 20px;
+}
+
+#battlePickerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 25px;
+}
+
+.battle-picker-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #45627c;
+  border-radius: 14px;
+  padding: 8px;
+  background: #101d2b;
+  color: white;
+  text-align: center;
+}
+
+.battle-picker-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  border-radius: 9px;
+}
+
+.battle-picker-card strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+.battle-picker-card small {
+  display: block;
+  margin-top: 5px;
+  color: #a9c8df;
+  font-size: 10px;
+}
+
+.battle-picker-card:disabled {
+  opacity: .35;
+  filter: grayscale(1);
+}
+
+@media (max-height: 650px) {
+  .battle-enemy-preview {
+    margin-bottom: 12px;
+  }
+
+  .enemy-slot,
+  .battle-team-slot {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 </style>
 </head>
   <body>
