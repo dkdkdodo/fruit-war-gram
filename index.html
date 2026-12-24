@@ -3522,7 +3522,11 @@ async function playFusionAnimation(source, result) {
   }
 
   // Keep the result visible briefly, then close the animation
-  await wait(rarity === "legendary" ? 3200 : 2500);
+  await wait(
+  rarity === "legendary" ? 10000 :
+  rarity === "epic" ? 5000 :
+  2500
+);
 
   overlay.classList.remove(
     "active",
