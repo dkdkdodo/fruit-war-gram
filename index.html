@@ -2548,16 +2548,16 @@ function startOfflineBattle() {
     tip.textContent = tips[tipIndex];
   }, 4000);
 
+  setTimeout(() => {
+  const intro = stage.querySelector(".battle-start-text");
+  if (intro) intro.remove();
+
+  battleBusy = false;
+
   renderBattleFight();
 
-  setTimeout(() => {
-    const intro = stage.querySelector(".battle-start-text");
-    if (intro) intro.remove();
-
-    battleBusy = false;
-    setBattleStatus("YOUR TURN - SELECT A CARD");
-  }, 1500);
-}
+  setBattleStatus("YOUR TURN - SELECT A CARD");
+}, 1500);
 
 
 function setBattleStatus(text) {
