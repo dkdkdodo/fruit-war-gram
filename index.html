@@ -3403,6 +3403,23 @@ function buyFirstFruit(){
 }
 function closePackOpening(){document.getElementById("packOpening").classList.remove("active");renderMyCards()}
 function showFusion(){showPage("fusionPage");selectedFusion=[null,null];fusionSelectingSlot=0;renderFusion()}
+  function toggleFusionMode(){
+  fusionMode = fusionMode === 2 ? 10 : 2;
+
+  selectedFusion = [null,null];
+  fusionSelectingSlot = 0;
+
+  const button = document.getElementById("fusionModeButton");
+  const hint = document.getElementById("fusionModeHint");
+
+  button.textContent = "X" + fusionMode;
+
+  hint.textContent = fusionMode === 2
+    ? "2 CARDS → 1 STRONGER CARD"
+    : "10 CARDS → 5 STRONGER CARDS";
+
+  renderFusion();
+  }
 function renderFusion(){renderFusionSlots();renderFusionInventory();updateFusionStatus()}
 function renderFusionSlots(){
  [0,1].forEach(i=>{const b=document.getElementById("fusionSlot"+(i+1)),key=selectedFusion[i];if(!key){b.innerHTML=`<div>＋<br>SELECT CARD ${i+1}</div>`;return}
