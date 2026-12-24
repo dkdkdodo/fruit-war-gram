@@ -2602,7 +2602,8 @@ function makeBattleFighter(card, index, enemy) {
   element.className =
     "battle-fighter " +
     (enemy ? "battle-enemy-card" : "battle-player-card");
-
+element.dataset.battleIndex = String(index);
+  
   if (card.hp <= 0) element.classList.add("dead");
   if (!enemy && card.used) element.classList.add("used");
 
@@ -2638,7 +2639,6 @@ function makeBattleFighter(card, index, enemy) {
   return element;
 }
 
-
 function renderBattleFight() {
   const enemyRow = document.getElementById("battleEnemyRow");
   const playerRow = document.getElementById("battlePlayerRow");
@@ -2648,19 +2648,22 @@ function renderBattleFight() {
   enemyRow.innerHTML = "";
   playerRow.innerHTML = "";
 
-  enemyBattleTeam.forEach((card,index) => {
+  enemyBattleTeam.forEach((card, index) => {
+    if (card.hp <= 0) return;
+
     enemyRow.appendChild(
-      makeBattleFighter(card,index,true)
+      makeBattleFighter(card, index, true)
     );
   });
 
-  playerBattleTeam.forEach((card,index) => {
+  playerBattleTeam.forEach((card, index) => {
+    if (card.hp <= 0) return;
+
     playerRow.appendChild(
-      makeBattleFighter(card,index,false)
+      makeBattleFighter(card, index, false)
     );
   });
 }
-
 
 function selectPlayerAttacker(index) {
   if (battleBusy) return;
@@ -2696,10 +2699,14 @@ function selectEnemyTarget(enemyIndex) {
   const damage = attacker.damage;
 
   const attackerElement =
-    document.querySelectorAll("#battlePlayerRow .battle-fighter")[attackerIndex];
+  document.querySelector(
+  `#battlePlayerRow .battle-fighter[data-battle-index="${attackerIndex}"]`
+);
 
   const targetElement =
-    document.querySelectorAll("#battleEnemyRow .battle-fighter")[enemyIndex];
+    document.querySelector(
+  `#battleEnemyRow .battle-fighter[data-battle-index="${enemyIndex}"]`
+);
 
   if (attackerElement) attackerElement.classList.add("attacking");
   if (targetElement) targetElement.classList.add("hit");
@@ -2756,48 +2763,54 @@ async function enemyBattleTurn() {
   battleBusy = true;
   activePlayerAttacker = null;
 
-  const livingEnemies = enemyBattleTeam.filter(card => card.hp > 0);
-  const livingPlayers = playerBattleTeam
-    .map((card,index) => ({card,index}))
+  const livingEnemies = enemyBattleTeam
+    .map((card, index) => ({ card, index }))
     .filter(item => item.card.hp > 0);
 
-  if (!livingPlayers.length) {
+  if (playerBattleTeam.every(card => card.hp <= 0)) {
     finishOfflineBattle(false);
     return;
   }
 
-  // Enemy chooses one to three different targets.
-  const shuffled = [...livingPlayers].sort(() => Math.random() - .5);
+  // Each living enemy attacks exactly once.
+  for (const enemyItem of livingEnemies) {
 
-  const targetCount = Math.min(
-    shuffled.length,
-    Math.floor(Math.random() * 3) + 1
-  );
+    const livingPlayers = playerBattleTeam
+      .map((card, index) => ({ card, index }))
+      .filter(item => item.card.hp > 0);
 
-  const targets = shuffled.slice(0,targetCount);
+    if (!livingPlayers.length) {
+      finishOfflineBattle(false);
+      return;
+    }
 
-  for (const item of targets) {
-    const enemy = livingEnemies[
-      Math.floor(Math.random() * livingEnemies.length)
+    // Choose one random living player.
+    const targetItem = livingPlayers[
+      Math.floor(Math.random() * livingPlayers.length)
     ];
 
-    const target = item.card;
+    const enemy = enemyItem.card;
+    const target = targetItem.card;
     const damage = enemy.damage;
 
-    const targetElement =
-      document.querySelectorAll("#battlePlayerRow .battle-fighter")[item.index];
+    const targetElement = document.querySelector(
+      `#battlePlayerRow .battle-fighter[data-battle-index="${targetItem.index}"]`
+    );
 
-    if (targetElement) targetElement.classList.add("hit");
+    if (targetElement) {
+      targetElement.classList.add("hit");
+      showBattleDamage(targetElement, damage);
+    }
 
-    await new Promise(resolve => setTimeout(resolve,500));
+    setBattleStatus("ENEMY ATTACK!");
 
-    target.hp = Math.max(0,target.hp - damage);
+    await new Promise(resolve => setTimeout(resolve, 650));
 
-    showBattleDamage(targetElement,damage);
+    target.hp = Math.max(0, target.hp - damage);
 
     renderBattleFight();
 
-    await new Promise(resolve => setTimeout(resolve,350));
+    await new Promise(resolve => setTimeout(resolve, 350));
 
     if (playerBattleTeam.every(card => card.hp <= 0)) {
       finishOfflineBattle(false);
@@ -2805,6 +2818,20 @@ async function enemyBattleTurn() {
     }
   }
 
+  // Start a new round.
+  playerBattleTeam.forEach(card => {
+    if (card.hp > 0) {
+      card.used = false;
+    }
+  });
+
+  activePlayerAttacker = null;
+  battleBusy = false;
+
+  renderBattleFight();
+
+  setBattleStatus("YOUR TURN - NEW ROUND!");
+}
   // New round: living player cards can attack again.
   playerBattleTeam.forEach(card => {
     card.used = false;
