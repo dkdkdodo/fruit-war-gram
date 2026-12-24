@@ -2061,6 +2061,289 @@ button:disabled {
   left: 16px;
   z-index: 5;
 }
+  
+/* =================================
+   FRUIT WAR GRAM — GLASS FUSION UI
+================================= */
+
+.fusion-screen {
+  background: #071321;
+}
+
+.fusion-screen .fusion-content {
+  padding: 16px 18px 40px;
+}
+
+.fusion-screen .fusion-title {
+  color: #f3fbff;
+  font-size: 25px;
+  letter-spacing: 1.5px;
+  text-shadow:
+    0 0 10px #4bcaff,
+    0 3px 12px #000;
+  margin: 18px 0 22px;
+}
+
+/* X2 / X10 MODE BUTTON */
+.fusion-screen #fusionModeButton {
+  min-width: 145px;
+  padding: 12px 30px;
+  border: 1px solid #a8eaff;
+  border-radius: 18px;
+  color: #ffffff;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(112,220,255,.48),
+      rgba(16,105,180,.68) 50%,
+      rgba(5,35,75,.85)
+    );
+  box-shadow:
+    inset 0 1px 2px #ffffffaa,
+    inset 0 -5px 12px #001c4c88,
+    0 0 18px #27baff66;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* MODE DESCRIPTION */
+.fusion-screen #fusionModeHint {
+  color: #d6f4ff;
+  text-shadow: 0 0 8px #32baff88;
+  font-size: 12px;
+}
+
+/* SLOT GRID */
+.fusion-screen .fusion-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+/* GLASS CARD SLOTS */
+.fusion-screen .fusion-slot {
+  width: 100%;
+  min-width: 0;
+  min-height: 155px;
+  padding: 10px 6px;
+  border: 1px solid rgba(158,224,255,.72);
+  border-radius: 19px;
+  color: #e9f8ff;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(184,231,255,.25),
+      rgba(36,116,173,.20) 48%,
+      rgba(5,20,43,.62)
+    );
+  box-shadow:
+    inset 0 1px 2px #ffffff88,
+    inset 0 -12px 24px #00152b55,
+    0 5px 18px #0008,
+    0 0 12px #3dbdff22;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 900;
+  overflow: hidden;
+  transition: .2s ease;
+}
+
+.fusion-screen .fusion-slot:active {
+  transform: scale(.96);
+  background: rgba(64,169,230,.35);
+}
+
+/* SELECTED CARD INSIDE SLOT */
+.fusion-screen .fusion-slot img {
+  width: 100%;
+  max-height: 125px;
+  object-fit: contain;
+  border-radius: 9px;
+  filter: drop-shadow(0 4px 7px #0009);
+}
+
+/* X10 — FIVE CLEAN COLUMNS */
+.fusion-screen .fusion-slots:has(.fusion-slot:nth-child(3)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fusion-screen .fusion-slots:has(.fusion-slot:nth-child(3)) .fusion-slot {
+  width: 100%;
+  min-height: 125px;
+  padding: 7px 3px;
+  border-radius: 14px;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+.fusion-screen .fusion-slots:has(.fusion-slot:nth-child(3)) .fusion-slot img {
+  width: 100%;
+  max-height: 78px;
+  object-fit: contain;
+}
+
+/* GLASS INFORMATION PANEL */
+.fusion-screen .fusion-info {
+  position: relative;
+  padding: 20px 16px;
+  margin-top: 22px;
+  border: 1px solid rgba(131,216,255,.7);
+  border-radius: 23px;
+  color: #f1faff;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(137,210,255,.19),
+      rgba(17,54,88,.46) 48%,
+      rgba(3,13,29,.78)
+    );
+  box-shadow:
+    inset 0 1px 2px #ffffff55,
+    0 8px 28px #0008,
+    0 0 20px #28aaff22;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  line-height: 1.9;
+}
+
+.fusion-screen #fusionStatus {
+  color: #e9f8ff;
+  font-size: 14px;
+  text-shadow: 0 0 9px #47bdff66;
+}
+
+.fusion-screen #fusionDescription {
+  color: #c7dfef;
+  margin-top: 7px;
+}
+
+.fusion-screen .fusion-cost {
+  color: #ffe58a;
+  font-size: 14px;
+  font-weight: 900;
+  margin-top: 12px;
+  text-shadow: 0 0 9px #ffca4b55;
+}
+
+/* PREMIUM UPGRADE BUTTON */
+.fusion-screen #fusionButton {
+  position: relative;
+  width: 100%;
+  min-height: 62px;
+  margin-top: 18px;
+  border: 1px solid #b6edff;
+  border-radius: 18px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 1000;
+  letter-spacing: 1.2px;
+  background:
+    linear-gradient(
+      110deg,
+      #0876c9,
+      #16baff 45%,
+      #0755a5
+    );
+  box-shadow:
+    inset 0 2px 3px #ffffff99,
+    inset 0 -5px 12px #003d7c88,
+    0 5px 20px #079fff66,
+    0 0 25px #32baff44;
+  text-shadow: 0 2px 5px #00345e;
+  transition: .2s ease;
+}
+
+.fusion-screen #fusionButton:not(:disabled):active {
+  transform: scale(.97);
+  filter: brightness(1.2);
+}
+
+.fusion-screen #fusionButton:disabled {
+  color: #9eb3c5;
+  border-color: #8299aa66;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(125,160,183,.18),
+      rgba(24,43,61,.55)
+    );
+  box-shadow: inset 0 1px 2px #ffffff22;
+  text-shadow: none;
+  opacity: .75;
+}
+
+/* AVAILABLE CARDS */
+.fusion-screen .fusion-owned {
+  margin-top: 32px;
+}
+
+.fusion-screen .fusion-owned h3 {
+  color: #effaff;
+  font-size: 19px;
+  margin-bottom: 17px;
+  text-shadow: 0 0 12px #35baff77;
+}
+
+.fusion-screen .card-item {
+  border: 1px solid rgba(130,207,255,.65);
+  border-radius: 17px;
+  padding: 9px 7px;
+  color: #effaff;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(155,218,255,.20),
+      rgba(22,64,100,.36) 48%,
+      rgba(4,17,35,.75)
+    );
+  box-shadow:
+    inset 0 1px 2px #ffffff44,
+    0 5px 16px #0007;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: .2s ease;
+}
+
+.fusion-screen .card-item img {
+  border-radius: 10px;
+  filter: drop-shadow(0 3px 6px #0008);
+}
+
+.fusion-screen .card-item.selected {
+  border: 2px solid #70ddff;
+  background: rgba(32,137,203,.35);
+  box-shadow:
+    0 0 12px #31bfff88,
+    inset 0 0 15px #56caff33;
+  transform: translateY(-3px);
+}
+
+/* SMALL SCREEN POLISH */
+@media (max-width: 360px) {
+  .fusion-screen .fusion-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .fusion-screen .fusion-slots:has(.fusion-slot:nth-child(3)) {
+    gap: 5px;
+  }
+
+  .fusion-screen .fusion-slots:has(.fusion-slot:nth-child(3)) .fusion-slot {
+    font-size: 8px;
+    min-height: 112px;
+  }
+}
+
 </style>
 </head>
   <body>
