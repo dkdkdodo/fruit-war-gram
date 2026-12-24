@@ -1582,9 +1582,11 @@ const BATTLE_CARD_STATS = {
   "carrot-mythic-3":    { damage: 500, hp: 1500 }
 };
 
-// Get base battle stats for a card
+
 function getBattleCardStats(cardKey) {
-  
+  return BATTLE_CARD_STATS[cardKey] || null;
+}
+
 // Create a battle-ready card instance
 function createBattleCard(cardKey, equipment = {}) {
   const baseStats = getBattleCardStats(cardKey);
@@ -1598,20 +1600,14 @@ function createBattleCard(cardKey, equipment = {}) {
 
   return {
     key: cardKey,
-
-    // Original card stats
     baseDamage: baseStats.damage,
     baseHP: baseStats.hp,
-
-    // Final battle stats
     damage: baseStats.damage + bonusDamage,
     maxHP: maxHP,
     hp: maxHP
   };
 }
 
-  return BATTLE_CARD_STATS[cardKey] || null;
-}
 
   
 function cardKey(rarity,stars){return `carrot-${rarity}-${stars}`}
