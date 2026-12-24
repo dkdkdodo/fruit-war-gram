@@ -3619,7 +3619,7 @@ async function playFusionAnimation(source, result) {
 
   title.textContent = rarity.toUpperCase() + " EVOLUTION";
   messageBox.textContent =
-    `${rarity.toUpperCase()} CARROT ${"⭐".repeat(result.stars)} CREATED!`;
+`${fusionMode / 2} ${rarity.toUpperCase()} CARROTS ${"⭐".repeat(result.stars)} CREATED!`;
 
   sourceBox.innerHTML =
     `<img src="${cardFile(source.rarity, source.stars)}">
