@@ -1882,6 +1882,160 @@ function createBattleCard(cardKey, equipment = {}) {
 }
 
 
+// ================================
+// OFFLINE BATTLE TEAM SELECTION
+// ================================
+
+let selectedBattleTeam = [null, null, null];
+let activeBattleSlot = 0;
+
+function openBattleCardPicker(slot) {
+  if (slot < 0 || slot > 2) return;
+
+  activeBattleSlot = slot;
+  renderBattleCardPicker();
+
+  document.getElementById("battleCardPicker").style.display = "block";
+}
+
+function closeBattleCardPicker() {
+  document.getElementById("battleCardPicker").style.display = "none";
+}
+
+function renderBattleCardPicker() {
+  const grid = document.getElementById("battlePickerGrid");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  const keys = allCardKeys().filter(key => cardCount(key) > 0);
+
+  if (!keys.length) {
+    grid.innerHTML =
+      '<p class="empty-message">You have no cards yet.</p>';
+    return;
+  }
+
+  keys.forEach(key => {
+    const info = cardInfo(key);
+    const stats = getBattleCardStats(key);
+    if (!info || !stats) return;
+
+    const selectedCount =
+      selectedBattleTeam.filter(card => card === key).length;
+
+    const available =
+      cardCount(key) -
+      selectedCount +
+      (selectedBattleTeam[activeBattleSlot] === key ? 1 : 0);
+
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "battle-picker-card";
+
+    item.innerHTML = `
+      <img src="${cardFile(info.rarity, info.stars)}"
+           alt="${cardTitle(info)}">
+
+      <strong>
+        ${cardTitle(info)} ${"⭐".repeat(info.stars)}
+      </strong>
+
+      <small>
+        DAMAGE: ${stats.damage}<br>
+        HP: ${stats.hp}
+      </small>
+
+      <small>
+        OWNED: ${cardCount(key)}
+        · SELECTED: ${selectedCount}
+      </small>
+    `;
+
+    item.disabled = available <= 0;
+
+    item.onclick = () => chooseBattleCard(key);
+
+    grid.appendChild(item);
+  });
+}
+
+function chooseBattleCard(key) {
+  if (!cardInfo(key)) return;
+
+  const alreadySelected =
+    selectedBattleTeam.filter(card => card === key).length;
+
+  const oldCard = selectedBattleTeam[activeBattleSlot];
+
+  const available =
+    cardCount(key) -
+    alreadySelected +
+    (oldCard === key ? 1 : 0);
+
+  if (available <= 0) {
+    message("Not enough copies of this card!");
+    return;
+  }
+
+  selectedBattleTeam[activeBattleSlot] = key;
+
+  closeBattleCardPicker();
+  renderBattleTeam();
+}
+
+function renderBattleTeam() {
+  const slots =
+    document.querySelectorAll(".battle-team-slot");
+
+  selectedBattleTeam.forEach((key, index) => {
+    const slot = slots[index];
+    if (!slot) return;
+
+    if (!key) {
+      slot.innerHTML = `
+        <span>+</span>
+        <small>ADD CARD</small>
+      `;
+    } else {
+      const info = cardInfo(key);
+      const stats = getBattleCardStats(key);
+
+      slot.innerHTML = `
+        <img src="${cardFile(info.rarity, info.stars)}"
+             style="width:100%;height:75%;object-fit:contain">
+
+        <small>${cardTitle(info)}</small>
+
+        <small>
+          DMG ${stats.damage} · HP ${stats.hp}
+        </small>
+      `;
+    }
+
+    slot.onclick = () => openBattleCardPicker(index);
+  });
+
+  const count =
+    selectedBattleTeam.filter(Boolean).length;
+
+  document.getElementById("battleTeamCount").textContent =
+    count + " / 3 SELECTED";
+
+  document.getElementById("battleFightButton").disabled =
+    count !== 3;
+}
+
+// Temporary until the actual battle screen is built
+function startOfflineBattle() {
+  if (selectedBattleTeam.some(card => !card)) {
+    message("Select 3 cards first!");
+    return;
+  }
+
+  message("Your team is ready! Battle screen is coming next.");
+}
+
   
 function cardKey(rarity,stars){return `carrot-${rarity}-${stars}`}
 function cardFile(rarity,stars){return `${cardKey(rarity,stars)}.jpg`}
