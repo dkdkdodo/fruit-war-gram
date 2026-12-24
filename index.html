@@ -3434,7 +3434,12 @@ function buyFirstFruit(){
  message("First Fruit Pack opened!");
 }
 function closePackOpening(){document.getElementById("packOpening").classList.remove("active");renderMyCards()}
-function showFusion(){showPage("fusionPage");selectedFusion=[null,null];fusionSelectingSlot=0;renderFusion()}
+function showFusion(){
+  showPage("fusionPage");
+  selectedFusion = Array(fusionMode).fill(null);
+  fusionSelectingSlot = 0;
+  renderFusion();
+}
   function toggleFusionMode(){
   fusionMode = fusionMode === 2 ? 10 : 2;
 
