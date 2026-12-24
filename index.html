@@ -1453,7 +1453,6 @@ function hideAllPages(){["game","profile","mainHousePage","myCardsPage","collect
   function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
-}
 function openProfile(){showPage("profile");updateGameUI()}
 function showBattleMenu() {
   showPage("battleMenuPage");
