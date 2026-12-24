@@ -1132,16 +1132,65 @@ button:disabled {
 
 </div>
 
-<!-- OFFLINE BATTLE PLACEHOLDER -->
+
+<!-- OFFLINE BATTLE TEAM SELECTION -->
 <div class="subpage" id="offlineBattlePage">
-  <div class="page-heading">
+
+  <div class="battle-select-header">
     <button class="back-btn" onclick="showBattleMenu()">‹</button>
-    <div class="page-title">
-      OFFLINE BATTLE
-      <small>COMING SOON</small>
+    <div class="battle-select-title">
+      CHOOSE YOUR TEAM
+      <small>SELECT 3 FRUIT WARRIORS</small>
     </div>
   </div>
+
+  <div class="battle-enemy-preview">
+    <div class="battle-section-title">YOUR ENEMIES</div>
+    <div class="enemy-slots">
+      <div class="enemy-slot">?</div>
+      <div class="enemy-slot">?</div>
+      <div class="enemy-slot">?</div>
+    </div>
+  </div>
+
+  <div class="battle-team-area">
+    <div class="battle-section-title">YOUR TEAM</div>
+
+    <div class="battle-team-slots">
+      <button class="battle-team-slot" onclick="openBattleCardPicker(0)">
+        <span>+</span>
+        <small>ADD CARD</small>
+      </button>
+
+      <button class="battle-team-slot" onclick="openBattleCardPicker(1)">
+        <span>+</span>
+        <small>ADD CARD</small>
+      </button>
+
+      <button class="battle-team-slot" onclick="openBattleCardPicker(2)">
+        <span>+</span>
+        <small>ADD CARD</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="battle-team-footer">
+    <div id="battleTeamCount">0 / 3 SELECTED</div>
+    <button id="battleFightButton" disabled onclick="startOfflineBattle()">
+      FIGHT
+    </button>
+  </div>
+
+  <div id="battleCardPicker">
+    <div class="battle-picker-header">
+      <strong>MY CARDS</strong>
+      <button onclick="closeBattleCardPicker()">✕</button>
+    </div>
+    <div id="battlePickerGrid"></div>
+  </div>
+
 </div>
+
 
 <div id="loading">
   <img src="loading.jpg" alt="">
