@@ -1455,6 +1455,13 @@ function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
 }
 function openProfile(){showPage("profile");updateGameUI()}
+function showBattleMenu() {
+  showPage("battleMenuPage");
+}
+
+function openOfflineBattle() {
+  showPage("offlineBattlePage");
+}
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){showPage("myCardsPage");renderMyCards()}
 function showCollection(){showPage("collectionPage");renderCollection()}
