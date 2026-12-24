@@ -2235,6 +2235,10 @@ button:disabled {
 
 <div class="fusion-screen" id="fusionPage"><img class="fusion-bg" src="fusion-house.jpg" alt=""><div class="fusion-content">
  <div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">FUSION HOUSE<small>UPGRADE YOUR CARDS</small></div></div><div class="fusion-title">CARD FUSION</div>
+  <div class="fusion-mode-switch">
+  <button id="fusionModeButton" onclick="toggleFusionMode()">X2</button>
+  <small id="fusionModeHint">2 CARDS → 1 STRONGER CARD</small>
+  </div>
  <div class="fusion-slots"><button class="fusion-slot" id="fusionSlot1" onclick="selectFusionSlot(0)"><div>＋<br>SELECT CARD 1</div></button><button class="fusion-slot" id="fusionSlot2" onclick="selectFusionSlot(1)"><div>＋<br>SELECT CARD 2</div></button></div>
  <div class="fusion-info"><strong id="fusionStatus">SELECT TWO IDENTICAL CARDS</strong><p id="fusionDescription">Two cards of the same fruit, rarity and star level are required.</p><div class="fusion-cost" id="fusionCost">COST: -- COINS</div><button onclick="startFusion()" id="fusionButton" disabled>UPGRADE CARD</button></div>
  <div class="fusion-owned"><h3>YOUR AVAILABLE CARDS</h3><div class="card-grid" id="fusionCardGrid"></div></div>
@@ -2275,7 +2279,10 @@ button:disabled {
 
 
   <div id="packOpening"><div class="pack-opening-content"><h2 style="color:#ffd477">FIRST FRUIT PACK</h2><img class="opening-pack" src="first-fruit-pack.png" alt=""><p id="openingStatus">YOU RECEIVED 3 COMMON CARDS!</p><div class="opening-cards" id="openingCards"></div><button class="gold-button" id="packContinue" onclick="closePackOpening()">CONTINUE</button></div></div>
-<div id="cardDetail"><div class="detail-content"><div class="detail-stage"><div class="detail-effect" id="detailEffect"></div><div class="detail-card"><img id="detailCardImage" src="" alt=""><div id="detailSnow"></div></div></div><div class="detail-rarity" id="detailRarity"></div><div class="detail-name" id="detailName"></div><div class="detail-count" id="detailCount"></div><button class="detail-close" onclick="closeCardDetail()">CLOSE</button></div></div>
+<div i<div class="fusion-mode-switch">
+  <button id="fusionModeButton" onclick="toggleFusionMode()">X2</button>
+  <small id="fusionModeHint">2 CARDS → 1 STRONGER CARD</small>
+</div>d="cardDetail"><div class="detail-content"><div class="detail-stage"><div class="detail-effect" id="detailEffect"></div><div class="detail-card"><img id="detailCardImage" src="" alt=""><div id="detailSnow"></div></div></div><div class="detail-rarity" id="detailRarity"></div><div class="detail-name" id="detailName"></div><div class="detail-count" id="detailCount"></div><button class="detail-close" onclick="closeCardDetail()">CLOSE</button></div></div>
 <div id="upgradeAnimation"><div class="upgrade-scene"><h2 id="upgradeAnimationTitle">CARD UPGRADE</h2><div class="upgrade-cards" id="upgradeSourceCards"></div><div class="upgrade-light"></div><img class="upgrade-result" id="upgradeResultImage" style="display:none" alt=""><div class="upgrade-message" id="upgradeMessage"></div></div></div>
 <div id="notice"></div>
 <script>
