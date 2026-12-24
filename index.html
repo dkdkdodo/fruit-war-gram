@@ -1028,7 +1028,40 @@ button:disabled {
 } 
 </style>
 </head>
-<body>
+<!-- NEW BATTLE MENU -->
+<div class="subpage" id="battleMenuPage">
+
+  <img
+    src="battle-fields.jpg"
+    class="battle-fields-bg"
+    alt="Battle Fields"
+  >
+
+  <button
+    class="battle-touch online-touch"
+    onclick="message('ONLINE BATTLE COMING SOON!')"
+    aria-label="Online Battle"
+  ></button>
+
+  <button
+    class="battle-touch offline-touch"
+    onclick="openOfflineBattle()"
+    aria-label="Offline Battle"
+  ></button>
+
+</div>
+
+<!-- OFFLINE BATTLE PLACEHOLDER -->
+<div class="subpage" id="offlineBattlePage">
+  <div class="page-heading">
+    <button class="back-btn" onclick="showBattleMenu()">‹</button>
+    <div class="page-title">
+      OFFLINE BATTLE
+      <small>COMING SOON</small>
+    </div>
+  </div>
+</div>
+  <body>
 
 
 <div id="loading">
