@@ -3500,14 +3500,44 @@ function selectFusionSlot(index){
   message("Choose a card from your inventory.");
 }
 function chooseFusionCard(key){
- const info=cardInfo(key);if(!info)return;
- const other=selectedFusion[1-fusionSelectingSlot];
- if(other&&other!==key){message("You must choose two identical cards.");return}
- const already=selectedFusion.filter(x=>x===key).length;
- if(already>=cardCount(key)){message("You do not have enough identical cards.");return}
- selectedFusion[fusionSelectingSlot]=key;
- if(selectedFusion[0]&&selectedFusion[1])fusionSelectingSlot=0;else fusionSelectingSlot=selectedFusion[0]?1:0;
- renderFusion();
+  const info = cardInfo(key);
+  if(!info) return;
+
+  if(!Array.isArray(selectedFusion) || selectedFusion.length !== fusionMode){
+    selectedFusion = Array(fusionMode).fill(null);
+  }
+
+  const other = selectedFusion.find(x => x !== null && x !== key);
+
+  if(other){
+    message("You must choose identical cards.");
+    return;
+  }
+
+  const already = selectedFusion.filter(x => x === key).length;
+
+  if(already >= cardCount(key)){
+    message("You do not have enough identical cards.");
+    return;
+  }
+
+  let slot = fusionSelectingSlot;
+
+  if(selectedFusion[slot] !== null){
+    slot = selectedFusion.findIndex(x => x === null);
+  }
+
+  if(slot === -1){
+    message("All slots are filled.");
+    return;
+  }
+
+  selectedFusion[slot] = key;
+
+  const nextSlot = selectedFusion.findIndex(x => x === null);
+  fusionSelectingSlot = nextSlot === -1 ? 0 : nextSlot;
+
+  renderFusion();
 }
 function getFusionResult(key){const info=cardInfo(key);if(!info)return null;const i=rarityNames.indexOf(info.rarity)*3+info.stars-1;if(i>=17)return null;const n=i+1;return{key:cardKey(rarityNames[Math.floor(n/3)],n%3+1),rarity:rarityNames[Math.floor(n/3)],stars:n%3+1,cost:fusionCosts[i]}}
 function updateFusionStatus(){
