@@ -1319,17 +1319,17 @@ button:disabled {
 } 
 .offline-battle-button {
   position: absolute;
-  left: 37%;
+  left: 4%;
   top: 78%;
-  width: 200px;
-  max-width: 58vw;
+  width: 43%;
+  max-width: none;
   padding: 0;
   border: 0;
   background: transparent;
   z-index: 5;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
+} 
 
 .offline-battle-button img {
   display: block;
@@ -1342,7 +1342,30 @@ button:disabled {
 .offline-battle-button:active {
   transform:scale(.95);
 } 
-  
+  .monster-battle-button {
+  position: absolute;
+  left: 53%;
+  top: 78%;
+  width: 43%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 5;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.monster-battle-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 9px #000b);
+}
+
+.monster-battle-button:active {
+  transform: scale(.95);
+} 
 #offlineBattlePage {
   position: fixed;
   inset: 0;
