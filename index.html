@@ -3311,16 +3311,239 @@ function updateFusionStatus(){
  const price=result?.cost||0;cost.textContent="COST: "+price.toLocaleString()+" COINS";btn.disabled=!result||gameSave.coins<price;
 }
 
-function playFusionAnimation(source,result){
- const overlay=document.getElementById("upgradeAnimation"),sourceBox=document.getElementById("upgradeSourceCards"),resultImg=document.getElementById("upgradeResultImage");
- const color=({common:"#8b8b8b",rare:"#278ce8",epic:"#a04be7",legendary:"#f1a52b",diamond:"#36d9df",mythic:"#ff4ce1"})[result.rarity];
- document.getElementById("upgradeAnimationTitle").textContent=result.rarity.toUpperCase()+" EVOLUTION";
- sourceBox.innerHTML=`<img src="${cardFile(source.rarity,source.stars)}"><img src="${cardFile(source.rarity,source.stars)}">`;
- resultImg.src=cardFile(result.rarity,result.stars);resultImg.style.display="block";
- document.getElementById("upgradeMessage").textContent=`${result.rarity.toUpperCase()} CARROT ${"⭐".repeat(result.stars)} CREATED!`;
- overlay.style.background=`radial-gradient(circle,${color},#02030afc 78%)`;overlay.classList.add("active");
- clearTimeout(fusionTimer);fusionTimer=setTimeout(()=>{overlay.classList.remove("active");resultImg.style.display="none";overlay.style.background="";sourceBox.innerHTML="";message("Fusion successful!");renderFusion()},2600)
+async function playFusionAnimation(source, result) {
+  const overlay = document.getElementById("upgradeAnimation");
+  const sourceBox = document.getElementById("upgradeSourceCards");
+  const resultImg = document.getElementById("upgradeResultImage");
+  const title = document.getElementById("upgradeAnimationTitle");
+  const messageBox = document.getElementById("upgradeMessage");
+  const light = overlay.querySelector(".upgrade-light");
+
+  const rarity = result.rarity;
+  const colors = {
+    common: "#ffffff",
+    rare: "#278ce8",
+    epic: "#a020ff",
+    legendary: "#ffc247",
+    diamond: "#36d9df",
+    mythic: "#ff183d"
+  };
+
+  const color = colors[rarity] || "#ffffff";
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  clearTimeout(fusionTimer);
+
+  overlay.classList.remove(
+    "fusion-approach",
+    "fusion-flash",
+    "fusion-blackout",
+    "fusion-reveal",
+    "epic-effect",
+    "legendary-effect",
+    "mythic-effect"
+  );
+
+  sourceBox.innerHTML = "";
+  resultImg.style.display = "none";
+  resultImg.style.opacity = "0";
+  resultImg.src = cardFile(result.rarity, result.stars);
+
+  title.textContent = rarity.toUpperCase() + " EVOLUTION";
+  messageBox.textContent =
+    `${rarity.toUpperCase()} CARROT ${"⭐".repeat(result.stars)} CREATED!`;
+
+  sourceBox.innerHTML =
+    `<img src="${cardFile(source.rarity, source.stars)}">
+     <img src="${cardFile(source.rarity, source.stars)}">`;
+
+  overlay.style.background =
+    `radial-gradient(circle, ${color}55, #02030a 78%)`;
+
+  overlay.classList.add("active");
+
+  if (rarity === "epic") overlay.classList.add("epic-effect");
+  if (rarity === "legendary") overlay.classList.add("legendary-effect");
+  if (rarity === "mythic") overlay.classList.add("mythic-effect");
+
+  // Full-screen snow effect
+  function startFusionSnow(duration, snowColor) {
+    let snow = document.getElementById("fusionSnow");
+
+    if (snow) snow.remove();
+
+    snow = document.createElement("div");
+    snow.id = "fusionSnow";
+    document.body.appendChild(snow);
+
+    const makeSnowflake = () => {
+      if (!document.body.contains(snow)) return;
+
+      const flake = document.createElement("div");
+      flake.className = "fusion-snowflake";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.width = (3 + Math.random() * 7) + "px";
+      flake.style.height = flake.style.width;
+      flake.style.background = snowColor;
+      flake.style.color = snowColor;
+      flake.style.opacity = "0.9";
+      flake.style.animationDuration = (2 + Math.random() * 3) + "s";
+      flake.style.setProperty(
+        "--drift",
+        (Math.random() * 160 - 80) + "px"
+      );
+
+      snow.appendChild(flake);
+      setTimeout(() => flake.remove(), 5500);
+    };
+
+    const snowInterval = setInterval(makeSnowflake, 90);
+
+    for (let i = 0; i < 35; i++) makeSnowflake();
+
+    setTimeout(() => {
+      clearInterval(snowInterval);
+      setTimeout(() => snow.remove(), 5500);
+    }, duration);
+  }
+
+  // Mythic red border around the entire screen
+  function startMythicBorder() {
+    const oldBorder = document.getElementById("mythicScreenBorder");
+    if (oldBorder) oldBorder.remove();
+
+    const border = document.createElement("div");
+    border.id = "mythicScreenBorder";
+
+    Object.assign(border.style, {
+      position: "fixed",
+      inset: "0",
+      zIndex: "950",
+      pointerEvents: "none",
+      boxShadow: "inset 0 0 35px 12px #ff001f",
+      border: "3px solid #ff183d",
+      animation: "mythicBorder 1.2s infinite alternate"
+    });
+
+    document.body.appendChild(border);
+    setTimeout(() => border.remove(), 60000);
+  }
+
+  // Diamond and Mythic card fragments
+  function createFusionShards() {
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const image = cardFile(source.rarity, source.stars);
+
+    for (let i = 0; i < 24; i++) {
+      const shard = document.createElement("img");
+      shard.src = image;
+      shard.className = "fusion-shard";
+
+      const startX = Math.random() * window.innerWidth;
+      const startY = Math.random() * window.innerHeight;
+
+      shard.style.left = startX + "px";
+      shard.style.top = startY + "px";
+      shard.style.clipPath =
+        `polygon(${Math.random() * 30}% 0,100% ${Math.random() * 40}%,` +
+        `${Math.random() * 100}% 100%,0 ${Math.random() * 70}%)`;
+
+      document.body.appendChild(shard);
+
+      const dx = centerX - startX;
+      const dy = centerY - startY;
+
+      shard.animate(
+        [
+          { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1 },
+          {
+            transform: `translate(${dx}px,${dy}px) rotate(540deg) scale(.1)`,
+            opacity: 0
+          }
+        ],
+        {
+          duration: rarity === "mythic" ? 2100 : 1500,
+          easing: "cubic-bezier(.15,.8,.2,1)",
+          fill: "forwards"
+        }
+      );
+
+      setTimeout(() => shard.remove(), 2300);
+    }
+  }
+
+  // Cards approach each other
+  overlay.classList.add("fusion-approach");
+
+  if (rarity === "diamond" || rarity === "mythic") {
+    createFusionShards();
+  }
+
+  await wait(1400);
+
+  // Powerful flash when the cards meet
+  overlay.classList.add("fusion-flash");
+
+  if (light) {
+    light.style.background =
+      rarity === "common" ? "#ffffff" : color;
+  }
+
+  await wait(800);
+
+  // Complete darkness
+  overlay.classList.add("fusion-blackout");
+  overlay.classList.remove("fusion-approach");
+  sourceBox.style.opacity = "0";
+
+  await wait(600);
+
+  // Reveal the upgraded card
+  sourceBox.innerHTML = "";
+  resultImg.style.display = "block";
+  resultImg.style.opacity = "1";
+
+  overlay.classList.remove("fusion-blackout");
+  overlay.style.background =
+    `radial-gradient(circle, ${color}88, #02030a 78%)`;
+
+  overlay.classList.add("fusion-reveal");
+
+  // Start rarity-specific snow
+  if (rarity === "rare") startFusionSnow(3000, "#55baff");
+  if (rarity === "epic") startFusionSnow(5000, "#c46aff");
+  if (rarity === "legendary") startFusionSnow(10000, "#ffd45c");
+  if (rarity === "diamond") startFusionSnow(15000, "#55eaff");
+
+  if (rarity === "mythic") {
+    startFusionSnow(60000, "#ff2448");
+    startMythicBorder();
+  }
+
+  // Keep the result visible briefly, then close the animation
+  await wait(rarity === "legendary" ? 3200 : 2500);
+
+  overlay.classList.remove(
+    "active",
+    "fusion-flash",
+    "fusion-reveal",
+    "epic-effect",
+    "legendary-effect",
+    "mythic-effect"
+  );
+
+  overlay.style.background = "";
+  sourceBox.style.opacity = "1";
+  sourceBox.innerHTML = "";
+  resultImg.style.display = "none";
+  resultImg.style.opacity = "0";
+
+  message("Fusion successful!");
+  renderFusion();
 }
+
+
 const dailyRewards=[100,200,300,500,700,1000,2000];
 function localDateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dayNumber(k){const p=k.split("-").map(Number);return Date.UTC(p[0],p[1]-1,p[2])/86400000}
