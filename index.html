@@ -1795,6 +1795,12 @@ function showBattleMenu() {
 
 function openOfflineBattle() {
   showPage("offlineBattlePage");
+
+  document.getElementById("battleTeamArea").style.display = "none";
+  document.getElementById("battleTeamFooter").style.display = "none";
+
+  renderOfflineEnemyPreview();
+}
 }
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){showPage("myCardsPage");renderMyCards()}
