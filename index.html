@@ -3040,19 +3040,6 @@ async function enemyBattleTurn() {
 
   setBattleStatus("YOUR TURN - NEW ROUND!");
 }
-  // New round: living player cards can attack again.
-  playerBattleTeam.forEach(card => {
-    card.used = false;
-  });
-
-  activePlayerAttacker = null;
-  battleBusy = false;
-
-  renderBattleFight();
-
-  setBattleStatus("YOUR TURN - NEW ROUND!");
-}
-
 
 function finishOfflineBattle(victory) {
   battleBusy = true;
