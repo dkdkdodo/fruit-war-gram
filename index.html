@@ -2036,6 +2036,52 @@ function startOfflineBattle() {
   message("Your team is ready! Battle screen is coming next.");
 }
 
+
+// ================================
+// OFFLINE BATTLE ENEMY PROGRESSION
+// ================================
+
+const OFFLINE_ENEMY_CARDS = [
+  "carrot-common-1",
+  "carrot-common-2",
+  "carrot-common-3",
+  "carrot-rare-1",
+  "carrot-rare-2",
+  "carrot-rare-3",
+  "carrot-epic-1",
+  "carrot-epic-2",
+  "carrot-epic-3",
+  "carrot-legendary-1",
+  "carrot-legendary-2",
+  "carrot-legendary-3",
+  "carrot-diamond-1",
+  "carrot-diamond-2",
+  "carrot-diamond-3",
+  "carrot-mythic-1",
+  "carrot-mythic-2",
+  "carrot-mythic-3"
+];
+
+function getOfflineEnemyTeam(level) {
+  level = Math.max(1, Math.min(54, Math.floor(Number(level) || 1)));
+
+  const tierIndex = Math.floor((level - 1) / 3);
+  const currentCount = ((level - 1) % 3) + 1;
+
+  const currentCard = OFFLINE_ENEMY_CARDS[tierIndex];
+
+  if (tierIndex === 0) {
+    return Array(currentCount).fill(currentCard);
+  }
+
+  const previousCard = OFFLINE_ENEMY_CARDS[tierIndex - 1];
+
+  return [
+    ...Array(currentCount).fill(currentCard),
+    ...Array(3 - currentCount).fill(previousCard)
+  ];
+}
+
   
 function cardKey(rarity,stars){return `carrot-${rarity}-${stars}`}
 function cardFile(rarity,stars){return `${cardKey(rarity,stars)}.jpg`}
