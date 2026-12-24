@@ -3429,8 +3429,29 @@ function showFusion(){showPage("fusionPage");selectedFusion=[null,null];fusionSe
   }
 function renderFusion(){renderFusionSlots();renderFusionInventory();updateFusionStatus()}
 function renderFusionSlots(){
- [0,1].forEach(i=>{const b=document.getElementById("fusionSlot"+(i+1)),key=selectedFusion[i];if(!key){b.innerHTML=`<div>＋<br>SELECT CARD ${i+1}</div>`;return}
- const info=cardInfo(key);b.innerHTML=`<img src="${cardFile(info.rarity,info.stars)}" alt=""><div>${cardTitle(info)}<br>${"⭐".repeat(info.stars)}</div>`})
+  const container = document.getElementById("fusionSlots");
+  container.innerHTML = "";
+
+  for(let i = 0; i < fusionMode; i++){
+    const key = selectedFusion[i];
+
+    const button = document.createElement("button");
+    button.className = "fusion-slot";
+    button.type = "button";
+    button.onclick = () => selectFusionSlot(i);
+
+    if(!key){
+      button.innerHTML = `<div>＋<br>SELECT CARD ${i+1}</div>`;
+    }else{
+      const info = cardInfo(key);
+      button.innerHTML = `
+        <img src="${cardFile(info.rarity,info.stars)}" alt="">
+        <div>${cardTitle(info)}<br>${"⭐".repeat(info.stars)}</div>
+      `;
+    }
+
+    container.appendChild(button);
+  }
 }
 function renderFusionInventory(){
  const grid=document.getElementById("fusionCardGrid");grid.innerHTML="";const keys=allCardKeys().filter(k=>cardCount(k)>0);
