@@ -3905,35 +3905,52 @@ async function preloadGameImages(){
 }
 
 
+
 async function startGame(){
   const loading = document.getElementById("loading");
+  const bar = document.getElementById("loadingProgressBar");
+  const percent = document.getElementById("loadingPercent");
+  const messageBox = document.getElementById("loadingMessage");
   const startTime = Date.now();
 
-  updateGameUI();
+  try {
+    updateGameUI();
+  } catch(error) {
+    console.error("Update UI error:", error);
+  }
 
-  await preloadGameImages();
+  try {
+    await preloadGameImages();
+  } catch(error) {
+    console.error("Preload error:", error);
+
+    if(bar) bar.style.width = "100%";
+    if(percent) percent.textContent = "100%";
+    if(messageBox) messageBox.textContent = "Entering the world...";
+  }
 
   const elapsed = Date.now() - startTime;
   const remaining = Math.max(0, 7000 - elapsed);
 
   await new Promise(resolve => setTimeout(resolve, remaining));
 
+  if(bar) bar.style.width = "100%";
+  if(percent) percent.textContent = "100%";
   if(loading) loading.style.display = "none";
 
-  showVillage();
-  giveWelcomeGift();
+  try {
+    showVillage();
+    giveWelcomeGift();
+  } catch(error) {
+    console.error("Game start error:", error);
+
+    if(loading) loading.style.display = "flex";
+    if(messageBox) {
+      messageBox.textContent = "Game loading failed. Please refresh.";
+    }
+  }
 }
 
-document.addEventListener("DOMContentLoaded",()=>{
-  document.querySelectorAll("img").forEach(img=>{
-    img.addEventListener("error",()=>{
-      img.classList.add("asset-missing");
-      img.alt = img.alt || "Image unavailable";
-    },{once:true});
-  });
-
-  startGame();
-});
 
 
 
