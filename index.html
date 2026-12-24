@@ -2273,7 +2273,14 @@ button:disabled {
   <button id="fusionModeButton" onclick="toggleFusionMode()">X2</button>
   <small id="fusionModeHint">2 CARDS → 1 STRONGER CARD</small>
   </div>
- <div class="fusion-slots"><button class="fusion-slot" id="fusionSlot1" onclick="selectFusionSlot(0)"><div>＋<br>SELECT CARD 1</div></button><button class="fusion-slot" id="fusionSlot2" onclick="selectFusionSlot(1)"><div>＋<br>SELECT CARD 2</div></button></div>
+  <div class="fusion-slots" id="fusionSlots">
+  <button class="fusion-slot" id="fusionSlot1" onclick="selectFusionSlot(0)">
+    <div>＋<br>SELECT CARD 1</div>
+  </button>
+  <button class="fusion-slot" id="fusionSlot2" onclick="selectFusionSlot(1)">
+    <div>＋<br>SELECT CARD 2</div>
+  </button>
+  </div>
  <div class="fusion-info"><strong id="fusionStatus">SELECT TWO IDENTICAL CARDS</strong><p id="fusionDescription">Two cards of the same fruit, rarity and star level are required.</p><div class="fusion-cost" id="fusionCost">COST: -- COINS</div><button onclick="startFusion()" id="fusionButton" disabled>UPGRADE CARD</button></div>
  <div class="fusion-owned"><h3>YOUR AVAILABLE CARDS</h3><div class="card-grid" id="fusionCardGrid"></div></div>
  </div></div>
