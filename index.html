@@ -170,6 +170,33 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
   text-align:center;
   letter-spacing:1px;
 } 
+  /* FUSION SLOTS LAYOUT */
+.fusion-slots{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  width:100%;
+}
+
+.fusion-slots .fusion-slot{
+  min-width:0;
+}
+
+.fusion-slots:has(.fusion-slot:nth-child(3)){
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+}
+
+.fusion-slots:has(.fusion-slot:nth-child(3)) .fusion-slot{
+  min-height:90px;
+  padding:5px 2px;
+  font-size:10px;
+}
+
+.fusion-slots:has(.fusion-slot:nth-child(3)) .fusion-slot img{
+  width:100%;
+  max-width:55px;
+}
   .fusion-slots{display:flex;justify-content:center;gap:12px;margin:25px 0}
 .fusion-slot{width:46%;min-height:155px;border:2px dashed #e5bb64;border-radius:17px;background:#07111dcc;display:grid;place-items:center;text-align:center;color:#f4d18a;padding:8px}
 .fusion-slot img{width:100%;max-height:125px;object-fit:contain;border-radius:10px}
