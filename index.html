@@ -1443,7 +1443,27 @@ function restoreVillageTomato() {
     tomato.dataset.hit = "0";
   }
 }
+function restoreVillageBanana() {
+  const banana = document.getElementById("villageBanana");
+  if (!banana) return;
 
+  const remaining =
+    (Number(gameSave.bananaReadyAt) || 0) - Date.now();
+
+  if (remaining > 0) {
+    banana.style.display = "none";
+    banana.dataset.hit = "1";
+
+    setTimeout(() => {
+      banana.style.display = "block";
+      banana.dataset.hit = "0";
+    }, remaining);
+  } else {
+    banana.style.display = "block";
+    banana.dataset.hit = "0";
+  }
+}
+  
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     restoreVillageCarrot();
