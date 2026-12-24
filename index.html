@@ -78,6 +78,26 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
     radial-gradient(ellipse at 80% 65%,#ffffff0b 0 2px,transparent 3px),
     repeating-linear-gradient(135deg,transparent 0 48px,#ffffff08 49px 50px,transparent 51px 95px);
 }
+  /* MISSIONS FULL SCREEN BACKGROUND */
+#missionsPage{
+  min-height:100vh;
+  min-height:100svh;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(3,7,14,.48),
+      rgba(3,7,14,.25) 45%,
+      rgba(3,7,14,.72)
+    ),
+    url("ches.webp") center center / cover no-repeat;
+  background-color:#080b10;
+}
+
+#missionsPage .page-card{
+  background:rgba(5,12,22,.78);
+  backdrop-filter:blur(3px);
+  border-color:#71849b88;
+}
 #profile::before{
   content:"";
   position:absolute;
