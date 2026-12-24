@@ -1584,6 +1584,32 @@ const BATTLE_CARD_STATS = {
 
 // Get base battle stats for a card
 function getBattleCardStats(cardKey) {
+  
+// Create a battle-ready card instance
+function createBattleCard(cardKey, equipment = {}) {
+  const baseStats = getBattleCardStats(cardKey);
+
+  if (!baseStats) return null;
+
+  const bonusDamage = Number(equipment.damage) || 0;
+  const bonusHP = Number(equipment.hp) || 0;
+
+  const maxHP = baseStats.hp + bonusHP;
+
+  return {
+    key: cardKey,
+
+    // Original card stats
+    baseDamage: baseStats.damage,
+    baseHP: baseStats.hp,
+
+    // Final battle stats
+    damage: baseStats.damage + bonusDamage,
+    maxHP: maxHP,
+    hp: maxHP
+  };
+}
+
   return BATTLE_CARD_STATS[cardKey] || null;
 }
 
