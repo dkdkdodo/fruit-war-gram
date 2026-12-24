@@ -3940,33 +3940,56 @@ setTimeout(()=>message("Welcome gift: 1,500 coins!"),1500);
 }
 
 function startFusion(){
-const key=selectedFusion[0];
-if(!key||selectedFusion[1]!==key||cardCount(key)<2){
-message("Select two identical cards first!");
-return;
-}
-const result=getFusionResult(key);
-if(!result){
-message("This card is already at maximum level!");
-return;
-}
-if(gameSave.coins<result.cost){
-message("Not enough coins!");
-return;
-}
-  
-const source=cardInfo(key);
-gameSave.coins-=result.cost;
-cardInventory[key]-=2;
-if(cardInventory[key]<=0)delete cardInventory[key];
-cardInventory[result.key]=cardCount(result.key)+1;
-selectedFusion=[null,null];
-saveGame();
-saveCards();
-updateGameUI();
-renderFusion();
-playFusionAnimation(source,result);
-}
+  const key = selectedFusion[0];
+
+  if(
+    !key ||
+    selectedFusion.length !== fusionMode ||
+    !selectedFusion.every(x => x === key) ||
+    cardCount(key) < fusionMode
+  ){
+    message(`Select ${fusionMode} identical cards first!`);
+    return;
+  }
+
+  const result = getFusionResult(key);
+
+  if(!result){
+    message("This card is already at maximum level!");
+    return;
+  }
+
+  const outputCount = fusionMode / 2;
+  const totalCost = result.cost * outputCount;
+
+  if(gameSave.coins < totalCost){
+    message("Not enough coins!");
+    return;
+  }
+
+  const source = cardInfo(key);
+
+  gameSave.coins -= totalCost;
+
+  cardInventory[key] -= fusionMode;
+
+  if(cardInventory[key] <= 0){
+    delete cardInventory[key];
+  }
+
+  cardInventory[result.key] =
+    cardCount(result.key) + outputCount;
+
+  selectedFusion = Array(fusionMode).fill(null);
+  fusionSelectingSlot = 0;
+
+  saveGame();
+  saveCards();
+  updateGameUI();
+  renderFusion();
+
+  playFusionAnimation(source, result);
+    }
 
 
 
