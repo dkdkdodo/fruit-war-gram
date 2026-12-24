@@ -3488,7 +3488,17 @@ function renderFusionInventory(){
  if(!keys.length){grid.innerHTML='<p class="empty-message">You do not have any cards.</p>';return}
  keys.forEach(key=>{const info=cardInfo(key),item=document.createElement("button"),selected=selectedFusion.filter(x=>x===key).length;item.type="button";item.className="card-item"+(selected?" selected":"");item.innerHTML=`<img src="${cardFile(info.rarity,info.stars)}"><div>${cardTitle(info)}</div><div>${"⭐".repeat(info.stars)}</div><div>Owned: ${cardCount(key)}${selected?" · Selected: "+selected:""}</div>`;item.onclick=()=>chooseFusionCard(key);grid.appendChild(item)})
 }
-function selectFusionSlot(index){if(selectedFusion[index]){selectedFusion[index]=null;renderFusion();}fusionSelectingSlot=index;message("Choose a card from your inventory.")}
+function selectFusionSlot(index){
+  if(index < 0 || index >= fusionMode) return;
+
+  if(selectedFusion[index]){
+    selectedFusion[index] = null;
+    renderFusion();
+  }
+
+  fusionSelectingSlot = index;
+  message("Choose a card from your inventory.");
+}
 function chooseFusionCard(key){
  const info=cardInfo(key);if(!info)return;
  const other=selectedFusion[1-fusionSelectingSlot];
