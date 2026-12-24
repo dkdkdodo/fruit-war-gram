@@ -2291,8 +2291,11 @@ gameSave.firstFruitPacks=Math.max(0,Number(gameSave.firstFruitPacks)||0);
 const rarityNames=["common","rare","epic","legendary","diamond","mythic"];
 const rarityLabels=["COMMON","RARE","EPIC","LEGENDARY","DIAMOND","MYTHIC"];
 const fusionCosts=[100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,10000000,100000000,500000000];
-let selectedFusion=[null,null],fusionSelectingSlot=0,currentDetailCard=null,noticeTimer=null,fusionTimer=null;
-function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave))}
+let selectedFusion=[null,null];
+let fusionSelectingSlot=0;
+let fusionMode=2;
+let currentDetailCard=null,noticeTimer=null,fusionTimer=null;
+  function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave))}
 function hitVillageCarrot(event) {
   const carrot = document.getElementById("villageCarrot");
   const village = document.getElementById("village");
