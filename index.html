@@ -3136,7 +3136,45 @@ function selectBoss(level) {
   if (level > bossUnlockedLevel) return;
 
   selectedBossLevel = level;
-  message("BOSS " + level + " SELECTED");
+  selectedBattleTeam = [null, null, null];
+
+  showPage("offlineBattlePage");
+
+  const header = document.querySelector(
+    "#offlineBattlePage .battle-select-header"
+  );
+
+  const preview = document.querySelector(
+    "#offlineBattlePage .battle-enemy-preview"
+  );
+
+  const stage = document.getElementById("battleFightStage");
+  const teamArea = document.getElementById("battleTeamArea");
+  const footer = document.getElementById("battleTeamFooter");
+  const fightButton = document.getElementById("battleFightButton");
+
+  if (header) {
+    header.style.display = "flex";
+    header.querySelector(".battle-select-title").innerHTML =
+      "BOSS " + level + " CHALLENGE<small>SELECT 3 FRUIT WARRIORS</small>";
+
+    header.querySelector(".back-btn").onclick = openMonsterBattle;
+  }
+
+  if (preview) preview.style.display = "none";
+
+  if (stage) {
+    stage.style.display = "none";
+    stage.innerHTML = "";
+  }
+
+  teamArea.style.display = "block";
+  footer.style.display = "flex";
+
+  fightButton.textContent = "FIGHT BOSS";
+  fightButton.onclick = startBossBattle;
+
+  renderBattleTeam();
 }
 
 function openMonsterBattle() {
