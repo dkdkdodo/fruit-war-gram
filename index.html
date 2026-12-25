@@ -4459,8 +4459,9 @@ async function startGame(){
     return;
  }
 
+  
   const elapsed = Date.now() - startTime;
-  const remaining = Math.max(0, 7000 - elapsed);
+  const remaining = Math.max(0, 3000 - elapsed);
 
   await new Promise(resolve => setTimeout(resolve, remaining));
 
