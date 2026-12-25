@@ -2937,6 +2937,45 @@ function showMining(){
   showPage("miningPage");
 }
 function showBattleMenu() { showPage("battleMenuPage"); }
+  // ===== BOSS REWARDS =====
+
+const BOSS_REWARDS = [
+  2000,
+  3000,
+  5000,
+  10000,
+  20000,
+  30000,
+  50000,
+  70000,
+  100000,
+  200000
+];
+
+function openBossPoints() {
+  const panel = document.getElementById("bossPointsPanel");
+  const list = document.getElementById("bossRewardsList");
+
+  list.innerHTML = "";
+
+  BOSS_REWARDS.forEach((reward, index) => {
+    const row = document.createElement("div");
+    row.className = "boss-reward-row";
+
+    row.innerHTML = `
+      <span>BOSS ${index + 1}</span>
+      <span>${reward.toLocaleString()} COINS</span>
+    `;
+
+    list.appendChild(row);
+  });
+
+  panel.style.display = "block";
+}
+
+function closeBossPoints() {
+  document.getElementById("bossPointsPanel").style.display = "none";
+  }
   function openMonsterBattle() {
   showPage("monsterBattlePage");
   }
