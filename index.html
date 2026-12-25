@@ -3627,10 +3627,11 @@ function selectBoss(level) {
 
   if (preview) preview.style.display = "none";
 
-  if (stage) {
-    stage.style.display = "none";
-    stage.innerHTML = "";
-  }
+if (stage) {
+  stage.style.display = "none";
+  stage.innerHTML = "";
+  stage.classList.remove("boss-fight-mode");
+}
 
   teamArea.style.display = "block";
   footer.style.display = "flex";
