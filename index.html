@@ -3139,6 +3139,7 @@ function selectBoss(level) {
   selectedBattleTeam = [null, null, null];
 
   showPage("offlineBattlePage");
+  document.getElementById("offlineBattlePage").classList.add("boss-team-select");
 
   const header = document.querySelector(
     "#offlineBattlePage .battle-select-header"
@@ -3185,6 +3186,7 @@ function openMonsterBattle() {
 
 function openOfflineBattle() {
   showPage("offlineBattlePage");
+  document.getElementById("offlineBattlePage").classList.remove("boss-team-select");
 
   clearInterval(battleTipTimer);
 
