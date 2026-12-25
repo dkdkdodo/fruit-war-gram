@@ -3929,7 +3929,8 @@ async function animateBossToCard(index, effect = "hit") {
     cardAnimation.finished.catch(() => {})
   ]);
 }
-function bossPlayerAttack(index) {
+
+  async function bossPlayerAttack(index) {
   const state = bossBattleState;
 
   if (!state || state.finished || state.busy) return;
@@ -3938,15 +3939,48 @@ function bossPlayerAttack(index) {
 
   if (!card || card.hp <= 0 || card.used || card.frozen) return;
 
+  state.busy = true;
   card.used = true;
 
   state.hp = Math.max(0, state.hp - card.damage);
 
   if (state.hp <= 0) {
     state.hp = 0;
+    state.busy = false;
     renderBossFight();
     finishBossBattle(true);
     return;
+  }
+
+  if (
+    !state.specialUsed &&
+    state.hp <= state.maxHP / 2
+  ) {
+    state.specialUsed = true;
+
+    const livingCards = state.players
+      .map((player, i) => ({ player, index: i }))
+      .filter(item => item.player.hp > 0 && !item.player.frozen);
+
+    if (livingCards.length > 0) {
+      const chosen =
+        livingCards[Math.floor(Math.random() * livingCards.length)];
+
+      await animateBossToCard(chosen.index, "freeze");
+
+      chosen.player.frozen = true;
+    }
+  }
+
+  renderBossFight();
+
+  if (state.specialUsed) {
+    const notice = document.getElementById("bossSpecialNotice");
+    if (notice) notice.style.display = "block";
+  }
+
+  state.busy = false;
+  checkBossPlayerTurn();
   }
 
   // Boss special power: freeze one living card at half HP.
