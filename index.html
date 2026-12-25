@@ -3930,7 +3930,7 @@ async function animateBossToCard(index, effect = "hit") {
   ]);
 }
 
-  async function bossPlayerAttack(index) {
+async function bossPlayerAttack(index) {
   const state = bossBattleState;
 
   if (!state || state.finished || state.busy) return;
@@ -3968,20 +3968,18 @@ async function animateBossToCard(index, effect = "hit") {
 
       await animateBossToCard(chosen.index, "freeze");
 
+      if (bossBattleState !== state || state.finished) return;
+
       chosen.player.frozen = true;
     }
   }
 
+  state.busy = false;
+
   renderBossFight();
 
-  if (state.specialUsed) {
-    const notice = document.getElementById("bossSpecialNotice");
-    if (notice) notice.style.display = "block";
-  }
-
-  state.busy = false;
   checkBossPlayerTurn();
-  }
+      }
 
 function checkBossPlayerTurn() {
   const state = bossBattleState;
