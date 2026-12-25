@@ -2717,12 +2717,14 @@ button:disabled {
   filter: brightness(.48) grayscale(.7);
   border-color: #777;
 }
-
 .boss-player-card.frozen {
   border-color: #74ddff;
-  background: linear-gradient(160deg, #174c70, #071929);
-  box-shadow: 0 0 13px #47caff88;
-}
+  background: linear-gradient(160deg, #183750, #081522);
+  box-shadow:
+    0 0 0 1px #74ddff88 inset,
+    0 0 13px #47caff88,
+    0 0 22px #47caff44;
+} 
 
 .boss-player-card.dead {
   filter: grayscale(1) brightness(.35);
