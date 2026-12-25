@@ -3997,14 +3997,14 @@ function checkBossPlayerTurn() {
   }
 }
 
-function bossEnemyTurn() {
+async function bossEnemyTurn() {
   const state = bossBattleState;
 
   if (!state || state.finished || state.busy) return;
 
-  const livingCards = state.players.filter(
-    card => card.hp > 0
-  );
+  const livingCards = state.players
+    .map((card, index) => ({ card, index }))
+    .filter(item => item.card.hp > 0);
 
   if (livingCards.length === 0) {
     finishBossBattle(false);
@@ -4013,8 +4013,14 @@ function bossEnemyTurn() {
 
   state.busy = true;
 
-  const target =
+  const chosen =
     livingCards[Math.floor(Math.random() * livingCards.length)];
+
+  const target = chosen.card;
+
+  await animateBossToCard(chosen.index, "hit");
+
+  if (bossBattleState !== state || state.finished) return;
 
   target.hp = Math.max(0, target.hp - state.damage);
 
