@@ -2313,7 +2313,72 @@ button:disabled {
 .bottom-bar .bottom-nav-button:active {
   transform: scale(.92);
 }
+/* ===== BOSS BATTLE UI ===== */
 
+#bossPointsButton {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  z-index: 10;
+  padding: 8px 15px;
+  font-size: 12px;
+  color: #fff4b0;
+  background: linear-gradient(145deg, #a66b16, #4b2608);
+  border: 1px solid #ffd76a;
+  border-radius: 10px;
+  box-shadow: 0 0 12px #ffae3566;
+}
+
+#bossBattleContent {
+  position: absolute;
+  inset: 65px 12px 15px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#bossPointsPanel {
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  max-width: 350px;
+  max-height: 75%;
+  overflow-y: auto;
+  padding: 18px;
+  color: white;
+  text-align: center;
+  background: linear-gradient(160deg, #20202c, #080910);
+  border: 2px solid #e6a83b;
+  border-radius: 18px;
+  box-shadow: 0 0 30px #ff9d3355;
+}
+
+#bossPointsPanel h2 {
+  color: #ffd36b;
+  margin: 8px 0 16px;
+}
+
+#bossRewardsList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.boss-reward-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  background: #ffffff12;
+  border: 1px solid #ffffff22;
+  border-radius: 9px;
+  font-weight: 800;
+}
+  
 </style>
 </head>
   <body>
