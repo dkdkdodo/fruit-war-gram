@@ -2833,6 +2833,9 @@ function hideAllPages(){["game","profile","miningPage","mainHousePage","myCardsP
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
 function showVillage(){hideAllPages();document.getElementById("game").style.display="block";updateGameUI();window.scrollTo(0,0)}
 function openProfile(){showPage("profile");updateGameUI()}
+function showMining(){
+  showPage("miningPage");
+}
 function showBattleMenu() { showPage("battleMenuPage"); }
   function openMonsterBattle() {
   showPage("monsterBattlePage");
