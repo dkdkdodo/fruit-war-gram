@@ -3084,18 +3084,59 @@ const BOSS_DATA = [
   { hp: 10000, damage: 1500 }
 ];
 
+
+
 const BOSS_PROGRESS_KEY = "fwgBossProgress";
+const BOSS_COOLDOWN_KEY = "fwgBossCooldowns";
 
 let bossUnlockedLevel = Math.max(
   1,
   Math.min(10, Number(localStorage.getItem(BOSS_PROGRESS_KEY)) || 1)
 );
 
+let bossCooldowns = {};
+
+try {
+  bossCooldowns = JSON.parse(
+    localStorage.getItem(BOSS_COOLDOWN_KEY) || "{}"
+  );
+} catch (e) {
+  bossCooldowns = {};
+}
+
+let bossCooldownTimer = null;
 let selectedBossLevel = 1;
+
+function getBossCooldownRemaining(level) {
+  const until = Number(bossCooldowns[level]) || 0;
+  return Math.max(0, until - Date.now());
+}
+
+function formatBossCooldown(ms) {
+  const total = Math.ceil(ms / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+
+  return [hours, minutes, seconds]
+    .map(n => String(n).padStart(2, "0"))
+    .join(":");
+}
+
+function setBossCooldown(level) {
+  bossCooldowns[level] = Date.now() + 24 * 60 * 60 * 1000;
+
+  localStorage.setItem(
+    BOSS_COOLDOWN_KEY,
+    JSON.stringify(bossCooldowns)
+  );
+}
 
 function renderBossSelection() {
   const container = document.getElementById("bossBattleContent");
   if (!container) return;
+
+  clearInterval(bossCooldownTimer);
 
   container.innerHTML = `
     <div class="boss-list-title">BOSS CHALLENGE</div>
@@ -3107,15 +3148,18 @@ function renderBossSelection() {
   BOSS_DATA.forEach((boss, index) => {
     const level = index + 1;
     const unlocked = level <= bossUnlockedLevel;
+    const remaining = getBossCooldownRemaining(level);
+    const cooling = remaining > 0;
 
     const card = document.createElement("div");
-    card.className = "boss-card" + (unlocked ? "" : " locked");
+
+    card.className =
+      "boss-card" +
+      (!unlocked ? " locked" : "") +
+      (cooling ? " cooling" : "");
 
     card.innerHTML = `
-      <img
-        src="Munster ${level}.jpg"
-        alt="Boss ${level}"
-      >
+      <img src="Munster ${level}.jpg" alt="Boss ${level}">
 
       <div class="boss-card-name">BOSS ${level}</div>
 
@@ -3125,19 +3169,59 @@ function renderBossSelection() {
         <span>🏆 ${BOSS_REWARDS[index].toLocaleString()} COINS</span>
       </div>
 
-      <div class="boss-card-status">
-        ${unlocked ? "FIGHT" : "🔒 LOCKED"}
+      <div class="boss-card-status" id="bossStatus${level}">
+        ${
+          !unlocked
+            ? "🪫 LOCKED"
+            : cooling
+              ? `<span class="boss-cooldown" id="bossTimer${level}">${formatBossCooldown(remaining)}</span>`
+              : "FIGHT"
+        }
       </div>
     `;
 
     if (unlocked) {
-      card.onclick = () => selectBoss(level);
+      card.onclick = () => {
+        if (getBossCooldownRemaining(level) > 0) {
+          message("BOSS IS ON COOLDOWN!");
+          return;
+        }
+
+        selectBoss(level);
+      };
     }
 
     grid.appendChild(card);
   });
-}
 
+  bossCooldownTimer = setInterval(() => {
+    BOSS_DATA.forEach((boss, index) => {
+      const level = index + 1;
+      const remaining = getBossCooldownRemaining(level);
+      const status = document.getElementById("bossStatus" + level);
+
+      if (!status || level > bossUnlockedLevel) return;
+
+      if (remaining > 0) {
+        status.innerHTML =
+          `<span class="boss-cooldown" id="bossTimer${level}">${formatBossCooldown(remaining)}</span>`;
+      } else {
+        status.textContent = "FIGHT";
+
+        const card = status.closest(".boss-card");
+        if (card) card.classList.remove("cooling");
+
+        delete bossCooldowns[level];
+
+        localStorage.setItem(
+          BOSS_COOLDOWN_KEY,
+          JSON.stringify(bossCooldowns)
+        );
+      }
+    });
+  }, 1000);
+}
+  
 function selectBoss(level) {
   if (level > bossUnlockedLevel) return;
 
