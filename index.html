@@ -3845,7 +3845,90 @@ function renderBossFight() {
     row.appendChild(button);
   });
 }
+async function animateBossToCard(index, effect = "hit") {
+  const bossImage = document.querySelector(
+    "#battleFightStage .boss-fight-monster-img"
+  );
 
+  const playerRow = document.getElementById("bossPlayerRow");
+
+  if (!bossImage || !playerRow) return;
+
+  const targetCard = playerRow.children[index];
+
+  if (!targetCard) return;
+
+  const bossRect = bossImage.getBoundingClientRect();
+  const cardRect = targetCard.getBoundingClientRect();
+
+  const startX = bossRect.left + bossRect.width / 2;
+  const startY = bossRect.top + bossRect.height / 2;
+
+  const targetX = cardRect.left + cardRect.width / 2;
+  const targetY = cardRect.top + cardRect.height / 2;
+
+  const moveX = targetX - startX;
+  const moveY = targetY - startY;
+
+  const isFreeze = effect === "freeze";
+
+  const glow = isFreeze
+    ? "0 0 12px #38caff, 0 0 28px #168bff"
+    : "0 0 12px #ff2525, 0 0 28px #ff0000";
+
+  const bossAnimation = bossImage.animate(
+    [
+      {
+        transform: "translate(0, 0) scale(1)"
+      },
+      {
+        transform: `translate(${moveX}px, ${moveY}px) scale(.65)`,
+        offset: 0.55
+      },
+      {
+        transform: `translate(${moveX}px, ${moveY}px) scale(.65)`,
+        offset: 0.7
+      },
+      {
+        transform: "translate(0, 0) scale(1)"
+      }
+    ],
+    {
+      duration: 900,
+      easing: "ease-in-out",
+      fill: "none"
+    }
+  );
+
+  const cardAnimation = targetCard.animate(
+    [
+      {
+        boxShadow: "0 4px 12px #000a"
+      },
+      {
+        boxShadow: glow,
+        offset: 0.45
+      },
+      {
+        boxShadow: glow,
+        offset: 0.75
+      },
+      {
+        boxShadow: "0 4px 12px #000a"
+      }
+    ],
+    {
+      duration: 900,
+      easing: "ease-in-out",
+      fill: "none"
+    }
+  );
+
+  await Promise.all([
+    bossAnimation.finished.catch(() => {}),
+    cardAnimation.finished.catch(() => {})
+  ]);
+}
 function bossPlayerAttack(index) {
   const state = bossBattleState;
 
