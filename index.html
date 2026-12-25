@@ -3052,7 +3052,90 @@ function openBossPoints() {
 
 function closeBossPoints() {
   document.getElementById("bossPointsPanel").style.display = "none";
-  }
+}
+
+// ===== BOSS DATA & PROGRESSION =====
+
+const BOSS_DATA = [
+  { hp: 50, damage: 20 },
+  { hp: 150, damage: 50 },
+  { hp: 199, damage: 70 },
+  { hp: 400, damage: 150 },
+  { hp: 700, damage: 299 },
+  { hp: 1500, damage: 500 },
+  { hp: 3000, damage: 750 },
+  { hp: 5000, damage: 1100 },
+  { hp: 7500, damage: 1200 },
+  { hp: 10000, damage: 1500 }
+];
+
+const BOSS_PROGRESS_KEY = "fwgBossProgress";
+
+let bossUnlockedLevel = Math.max(
+  1,
+  Math.min(10, Number(localStorage.getItem(BOSS_PROGRESS_KEY)) || 1)
+);
+
+let selectedBossLevel = 1;
+
+function renderBossSelection() {
+  const container = document.getElementById("bossBattleContent");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="boss-list-title">BOSS CHALLENGE</div>
+    <div class="boss-grid" id="bossGrid"></div>
+  `;
+
+  const grid = document.getElementById("bossGrid");
+
+  BOSS_DATA.forEach((boss, index) => {
+    const level = index + 1;
+    const unlocked = level <= bossUnlockedLevel;
+
+    const card = document.createElement("div");
+    card.className = "boss-card" + (unlocked ? "" : " locked");
+
+    card.innerHTML = `
+      <img
+        src="Munster ${level}.jpg"
+        alt="Boss ${level}"
+      >
+
+      <div class="boss-card-name">BOSS ${level}</div>
+
+      <div class="boss-card-stats">
+        <span>❤️ HP: ${boss.hp.toLocaleString()}</span>
+        <span>⚔️ DAMAGE: ${boss.damage.toLocaleString()}</span>
+        <span>🏆 ${BOSS_REWARDS[index].toLocaleString()} COINS</span>
+      </div>
+
+      <div class="boss-card-status">
+        ${unlocked ? "FIGHT" : "🔒 LOCKED"}
+      </div>
+    `;
+
+    if (unlocked) {
+      card.onclick = () => selectBoss(level);
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+function selectBoss(level) {
+  if (level > bossUnlockedLevel) return;
+
+  selectedBossLevel = level;
+  message("BOSS " + level + " SELECTED");
+}
+
+function openMonsterBattle() {
+  showPage("monsterBattlePage");
+  document.getElementById("bossPointsPanel").style.display = "none";
+  renderBossSelection();
+    }
+  
   function openMonsterBattle() {
   showPage("monsterBattlePage");
   }
