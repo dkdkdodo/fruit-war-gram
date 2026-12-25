@@ -2357,9 +2357,37 @@ button:disabled {
 
 </div>
 
-<!-- MONSTER BATTLE MAP -->
+<!-- MONSTER BOSS BATTLE -->
 <div class="subpage" id="monsterBattlePage">
 
+  <img
+    src="Mnst.webp"
+    alt="Monster Battle Map"
+    class="monster-map-bg"
+  >
+
+  <button
+    class="battle-menu-back"
+    onclick="showBattleMenu()"
+    aria-label="Back to Battle Menu"
+  >‹</button>
+
+  <button
+    id="bossPointsButton"
+    onclick="openBossPoints()"
+  >
+    POINTS
+  </button>
+
+  <div id="bossBattleContent"></div>
+
+  <div id="bossPointsPanel" style="display:none">
+    <button onclick="closeBossPoints()">✕</button>
+    <h2>BOSS REWARDS</h2>
+    <div id="bossRewardsList"></div>
+  </div>
+
+</div>
   <img
     src="Mnst.webp"
     alt="Monster Battle Map"
