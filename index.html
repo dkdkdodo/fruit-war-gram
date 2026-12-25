@@ -2270,7 +2270,7 @@ button:disabled {
 /* FRUIT WAR GRAM — IMAGE BOTTOM NAVIGATION */
 
 .bottom-bar {
-  height: 45px;
+  height: 55px;
   padding: 5px 7px;
   display: flex;
   align-items: center;
@@ -2286,7 +2286,7 @@ button:disabled {
 .bottom-bar .bottom-nav-button {
   flex: 1;
   width: 25%;
-  height: 29px;
+  height: 49px;
   min-width: 0;
   padding: 2px;
   margin: 0;
@@ -4443,15 +4443,21 @@ async function startGame(){
     console.error("Update UI error:", error);
   }
 
-  try {
+ try {
     await preloadGameImages();
   } catch(error) {
     console.error("Preload error:", error);
 
-    if(bar) bar.style.width = "100%";
-    if(percent) percent.textContent = "100%";
-    if(messageBox) messageBox.textContent = "Entering the world...";
-  }
+    if(messageBox) {
+      const details = error && error.message
+        ? error.message
+        : String(error);
+
+      messageBox.textContent = "PRELOAD ERROR: " + details;
+    }
+
+    return;
+ }
 
   const elapsed = Date.now() - startTime;
   const remaining = Math.max(0, 7000 - elapsed);
