@@ -4043,9 +4043,16 @@ function openOfflineBattle() {
   if (preview) preview.style.display = "";
 
   if (stage) {
-    stage.style.display = "none";
-    stage.innerHTML = "";
-  }
+  stage.style.display = "none";
+  stage.innerHTML = "";
+  stage.classList.remove("boss-fight-mode");
+}
+
+const fightButton = document.getElementById("battleFightButton");
+if (fightButton) {
+  fightButton.onclick = startOfflineBattle;
+  fightButton.textContent = "FIGHT";
+}
 
   document.getElementById("battleTeamArea").style.display = "none";
   document.getElementById("battleTeamFooter").style.display = "none";
