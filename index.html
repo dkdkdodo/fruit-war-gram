@@ -3646,7 +3646,379 @@ function openMonsterBattle() {
   document.getElementById("bossPointsPanel").style.display = "none";
   renderBossSelection();
 }
+// =======================================
+// FRUIT WAR GRAM - INDEPENDENT BOSS FIGHT
+// =======================================
 
+let bossBattleState = null;
+
+function startBossBattle() {
+  if (selectedBattleTeam.some(card => !card)) {
+    message("SELECT 3 CARDS FIRST!");
+    return;
+  }
+
+  if (getBossCooldownRemaining(selectedBossLevel) > 0) {
+    message("BOSS IS ON COOLDOWN!");
+    openMonsterBattle();
+    return;
+  }
+
+  const players = selectedBattleTeam.map(key => {
+    const card = createBattleCard(key);
+    if (card) {
+      card.used = false;
+      card.frozen = false;
+    }
+    return card;
+  });
+
+  if (players.some(card => !card)) {
+    message("INVALID BATTLE CARD!");
+    return;
+  }
+
+  const boss = BOSS_DATA[selectedBossLevel - 1];
+
+  bossBattleState = {
+    level: selectedBossLevel,
+    players,
+    hp: boss.hp,
+    maxHP: boss.hp,
+    damage: boss.damage,
+    round: 1,
+    specialUsed: false,
+    busy: false,
+    finished: false
+  };
+
+  document.querySelector("#offlineBattlePage .battle-select-header").style.display = "none";
+  document.querySelector("#offlineBattlePage .battle-enemy-preview").style.display = "none";
+  document.getElementById("battleTeamArea").style.display = "none";
+  document.getElementById("battleTeamFooter").style.display = "none";
+
+  const stage = document.getElementById("battleFightStage");
+  stage.style.display = "block";
+  stage.classList.add("boss-fight-mode");
+
+  renderBossFight();
+
+  const intro = document.createElement("div");
+  intro.className = "boss-fight-intro";
+  intro.textContent = "BOSS FIGHT!";
+  stage.appendChild(intro);
+}
+
+function renderBossFight() {
+  const state = bossBattleState;
+  const stage = document.getElementById("battleFightStage");
+
+  if (!state || !stage) return;
+
+  const hpPercent = Math.max(
+    0,
+    Math.min(100, (state.hp / state.maxHP) * 100)
+  );
+
+  stage.innerHTML = `
+    <div class="boss-arena">
+
+      <div class="boss-fight-header">
+        <span>FRUIT WAR GRAM</span>
+        <span class="boss-fight-round">ROUND ${state.round}</span>
+      </div>
+
+      <div class="boss-fight-status" id="bossFightStatus">
+        YOUR TURN - SELECT A CARD
+      </div>
+
+      <div class="boss-fight-enemy">
+
+        <div class="boss-fight-image-wrap">
+          <img
+            class="boss-fight-monster-img"
+            src="Munster ${state.level}.jpg"
+            alt="Boss ${state.level}"
+          >
+        </div>
+
+        <div class="boss-fight-name">BOSS ${state.level}</div>
+
+        <div class="boss-fight-hp-track">
+          <div
+            class="boss-fight-hp-fill"
+            style="width:${hpPercent}%"
+          ></div>
+        </div>
+
+        <div class="boss-fight-hp-text">
+          ❤️ ${state.hp.toLocaleString()} / ${state.maxHP.toLocaleString()}
+        </div>
+
+        <div class="boss-fight-damage">
+          ⚔️ DAMAGE: ${state.damage.toLocaleString()}
+        </div>
+
+        <div
+          class="boss-special-notice"
+          id="bossSpecialNotice"
+          style="display:${state.specialUsed ? "block" : "none"}"
+        >
+          ❄️ BOSS SPECIAL POWER ACTIVATED!
+        </div>
+
+      </div>
+
+      <div class="boss-fight-team-title">
+        YOUR FRUIT WARRIORS
+      </div>
+
+      <div class="boss-fight-player-row" id="bossPlayerRow"></div>
+
+      <div class="boss-fight-hint">
+        Each living warrior can attack once per round.
+      </div>
+
+    </div>
+  `;
+
+  const row = document.getElementById("bossPlayerRow");
+
+  state.players.forEach((card, index) => {
+    const info = cardInfo(card.key);
+    const hpPercent = Math.max(
+      0,
+      Math.min(100, (card.hp / card.maxHP) * 100)
+    );
+
+    const dead = card.hp <= 0;
+
+    const button = document.createElement("button");
+    button.type = "button";
+
+    button.className =
+      "boss-player-card" +
+      (card.used ? " used" : "") +
+      (card.frozen ? " frozen" : "") +
+      (dead ? " dead" : "");
+
+    button.disabled =
+      state.busy ||
+      state.finished ||
+      card.used ||
+      card.frozen ||
+      dead;
+
+    let cardState = "READY";
+
+    if (dead) cardState = "DEFEATED";
+    else if (card.frozen) cardState = "❄️ FROZEN";
+    else if (card.used) cardState = "USED";
+
+    button.innerHTML = `
+      <img src="${cardFile(info.rarity, info.stars)}">
+
+      <strong>
+        ${cardTitle(info)} ${"⭐".repeat(info.stars)}
+      </strong>
+
+      <small>⚔️ DMG ${card.damage}</small>
+
+      <div class="boss-player-hp-track">
+        <div
+          class="boss-player-hp-fill"
+          style="width:${hpPercent}%"
+        ></div>
+      </div>
+
+      <small>❤️ ${card.hp} / ${card.maxHP}</small>
+
+      <div class="boss-player-state">${cardState}</div>
+    `;
+
+    button.onclick = () => bossPlayerAttack(index);
+
+    row.appendChild(button);
+  });
+}
+
+function bossPlayerAttack(index) {
+  const state = bossBattleState;
+
+  if (!state || state.finished || state.busy) return;
+
+  const card = state.players[index];
+
+  if (!card || card.hp <= 0 || card.used || card.frozen) return;
+
+  card.used = true;
+
+  state.hp = Math.max(0, state.hp - card.damage);
+
+  if (state.hp <= 0) {
+    state.hp = 0;
+    renderBossFight();
+    finishBossBattle(true);
+    return;
+  }
+
+  // Boss special power: freeze one living card at half HP.
+  if (
+    !state.specialUsed &&
+    state.hp <= state.maxHP / 2
+  ) {
+    state.specialUsed = true;
+
+    const livingCards = state.players.filter(
+      player => player.hp > 0 && !player.frozen
+    );
+
+    if (livingCards.length > 0) {
+      const target =
+        livingCards[Math.floor(Math.random() * livingCards.length)];
+
+      target.frozen = true;
+    }
+  }
+
+  renderBossFight();
+
+  if (state.specialUsed) {
+    const notice = document.getElementById("bossSpecialNotice");
+    if (notice) notice.style.display = "block";
+  }
+
+  checkBossPlayerTurn();
+}
+
+function checkBossPlayerTurn() {
+  const state = bossBattleState;
+
+  if (!state || state.finished || state.busy) return;
+
+  const available = state.players.some(
+    card => card.hp > 0 && !card.used && !card.frozen
+  );
+
+  if (!available) {
+    bossEnemyTurn();
+  }
+}
+
+function bossEnemyTurn() {
+  const state = bossBattleState;
+
+  if (!state || state.finished || state.busy) return;
+
+  const livingCards = state.players.filter(
+    card => card.hp > 0
+  );
+
+  if (livingCards.length === 0) {
+    finishBossBattle(false);
+    return;
+  }
+
+  state.busy = true;
+
+  const target =
+    livingCards[Math.floor(Math.random() * livingCards.length)];
+
+  target.hp = Math.max(0, target.hp - state.damage);
+
+  renderBossFight();
+
+  const status = document.getElementById("bossFightStatus");
+
+  if (status) {
+    status.textContent = "BOSS ATTACKED YOUR WARRIOR!";
+  }
+
+  if (state.players.every(card => card.hp <= 0)) {
+    state.busy = false;
+    finishBossBattle(false);
+    return;
+  }
+
+  const availableAfterAttack = state.players.some(
+    card => card.hp > 0 && !card.frozen
+  );
+
+  if (!availableAfterAttack) {
+    state.busy = false;
+    finishBossBattle(false);
+    return;
+  }
+
+  state.round++;
+
+  state.players.forEach(card => {
+    if (card.hp > 0 && !card.frozen) {
+      card.used = false;
+    }
+  });
+
+  state.busy = false;
+
+  renderBossFight();
+}
+
+function finishBossBattle(victory) {
+  const state = bossBattleState;
+
+  if (!state || state.finished) return;
+
+  state.finished = true;
+  state.busy = false;
+
+  const stage = document.getElementById("battleFightStage");
+
+  const result = document.createElement("div");
+  result.className = "boss-fight-result";
+
+  if (victory) {
+    const level = state.level;
+    const reward = BOSS_REWARDS[level - 1];
+
+    // Award coins.
+    gameSave.coins =
+      (Number(gameSave.coins) || 0) + reward;
+
+    saveGame();
+    updateGameUI();
+
+    // Start this boss's 24-hour cooldown.
+    setBossCooldown(level);
+
+    // Unlock the next boss, up to Boss 10.
+    if (level < 10 && level >= bossUnlockedLevel) {
+      bossUnlockedLevel = level + 1;
+
+      localStorage.setItem(
+        BOSS_PROGRESS_KEY,
+        String(bossUnlockedLevel)
+      );
+    }
+
+    result.innerHTML = `
+      <h1>VICTORY!</h1>
+      <p>YOU DEFEATED BOSS ${level}</p>
+      <p>🏆 +${reward.toLocaleString()} COINS</p>
+      <button onclick="openMonsterBattle()">BOSS LIST</button>
+    `;
+
+  } else {
+    result.innerHTML = `
+      <h1>DEFEAT</h1>
+      <p>YOUR WARRIORS WERE DEFEATED</p>
+      <button onclick="startBossBattle()">TRY AGAIN</button>
+      <button onclick="openMonsterBattle()">BOSS LIST</button>
+    `;
+  }
+
+  stage.appendChild(result);
+}
+  
 function openOfflineBattle() {
   showPage("offlineBattlePage");
   document.getElementById("offlineBattlePage").classList.remove("boss-team-select");
