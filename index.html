@@ -3983,35 +3983,6 @@ async function animateBossToCard(index, effect = "hit") {
   checkBossPlayerTurn();
   }
 
-  // Boss special power: freeze one living card at half HP.
-  if (
-    !state.specialUsed &&
-    state.hp <= state.maxHP / 2
-  ) {
-    state.specialUsed = true;
-
-    const livingCards = state.players.filter(
-      player => player.hp > 0 && !player.frozen
-    );
-
-    if (livingCards.length > 0) {
-      const target =
-        livingCards[Math.floor(Math.random() * livingCards.length)];
-
-      target.frozen = true;
-    }
-  }
-
-  renderBossFight();
-
-  if (state.specialUsed) {
-    const notice = document.getElementById("bossSpecialNotice");
-    if (notice) notice.style.display = "block";
-  }
-
-  checkBossPlayerTurn();
-}
-
 function checkBossPlayerTurn() {
   const state = bossBattleState;
 
