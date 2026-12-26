@@ -3069,9 +3069,34 @@ button:disabled {
  <div class="profile-top"><button class="back-btn" onclick="showVillage()">‹</button><div class="profile-title">MY PROFILE<small>FRUIT WAR GRAM</small></div></div>
  <div class="profile-hero"><img class="profile-large-avatar" src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="Blue Carrot Token"><h2>FRUIT WARRIOR</h2><p>YOUR FRUIT WAR GRAM PROFILE</p></div>
  <div class="profile-card"><h3>MY ASSETS</h3><div class="balance-row"><span><img class="profile-coin-icon" src="2026-12-21-050409.jpg" onerror="this.style.display='none'">Game Coins</span><strong id="profileCoins">0</strong></div><div class="balance-row"><span>⭐ Cards</span><strong id="profileCards">0</strong></div><div class="balance-row"><span>🎁 Fruit Packs</span><strong id="profilePacks">0</strong></div><div class="balance-row"><span>FWG Tokens</span><strong id="profileFwg">0</strong></div></div>
- <div class="profile-card"><h3>TON WALLET</h3><p class="collection-note">Wallet connection will be available in a future update.</p><button class="gold-button" onclick="message('TON wallet connection coming soon!')">CONNECT TON WALLET</button></div>
-</div>
+<div class="profile-card" id="tonWalletCard">
+  <h3>TON WALLET</h3>
+  
+  <!-- قبل از اتصال -->
+  <div id="tonConnectSection">
+    <p class="collection-note">Connect your TON wallet to deposit and withdraw.</p>
+    <div id="tonConnectButton" style="margin-top:12px;"></div>
+  </div>
 
+  <!-- بعد از اتصال -->
+  <div id="tonConnectedSection" style="display:none;">
+    <div class="balance-row">
+      <span>Wallet</span>
+      <strong id="connectedWalletAddress" style="font-size:11px;">-</strong>
+    </div>
+    <div class="balance-row">
+      <span>TON Balance</span>
+      <strong id="profileTonBalance">0</strong>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button class="gold-button" style="flex:1;" onclick="openDeposit()">Deposit</button>
+      <button class="gold-button" style="flex:1; background:linear-gradient(#2a5a9e,#14305a);" onclick="openWithdraw()">Withdraw</button>
+    </div>
+
+    <button class="gold-button" style="margin-top:10px; background:#333; border-color:#555;" onclick="disconnectTonWallet()">Disconnect</button>
+  </div>
+</div>
     <div class="subpage" id="miningPage">
   <div class="page-heading">
     <button class="back-btn" onclick="showVillage()">‹</button>
@@ -5796,5 +5821,94 @@ async function startGame(){
 
 </script>
 <script src="./cloud-save.js?v=2"></script>
-</body>
+<script>
+  // ========== TON Connect ==========
+  let tonConnectUI = null;
+  let connectedTonAddress = null;
+
+  // موجودی TON کاربر (بعداً از سرور هم همگام می‌شه)
+  if (typeof gameSave.tonBalance === "undefined") {
+    gameSave.tonBalance = 0;
+  }
+
+  function updateTonBalanceUI() {
+    const balance = Number(gameSave.tonBalance || 0).toFixed(2);
+    const el1 = document.getElementById("tonBalance");
+    const el2 = document.getElementById("profileTonBalance");
+    if (el1) el1.textContent = balance;
+    if (el2) el2.textContent = balance;
+  }
+
+  function shortAddress(addr) {
+    if (!addr) return "-";
+    return addr.slice(0, 6) + "..." + addr.slice(-4);
+  }
+
+  function showConnectedUI(address) {
+    connectedTonAddress = address;
+    document.getElementById("tonConnectSection").style.display = "none";
+    document.getElementById("tonConnectedSection").style.display = "block";
+    document.getElementById("connectedWalletAddress").textContent = shortAddress(address);
+    updateTonBalanceUI();
+  }
+
+  function showDisconnectedUI() {
+    connectedTonAddress = null;
+    document.getElementById("tonConnectSection").style.display = "block";
+    document.getElementById("tonConnectedSection").style.display = "none";
+  }
+
+  async function initTonConnect() {
+    if (!window.TON_CONNECT_UI) {
+      console.error("TON Connect UI not loaded");
+      return;
+    }
+
+    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+      manifestUrl: "https://dkdkdodo.github.io/fruit-war-gram/tonconnect-manifest.json",
+      buttonRootId: "tonConnectButton",
+      actionsConfiguration: {
+        twaReturnUrl: "https://t.me/YOUR_BOT_USERNAME/app"   //@FruitWarGram_bot
+      }
+    });
+
+    // اگر قبلاً وصل بوده
+    const wallet = tonConnectUI.wallet;
+    if (wallet) {
+      showConnectedUI(wallet.account.address);
+    }
+
+    // وقتی وصل یا قطع می‌شه
+    tonConnectUI.onStatusChange((wallet) => {
+      if (wallet) {
+        showConnectedUI(wallet.account.address);
+        // اینجا بعداً آدرس رو به سرور هم می‌فرستیم
+      } else {
+        showDisconnectedUI();
+      }
+    });
+  }
+
+  function disconnectTonWallet() {
+    if (tonConnectUI) {
+      tonConnectUI.disconnect();
+    }
+  }
+
+  // فعلاً خالی (مرحله بعد پر می‌کنیم)
+  function openDeposit() {
+    message("Deposit section coming in next update");
+  }
+
+  function openWithdraw() {
+    message("Withdraw section coming in next update");
+  }
+
+  // وقتی صفحه لود شد
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(initTonConnect, 800);
+    updateTonBalanceUI();
+  });
+</script>
+  </body>
 </html>
