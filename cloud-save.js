@@ -1,62 +1,67 @@
-/* Fruit War Gram - Cloud Save */
+/* Fruit War Gram - Safe Cloud Save v2 */
 (function () {
   "use strict";
 
-  const API_BASE =
-    "https://fruit-war-gram-api.kokcity48.workers.dev";
-
+  const API_BASE = "https://fruit-war-gram-api.kokcity48.workers.dev";
   const SNAPSHOT_KEY = "fwgCloudSnapshot";
   const LAST_SYNC_KEY = "fwgCloudLastSync";
+  const META_KEYS = new Set([SNAPSHOT_KEY, LAST_SYNC_KEY]);
 
-  const META_KEYS = new Set([
-    SNAPSHOT_KEY,
-    LAST_SYNC_KEY
-  ]);
-
+  const nativeGetItem = Storage.prototype.getItem;
   const nativeSetItem = Storage.prototype.setItem;
   const nativeRemoveItem = Storage.prototype.removeItem;
   const nativeClear = Storage.prototype.clear;
 
-  let suppressChanges = false;
-  let saveTimer = null;
-  let lastPayload = "";
   let initialized = false;
+  let gameStarted = false;
+  let needsStartupReload = false;
+  let revision = 0;
+  let lastPayload = null;
+  let saveTimer = null;
+  let saveInFlight = null;
+  let saveAgain = false;
+  let initializing = false;
 
   function getInitData() {
-    return window.Telegram &&
-      window.Telegram.WebApp &&
+    return window.Telegram && window.Telegram.WebApp &&
       typeof window.Telegram.WebApp.initData === "string"
       ? window.Telegram.WebApp.initData
       : "";
   }
 
+  function isPlainObject(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value) &&
+      Object.prototype.toString.call(value) === "[object Object]";
+  }
+
   function sortedObject(value) {
     const result = {};
+    Object.keys(value || {}).sort().forEach((key) => {
+      result[key] = value[key];
+    });
+    return result;
+  }
 
-    Object.keys(value || {})
-      .sort()
-      .forEach((key) => {
+  function normalizeSaveData(value) {
+    if (!isPlainObject(value)) return {};
+    const result = {};
+    Object.keys(value).sort().forEach((key) => {
+      if (key.startsWith("fwg") && !META_KEYS.has(key) &&
+          typeof value[key] === "string") {
         result[key] = value[key];
-      });
-
+      }
+    });
     return result;
   }
 
   function collectLocalSave() {
     const data = {};
-
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-
-      if (
-        key &&
-        key.startsWith("fwg") &&
-        !META_KEYS.has(key)
-      ) {
+      if (key && key.startsWith("fwg") && !META_KEYS.has(key)) {
         data[key] = localStorage.getItem(key);
       }
     }
-
     return sortedObject(data);
   }
 
@@ -64,338 +69,407 @@
     return JSON.stringify(sortedObject(data));
   }
 
-  async function request(path, body, keepalive) {
-    const initData = getInitData();
-
-    if (!initData) {
-      throw new Error(
-        "Telegram WebApp authentication is not available."
-      );
-    }
-
-    const response = await fetch(API_BASE + path, {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-        "X-Telegram-Init-Data": initData
-      },
-
-      body: JSON.stringify(body || {}),
-      keepalive: !!keepalive
-    });
-
-    let result = {};
-
+  function readPreviousSnapshot() {
+    const raw = localStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return null;
     try {
-      result = await response.json();
-    } catch (_) {}
-
-    if (!response.ok || result.ok === false) {
-      throw new Error(
-        result.error ||
-        ("Cloud request failed (" + response.status + ")")
-      );
+      const parsed = JSON.parse(raw);
+      if (!isPlainObject(parsed)) return null;
+      return normalizeSaveData(parsed);
+    } catch (_) {
+      return null;
     }
-
-    return result;
   }
 
   function setMeta(snapshot) {
-    suppressChanges = true;
+    nativeSetItem.call(localStorage, SNAPSHOT_KEY, snapshot);
+    nativeSetItem.call(localStorage, LAST_SYNC_KEY, new Date().toISOString());
+  }
+
+  function restoreLocalSave(data) {
+    const wanted = normalizeSaveData(data);
+    const oldKeys = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith("fwg") && !META_KEYS.has(key)) {
+        oldKeys.push(key);
+      }
+    }
+
+    oldKeys.forEach((key) => {
+      if (!Object.prototype.hasOwnProperty.call(wanted, key)) {
+        nativeRemoveItem.call(localStorage, key);
+      }
+    });
+
+    Object.keys(wanted).forEach((key) => {
+      nativeSetItem.call(localStorage, key, wanted[key]);
+    });
+  }
+
+  function getSlot(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key)
+      ? { exists: true, value: object[key] }
+      : { exists: false, value: null };
+  }
+
+  function sameSlot(a, b) {
+    return a.exists === b.exists && (!a.exists || a.value === b.value);
+  }
+
+  function putSlot(target, key, slot) {
+    if (slot.exists) target[key] = slot.value;
+    else delete target[key];
+  }
+
+  function mergeSaveData(base, local, cloud) {
+    const merged = {};
+    const conflicts = [];
+    const keys = new Set([
+      ...Object.keys(base || {}),
+      ...Object.keys(local || {}),
+      ...Object.keys(cloud || {})
+    ]);
+
+    keys.forEach((key) => {
+      const b = getSlot(base || {}, key);
+      const l = getSlot(local || {}, key);
+      const c = getSlot(cloud || {}, key);
+
+      if (sameSlot(l, c)) {
+        putSlot(merged, key, l);
+      } else if (sameSlot(l, b)) {
+        putSlot(merged, key, c);
+      } else if (sameSlot(c, b)) {
+        putSlot(merged, key, l);
+      } else {
+        conflicts.push(key);
+        // Keep cloud's value until the user chooses how to resolve this key.
+        putSlot(merged, key, c);
+      }
+    });
+
+    return { data: sortedObject(merged), conflicts };
+  }
+
+  function showConflictDialog(conflictCount) {
+    return new Promise((resolve) => {
+      const overlay = document.createElement("div");
+      Object.assign(overlay.style, {
+        position: "fixed", inset: "0", zIndex: "2147483647",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "20px", background: "rgba(0,0,0,.88)",
+        fontFamily: "Arial,sans-serif"
+      });
+
+      const panel = document.createElement("div");
+      Object.assign(panel.style, {
+        width: "100%", maxWidth: "420px", padding: "22px",
+        borderRadius: "18px", background: "#151c27",
+        border: "1px solid #3b4a60", color: "#fff",
+        boxShadow: "0 18px 60px rgba(0,0,0,.55)", textAlign: "center"
+      });
+
+      const title = document.createElement("div");
+      title.textContent = "تعارض در ذخیره بازی";
+      Object.assign(title.style, { fontSize: "20px", fontWeight: "800", marginBottom: "12px" });
+
+      const description = document.createElement("p");
+      description.textContent =
+        "ذخیره‌ی این دستگاه و فضای ابری در چند بخش با هم فرق دارند. هیچ نسخه‌ای خودکار جایگزین نمی‌شود. " +
+        conflictCount + " بخش نیاز به انتخاب دارد؛ تغییرات جداگانه‌ی دو نسخه با هم ادغام می‌شوند.";
+      Object.assign(description.style, {
+        fontSize: "14px", lineHeight: "1.8", color: "#cbd5e1", marginBottom: "18px"
+      });
+
+      function makeButton(label, background) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        Object.assign(button.style, {
+          width: "100%", border: "0", borderRadius: "12px", padding: "14px",
+          marginTop: "10px", background, color: "#fff", fontSize: "15px",
+          fontWeight: "800", cursor: "pointer"
+        });
+        return button;
+      }
+
+      const localButton = makeButton("نگه‌داشتن نسخه‌ی همین دستگاه", "#2475d0");
+      const cloudButton = makeButton("استفاده از نسخه‌ی فضای ابری", "#334155");
+
+      localButton.addEventListener("click", () => {
+        overlay.remove();
+        resolve("local");
+      }, { once: true });
+
+      cloudButton.addEventListener("click", () => {
+        overlay.remove();
+        resolve("cloud");
+      }, { once: true });
+
+      panel.append(title, description, localButton, cloudButton);
+      overlay.appendChild(panel);
+      (document.body || document.documentElement).appendChild(overlay);
+    });
+  }
+
+  async function apiRequest(path, body, keepalive, timeoutMs) {
+    const initData = getInitData();
+    if (!initData) throw new Error("Telegram WebApp authentication is not available.");
+
+    const controller = timeoutMs ? new AbortController() : null;
+    const timeout = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
     try {
-      nativeSetItem.call(
-        localStorage,
-        SNAPSHOT_KEY,
-        snapshot
-      );
+      const response = await fetch(API_BASE + path, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData
+        },
+        body: JSON.stringify(body || {}),
+        keepalive: !!keepalive,
+        signal: controller ? controller.signal : undefined
+      });
 
-      nativeSetItem.call(
-        localStorage,
-        LAST_SYNC_KEY,
-        new Date().toISOString()
-      );
+      let result = {};
+      try { result = await response.json(); } catch (_) {}
+
+      if (!response.ok || result.ok === false) {
+        const error = new Error(result.error || ("Cloud request failed (" + response.status + ")"));
+        error.status = response.status;
+        error.code = result.code || "";
+        error.cloudData = normalizeSaveData(result.gameData && result.gameData.localStorage);
+        error.revision = Number.isSafeInteger(Number(result.revision)) ? Number(result.revision) : 0;
+        throw error;
+      }
+
+      return result;
     } finally {
-      suppressChanges = false;
+      if (timeout) clearTimeout(timeout);
     }
   }
 
-  function restoreCloudSave(cloudData) {
-    const wanted = sortedObject(cloudData);
+  async function postSave(data, expectedRevision, keepalive) {
+    return apiRequest("/api/save", {
+      expectedRevision,
+      gameData: { localStorage: normalizeSaveData(data) }
+    }, keepalive, 0);
+  }
 
-    suppressChanges = true;
+  async function reconcileCloud(initialCloudData, initialRevision, initialLocalData, initialBaseData) {
+    let cloudData = normalizeSaveData(initialCloudData);
+    let cloudRevision = Number(initialRevision) || 0;
+    let localData = normalizeSaveData(initialLocalData);
+    let baseData = normalizeSaveData(initialBaseData || {});
 
-    try {
-      const oldKeys = [];
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const result = mergeSaveData(baseData, localData, cloudData);
+      const merged = result.data;
 
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+      if (result.conflicts.length) {
+        const choice = await showConflictDialog(result.conflicts.length);
+        result.conflicts.forEach((key) => {
+          putSlot(merged, key, getSlot(choice === "local" ? localData : cloudData, key));
+        });
+      }
 
-        if (
-          key &&
-          key.startsWith("fwg") &&
-          !META_KEYS.has(key)
-        ) {
-          oldKeys.push(key);
+      const mergedSnapshot = snapshotString(merged);
+      const cloudSnapshot = snapshotString(cloudData);
+      const localBeforeApply = snapshotString(collectLocalSave());
+
+      if (mergedSnapshot !== cloudSnapshot) {
+        try {
+          const saved = await postSave(merged, cloudRevision, false);
+          cloudRevision = Number(saved.revision);
+          if (!Number.isSafeInteger(cloudRevision)) {
+            throw new Error("Cloud server did not return a valid save revision.");
+          }
+        } catch (error) {
+          if (error.status !== 409) throw error;
+          cloudData = normalizeSaveData(error.cloudData);
+          cloudRevision = error.revision;
+          localData = collectLocalSave();
+          continue;
         }
       }
 
-      oldKeys.forEach((key) => {
-        if (
-          !Object.prototype.hasOwnProperty.call(
-            wanted,
-            key
-          )
-        ) {
-          nativeRemoveItem.call(localStorage, key);
+      revision = cloudRevision;
+      restoreLocalSave(merged);
+      lastPayload = mergedSnapshot;
+      setMeta(mergedSnapshot);
+
+      if (localBeforeApply !== mergedSnapshot) {
+        // Game data is loaded into memory by index.html before startGame runs.
+        // Reload before the first start so restored cloud data is read into memory.
+        if (gameStarted) {
+          setTimeout(() => window.location.reload(), 150);
+        } else {
+          needsStartupReload = true;
         }
-      });
-
-      Object.keys(wanted).forEach((key) => {
-        nativeSetItem.call(
-          localStorage,
-          key,
-          String(wanted[key])
-        );
-      });
-
-    } finally {
-      suppressChanges = false;
+      }
+      return true;
     }
 
-    setMeta(snapshotString(wanted));
+    throw new Error("Cloud save changed repeatedly. Sync paused to protect both copies.");
   }
-    async function saveNow(keepalive) {
-    if (!initialized || !getInitData()) return;
 
-    const localData = collectLocalSave();
-    const currentSnapshot = snapshotString(localData);
+  async function initializeCloudSave() {
+    if (initializing) return false;
+    initializing = true;
 
-    if (currentSnapshot === lastPayload) return;
+    try {
+      if (!getInitData()) {
+        console.info("[FWG Cloud] Telegram session not detected; local saves remain active.");
+        return false;
+      }
 
-    await request(
-      "/api/save",
-      {
-        gameData: {
-          localStorage: localData
+      const result = await apiRequest("/api/init", {}, false, 10000);
+      const cloudData = normalizeSaveData(result.gameData && result.gameData.localStorage);
+      const serverRevision = Number.isSafeInteger(Number(result.revision))
+        ? Number(result.revision)
+        : Number(result.gameData && result.gameData._fwgCloud && result.gameData._fwgCloud.revision) || 0;
+
+      await reconcileCloud(
+        cloudData,
+        serverRevision,
+        collectLocalSave(),
+        readPreviousSnapshot() || {}
+      );
+
+      initialized = true;
+      console.info("[FWG Cloud] Safe cloud save is ready. Revision:", revision);
+      return true;
+    } finally {
+      initializing = false;
+    }
+  }
+
+  function saveNow(keepalive) {
+    if (!initialized || !getInitData()) return Promise.resolve(false);
+
+    saveAgain = true;
+    if (saveInFlight) return saveInFlight;
+
+    saveInFlight = (async () => {
+      do {
+        saveAgain = false;
+        const localData = collectLocalSave();
+        const localSnapshot = snapshotString(localData);
+        if (localSnapshot === lastPayload) continue;
+
+        const baseData = readPreviousSnapshot() || {};
+        try {
+          const saved = await postSave(localData, revision, !!keepalive);
+          const nextRevision = Number(saved.revision);
+          if (!Number.isSafeInteger(nextRevision)) {
+            throw new Error("Cloud server did not return a valid save revision.");
+          }
+          revision = nextRevision;
+          lastPayload = localSnapshot;
+          setMeta(localSnapshot);
+        } catch (error) {
+          if (error.status !== 409) throw error;
+          await reconcileCloud(error.cloudData, error.revision, collectLocalSave(), baseData);
         }
-      },
-      keepalive
-    );
+      } while (saveAgain || snapshotString(collectLocalSave()) !== lastPayload);
 
-    lastPayload = currentSnapshot;
+      return true;
+    })().finally(() => {
+      saveInFlight = null;
+    });
 
-    setMeta(currentSnapshot);
-
-    console.info("[FWG Cloud] Save synced.");
+    return saveInFlight;
   }
 
   function scheduleSave() {
-    if (suppressChanges || !initialized) return;
-
+    if (!initialized) return;
     clearTimeout(saveTimer);
-
     saveTimer = setTimeout(() => {
       saveNow(false).catch((error) => {
-        console.warn(
-          "[FWG Cloud] Save will retry after the next game change.",
-          error
-        );
+        console.warn("[FWG Cloud] Save not synced; local copy is preserved.", error);
       });
     }, 1200);
   }
 
-  async function initializeCloudSave() {
-    const initData = getInitData();
-
-    if (!initData) {
-      console.info(
-        "[FWG Cloud] Telegram session not detected; local saves remain active."
-      );
-
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-      controller.abort();
-    }, 8000);
-
-    try {
-      const response = await fetch(
-        API_BASE + "/api/init",
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-            "X-Telegram-Init-Data": initData
-          },
-
-          body: "{}",
-          signal: controller.signal
-        }
-      );
-
-      let result = {};
-
-      try {
-        result = await response.json();
-      } catch (_) {}
-
-      if (!response.ok || !result.ok) {
-        throw new Error(
-          result.error ||
-          ("Cloud init failed (" + response.status + ")")
-        );
-      }
-
-      const cloudData =
-        result.gameData &&
-        result.gameData.localStorage &&
-        typeof result.gameData.localStorage === "object" &&
-        !Array.isArray(result.gameData.localStorage)
-          ? sortedObject(result.gameData.localStorage)
-          : {};
-
-      const localData = collectLocalSave();
-
-      const hasCloud =
-        Object.keys(cloudData).length > 0;
-
-      const hasLocal =
-        Object.keys(localData).length > 0;
-
-      const previousSnapshot =
-        localStorage.getItem(SNAPSHOT_KEY);
-
-      const localChangedSinceLastSync =
-        !!previousSnapshot &&
-        snapshotString(localData) !== previousSnapshot;
-
-      if (
-        hasCloud &&
-        (
-          !hasLocal ||
-          (
-            previousSnapshot &&
-            !localChangedSinceLastSync
-          )
-        )
-      ) {
-        restoreCloudSave(cloudData);
-
-        lastPayload = snapshotString(cloudData);
-
-        console.info(
-          "[FWG Cloud] Cloud save restored."
-        );
-
-      } else if (hasLocal) {
-        initialized = true;
-
-        await saveNow(false);
-
-      } else if (hasCloud) {
-        restoreCloudSave(cloudData);
-
-        lastPayload = snapshotString(cloudData);
-
-      } else {
-        setMeta(snapshotString({}));
-
-        lastPayload = snapshotString({});
-      }
-
-      initialized = true;
-
-      if (!localStorage.getItem(SNAPSHOT_KEY)) {
-        setMeta(
-          snapshotString(collectLocalSave())
-        );
-      }
-
-      console.info(
-        "[FWG Cloud] Cloud save is ready."
-      );
-
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-    Storage.prototype.setItem = function (key, value) {
+  Storage.prototype.setItem = function (key, value) {
     nativeSetItem.call(this, key, value);
-
-    if (
-      this === localStorage &&
-      String(key).startsWith("fwg") &&
-      !META_KEYS.has(String(key))
-    ) {
+    const name = String(key);
+    if (this === localStorage && name.startsWith("fwg") && !META_KEYS.has(name)) {
       scheduleSave();
     }
   };
 
   Storage.prototype.removeItem = function (key) {
     nativeRemoveItem.call(this, key);
-
-    if (
-      this === localStorage &&
-      String(key).startsWith("fwg") &&
-      !META_KEYS.has(String(key))
-    ) {
+    const name = String(key);
+    if (this === localStorage && name.startsWith("fwg") && !META_KEYS.has(name)) {
       scheduleSave();
     }
   };
 
   Storage.prototype.clear = function () {
-    const isLocal = this === localStorage;
-
-    nativeClear.call(this);
-
-    if (isLocal) {
-      scheduleSave();
+    if (this !== localStorage) {
+      nativeClear.call(this);
+      return;
     }
+
+    // A generic clear() must never silently erase the cloud copy.
+    const previousSnapshot = nativeGetItem.call(localStorage, SNAPSHOT_KEY);
+    const previousSync = nativeGetItem.call(localStorage, LAST_SYNC_KEY);
+    nativeClear.call(localStorage);
+    if (previousSnapshot !== null) {
+      nativeSetItem.call(localStorage, SNAPSHOT_KEY, previousSnapshot);
+    }
+    if (previousSync !== null) {
+      nativeSetItem.call(localStorage, LAST_SYNC_KEY, previousSync);
+    }
+    console.warn("[FWG Cloud] localStorage.clear() was kept local; cloud data was not deleted.");
   };
 
   const ready = initializeCloudSave().catch((error) => {
-    console.warn(
-      "[FWG Cloud] Cloud sync unavailable; continuing with local save.",
-      error
-    );
+    console.warn("[FWG Cloud] Cloud sync unavailable; local save remains active.", error);
+    return false;
   });
 
   const originalStartGame = window.startGame;
-
   if (typeof originalStartGame === "function") {
     window.startGame = async function () {
       await ready;
-
-      return originalStartGame.apply(
-        this,
-        arguments
-      );
+      if (needsStartupReload) {
+        window.location.reload();
+        return;
+      }
+      const result = await originalStartGame.apply(this, arguments);
+      gameStarted = true;
+      return result;
     };
-
   } else {
-    console.warn(
-      "[FWG Cloud] startGame was not found. Check the script placement."
-    );
+    console.warn("[FWG Cloud] startGame was not found. Check the script placement.");
   }
 
+  window.addEventListener("online", () => {
+    if (!initialized) {
+      initializeCloudSave().then((ok) => {
+        if (ok) initialized = true;
+      }).catch((error) => console.warn("[FWG Cloud] Reconnect failed.", error));
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      saveNow(true).catch((error) => console.warn("[FWG Cloud] Background save failed.", error));
+    }
+  });
+
   window.addEventListener("pagehide", () => {
-    saveNow(true).catch((error) => {
-      console.warn(
-        "[FWG Cloud] Final save did not complete.",
-        error
-      );
-    });
+    saveNow(true).catch((error) => console.warn("[FWG Cloud] Final save failed.", error));
   });
 
   window.FWGCloudSave = {
     sync: () => saveNow(false),
-    ready
+    ready,
+    getStatus: () => ({ initialized, revision, pending: !!saveInFlight })
   };
-
 })();
