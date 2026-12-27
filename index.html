@@ -62,10 +62,8 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 #village{position:relative;width:100%;height:100svh;min-height:680px;max-height:1000px;overflow:hidden;background:#243e2d;isolation:isolate}
 .village-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
 .game-top{position:absolute;z-index:20;top:10px;left:50%;transform:translateX(-50%);width:94%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.wallet-pill,.profile-wrap{pointer-events:auto}
-.wallet-pill{display:flex;gap:8px;align-items:center;background:#08111bdc;border:1px solid #d5a84a88;border-radius:13px;padding:9px 12px;font-size:12px;font-weight:bold}
-.profile-avatar{width:54px;height:54px;border-radius:50%;border:2px solid #48baff;background:radial-gradient(circle,#1a6fb4,#06182a);overflow:hidden;box-shadow:0 0 12px #269cff99,0 0 25px #269cff55;display:block;padding:0;touch-action:manipulation}
-.profile-avatar{position:relative;z-index:30;pointer-events:auto;cursor:pointer}
+.
+  .profile-avatar{position:relative;z-index:30;pointer-events:auto;cursor:pointer}
 .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none} 
 .profile-hint{text-align:center;font-size:9px;color:#d8e7f5;margin-top:3px}
 .hut{position:absolute;z-index:3;border:0;background:transparent;padding:0;width:27%;height:16%;display:flex;align-items:center;justify-content:center}
@@ -75,7 +73,38 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 #hut4{left:2%;top:54%;width:29%;height:16%}#hut5{left:35.5%;top:54%;width:29%;height:16%}#hut6{right:2%;top:54%;width:29%;height:16%}
 #hut7{left:3%;top:69%;width:29%;height:16%}#hut8{left:35.5%;top:69%;width:29%;height:16%}#hut9{right:3%;top:69%;width:29%;height:16%}
 #mainHouseClick{position:absolute;z-index:8;left:36%;top:19%;width:28%;height:13%;border:0;background:transparent;touch-action:manipulation}
-.bottom-bar{position:absolute;z-index:6;bottom:10px;left:50%;transform:translateX(-50%);width:94%;display:flex;justify-content:space-around;background:#07111be8;border:1px solid #ffffff38;border-radius:15px;padding:10px 4px;font-size:10px}
+.bottom-bar{position:absolute;z-index:6;bottom:1.wallet-pill,.profile-wrap{pointer-events:auto}
+.wallet-pill{
+  position:absolute;top:10px;left:3%;z-index:20;
+  display:flex;align-items:center;gap:5px;
+  max-width:calc(100% - 88px);font-size:11px;font-weight:800
+}
+.wallet-chip{
+  display:flex;align-items:center;gap:5px;min-height:32px;
+  padding:5px 7px;border:1px solid #ffffff30;
+  border-radius:10px;background:#07111bef;
+  box-shadow:0 3px 9px #0008;white-space:nowrap;color:#fff
+}
+.wallet-chip img{
+  width:19px;height:19px;object-fit:contain;
+  display:block;border-radius:50%;flex:none
+}
+.wallet-chip b{font-size:11px;font-variant-numeric:tabular-nums}
+.wallet-chip-ton{
+  gap:4px;border-color:#45b9ff66;color:#d9f3ff;
+  font-size:10px;letter-spacing:.1px
+}
+.wallet-chip-ton b{font-size:11px;color:#fff}
+.wallet-chip-ton .ton-mark{font-size:15px;color:#65caff;line-height:1}
+.wallet-chip-ton .ton-name{font-size:9px;color:#8fd8ff;font-weight:900}
+.profile-wrap{position:absolute;top:10px;right:3%;z-index:21}
+.profile-avatar{
+  width:54px;height:54px;border-radius:50%;
+  border:2px solid #48baff;
+  background:radial-gradient(circle,#1a6fb4,#06182a);
+  overflow:hidden;box-shadow:0 0 12px #269cff99,0 0 25px #269cff55;
+  display:block;padding:0;touch-action:manipulation
+}0px;left:50%;transform:translateX(-50%);width:94%;display:flex;justify-content:space-around;background:#07111be8;border:1px solid #ffffff38;border-radius:15px;padding:10px 4px;font-size:10px}
 .bottom-bar button{border:0;background:transparent;color:#fff;font-weight:bold}.bottom-bar span{display:block;font-size:18px;margin-bottom:3px}
 .subpage,.fusion-screen{display:none;max-width:480px;min-height:100vh;margin:auto;padding:20px;position:relative;overflow:hidden;isolation:isolate}#profile{
   background-color:#030303;
@@ -3033,11 +3062,31 @@ button:disabled {
 <img id="villageBanana" class="village-banana" src="banana-knight.png" alt="Banana Knight" onclick="hitVillageBanana(event)">
 
 <div class="wallet-pill">
-  COINS: <b id="coins">0</b> &nbsp; 
-  FWG: <b id="fwg">0</b> &nbsp; 
-  TON: <b id="tonBalance">0</b>
+  <div class="wallet-chip">
+    <img src="2026-12-21-050409.jpg" alt="Coins">
+    <b id="coins">0</b>
+  </div>
+
+  <div class="wallet-chip">
+    <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="FWG">
+    <b id="fwg">0</b>
+  </div>
+
+  <div class="wallet-chip wallet-chip-ton">
+    <span class="ton-mark">✧</span>
+    <b id="tonBalance">0</b>
+    <span class="ton-mark">✧</span>
+    <span class="ton-name">GRAM[ton]</span>
+  </div>
 </div>
- <div><button class="profile-avatar" onclick="openProfile()"><img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt=""></button><div class="profile-hint">PROFILE</div></div>
+
+<div class="profile-wrap">
+  <button class="profile-avatar" onclick="openProfile()">
+    <img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt="">
+  </button>
+  <div class="profile-hint">PROFILE</div>
+</div>
+ <button class="profile-avatar" onclick="openProfile()"><img src="seedream-5.0-flash_I_want_a_token_photo_for_my_currency_a_blue_carrot_like_the_picture_I_sent_insid-0%20(1).jpg" alt=""></button><div class="profile-hint">PROFILE</div></div>
  <button id="mainHouseClick" onclick="openMainHouse()" aria-label="Main house"></button>
  <button class="hut" id="hut1" onclick="openHut(1)"><img src="hut1.png"><span class="hut-label">FUSION</span></button>
  <button class="hut" id="hut2" onclick="openHut(2)"><img src="hut2.png"><span class="hut-label">BATTLE</span></button>
