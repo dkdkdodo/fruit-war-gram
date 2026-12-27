@@ -206,12 +206,13 @@ function tonsToNano(value) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return null;
   return BigInt(Math.round(n * 1e9));
-}
 
-function nanoToTonString(nano) {
+  } 
+  
+  function nanoToTonString(nano) {
   const whole = nano / 1_000_000_000n;
   const frac = (nano % 1_000_000_000n).toString().padStart(9, "0").replace(/0+$/, "");
-  return frac ? `\( {whole}. \){frac}` : String(whole);
+  return frac ? String(whole) + "." + frac : String(whole);
 }
 
 function randomId() {
@@ -243,7 +244,7 @@ async function sendTelegram(botToken, chatId, text) {
 }
 
 async function findDepositOnChain(comment, minNano, apiKey) {
-  const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+const url = TONAPI + "/blockchain/accounts/" + encodeURIComponent(HOT_WALLET) + "/transactions?limit=40";
   const url = `\( {TONAPI}/blockchain/accounts/ \){encodeURIComponent(HOT_WALLET)}/transactions?limit=40`;
   const response = await fetch(url, { headers });
   if (!response.ok) throw new Error("TonAPI unavailable");
