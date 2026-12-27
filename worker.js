@@ -462,7 +462,7 @@ if (
 ) {
   return json({ error: "Not found" }, 404);
 }
-    }
+    
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
     try {
