@@ -197,7 +197,227 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
   const latest = await readPlayerSave(DB, playerId);
   return { saved: true, revision: latest.revision, updatedAt: latest.updatedAt };
 }
+const HOT_WALLET = "UQCFveACEBeaSypp9SzAuwtYThN98IUHQN3KHVq_a6trT13g";
+const MIN_NANO = 200_000_000n;
+const FEE_NANO = 50_000_000n;
+const TONAPI = "https://tonapi.io/v2";
 
+function tonsToNano(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return BigInt(Math.round(n * 1e9));
+}
+
+function nanoToTonString(nano) {
+  const whole = nano / 1_000_000_000n;
+  const frac = (nano % 1_000_000_000n).toString().padStart(9, "0").replace(/0+$/, "");
+  return frac ? `\( {whole}. \){frac}` : String(whole);
+}
+
+function randomId() {
+  const bytes = new Uint8Array(9);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function ensureTonAccount(DB, playerId) {
+  await DB.prepare(
+    "INSERT INTO ton_accounts (player_id) VALUES (?) ON CONFLICT(player_id) DO NOTHING"
+  ).bind(playerId).run();
+}
+
+async function readTonAccount(DB, playerId) {
+  await ensureTonAccount(DB, playerId);
+  return DB.prepare(
+    "SELECT wallet_address, balance_nano FROM ton_accounts WHERE player_id = ?"
+  ).bind(playerId).first();
+}
+
+async function sendTelegram(botToken, chatId, text) {
+  if (!botToken) return;
+  await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text })
+  });
+}
+
+async function findDepositOnChain(comment, minNano, apiKey) {
+  const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+  const url = `\( {TONAPI}/blockchain/accounts/ \){encodeURIComponent(HOT_WALLET)}/transactions?limit=40`;
+  const response = await fetch(url, { headers });
+  if (!response.ok) throw new Error("TonAPI unavailable");
+  const data = await response.json();
+  const txs = Array.isArray(data.transactions) ? data.transactions : [];
+  for (const tx of txs) {
+    const inMsg = tx.in_msg;
+    if (!inMsg) continue;
+    const text = (inMsg.decoded_body && (inMsg.decoded_body.text || inMsg.decoded_body.comment))
+      || inMsg.message
+      || "";
+    if (String(text).trim() !== comment) continue;
+    const value = BigInt(inMsg.value || 0);
+    if (value < minNano) continue;
+    return { hash: tx.hash, value };
+  }
+  return null;
+}
+
+async function handleTonRoutes(request, env, url, user, playerId) {
+  if (url.pathname === "/api/ton/state" && request.method === "POST") {
+    const account = await readTonAccount(env.DB, playerId);
+    const pending = await env.DB.prepare(
+      "SELECT id, net_nano, status, created_at FROM ton_withdrawals WHERE player_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 5"
+    ).bind(playerId).all();
+    return json({
+      ok: true,
+      balanceTon: nanoToTonString(BigInt(account.balance_nano || 0)),
+      walletAddress: account.wallet_address || null,
+      pendingWithdrawals: pending.results || []
+    });
+  }
+
+  if (url.pathname === "/api/ton/link" && request.method === "POST") {
+    const body = await request.json();
+    const walletAddress = String(body.walletAddress || "").trim();
+    if (!/^(0:[0-9a-fA-F]{64}|[EU]Q[A-Za-z0-9_-]{46})$/.test(walletAddress)) {
+      return json({ ok: false, error: "آدرس کیف پول نامعتبر است." }, 400);
+    }
+    await ensureTonAccount(env.DB, playerId);
+    await env.DB.prepare(
+      "UPDATE ton_accounts SET wallet_address = ?, updated_at = CURRENT_TIMESTAMP WHERE player_id = ?"
+    ).bind(walletAddress, playerId).run();
+    return json({ ok: true });
+  }
+
+  if (url.pathname === "/api/ton/deposit/create" && request.method === "POST") {
+    const body = await request.json();
+    const amountNano = tonsToNano(body.amountTon);
+    if (amountNano === null || amountNano < MIN_NANO) {
+      return json({ ok: false, error: "حداقل واریز ۰.۲ TON است." }, 400);
+    }
+    const depositId = randomId();
+    const comment = `fwgdep:${depositId}`;
+    await env.DB.prepare(`
+      INSERT INTO ton_deposits (id, player_id, amount_nano, comment, status)
+      VALUES (?, ?, ?, ?, 'pending')
+    `).bind(depositId, playerId, amountNano.toString(), comment).run();
+    return json({
+      ok: true,
+      depositId,
+      comment,
+      address: HOT_WALLET,
+      amountNano: amountNano.toString()
+    });
+  }
+
+  if (url.pathname === "/api/ton/deposit/confirm" && request.method === "POST") {
+    const body = await request.json();
+    const depositId = String(body.depositId || "");
+    const row = await env.DB.prepare(
+      "SELECT * FROM ton_deposits WHERE id = ? AND player_id = ?"
+    ).bind(depositId, playerId).first();
+    if (!row) return json({ ok: false, error: "درخواست واریز پیدا نشد." }, 404);
+
+    if (row.status === "credited") {
+      const account = await readTonAccount(env.DB, playerId);
+      return json({
+        ok: true,
+        credited: true,
+        creditedTon: nanoToTonString(BigInt(row.amount_nano)),
+        balanceTon: nanoToTonString(BigInt(account.balance_nano || 0))
+      });
+    }
+
+    const found = await findDepositOnChain(row.comment, BigInt(row.amount_nano), env.TON_API_KEY);
+    if (!found) return json({ ok: true, credited: false });
+
+    const used = await env.DB.prepare(
+      "SELECT id FROM ton_deposits WHERE tx_hash = ?"
+    ).bind(found.hash).first();
+    if (used) return json({ ok: false, error: "این تراکنش قبلاً استفاده شده." }, 409);
+
+    await ensureTonAccount(env.DB, playerId);
+    await env.DB.prepare(`
+      UPDATE ton_accounts
+      SET balance_nano = balance_nano + ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ?
+    `).bind(row.amount_nano, playerId).run();
+    await env.DB.prepare(`
+      UPDATE ton_deposits
+      SET status = 'credited', tx_hash = ?, credited_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND status = 'pending'
+    `).bind(found.hash, depositId).run();
+
+    const account = await readTonAccount(env.DB, playerId);
+    await sendTelegram(
+      env.BOT_TOKEN,
+      user.id,
+      `واریز ${nanoToTonString(BigInt(row.amount_nano))} TON تایید شد و به موجودی بازی اضافه شد.`
+    );
+    return json({
+      ok: true,
+      credited: true,
+      creditedTon: nanoToTonString(BigInt(row.amount_nano)),
+      balanceTon: nanoToTonString(BigInt(account.balance_nano || 0)),
+      txHash: found.hash
+    });
+  }
+
+  if (url.pathname === "/api/ton/withdraw" && request.method === "POST") {
+    const body = await request.json();
+    const amountNano = tonsToNano(body.amountTon);
+    if (amountNano === null || amountNano < MIN_NANO) {
+      return json({ ok: false, error: "حداقل برداشت ۰.۲ TON است." }, 400);
+    }
+    if (amountNano <= FEE_NANO) {
+      return json({ ok: false, error: "مبلغ بعد از کارمزد ۰.۰۵ باید بیشتر از صفر باشد." }, 400);
+    }
+    const account = await readTonAccount(env.DB, playerId);
+    if (!account.wallet_address) {
+      return json({ ok: false, error: "اول کیف پول را وصل کن." }, 400);
+    }
+    const balance = BigInt(account.balance_nano || 0);
+    if (balance < amountNano) {
+      return json({ ok: false, error: "موجودی TON کافی نیست." }, 400);
+    }
+    const net = amountNano - FEE_NANO;
+    const id = randomId();
+    const updated = await env.DB.prepare(`
+      UPDATE ton_accounts
+      SET balance_nano = balance_nano - ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ? AND balance_nano >= ?
+    `).bind(amountNano.toString(), playerId, amountNano.toString()).run();
+    if (Number(updated.meta && updated.meta.changes || 0) !== 1) {
+      return json({ ok: false, error: "موجودی TON کافی نیست." }, 400);
+    }
+    await env.DB.prepare(`
+      INSERT INTO ton_withdrawals
+        (id, player_id, telegram_id, wallet_address, amount_nano, fee_nano, net_nano, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
+    `).bind(
+      id, playerId, String(user.id), account.wallet_address,
+      amountNano.toString(), FEE_NANO.toString(), net.toString()
+    ).run();
+
+    await sendTelegram(
+      env.BOT_TOKEN,
+      user.id,
+      `برداشت شما تایید شد و به کیف پول ${account.wallet_address} واریز می‌شود. مبلغ خالص ${nanoToTonString(net)} TON است. حداکثر تا ۲۴ ساعت آینده.`
+    );
+
+    const fresh = await readTonAccount(env.DB, playerId);
+    return json({
+      ok: true,
+      withdrawalId: id,
+      netTon: nanoToTonString(net),
+      feeTon: "0.05",
+      balanceTon: nanoToTonString(BigInt(fresh.balance_nano || 0))
+    });
+  }
+
+  return null;
+}
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -228,8 +448,20 @@ export default {
       }
     }
 
-    if (url.pathname !== "/api/init" && url.pathname !== "/api/save") {
-      return json({ error: "Not found" }, 404);
+const tonPaths = [
+  "/api/ton/state",
+  "/api/ton/link",
+  "/api/ton/deposit/create",
+  "/api/ton/deposit/confirm",
+  "/api/ton/withdraw"
+];
+if (
+  url.pathname !== "/api/init" &&
+  url.pathname !== "/api/save" &&
+  !tonPaths.includes(url.pathname)
+) {
+  return json({ error: "Not found" }, 404);
+}
     }
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -237,6 +469,8 @@ export default {
       const initData = request.headers.get("X-Telegram-Init-Data");
       const user = await verifyTelegram(initData, env.BOT_TOKEN);
       const playerId = await getPlayerId(env.DB, user);
+      const tonResult = await handleTonRoutes(request, env, url, user, playerId);
+if (tonResult) return tonResult;
 
       if (url.pathname === "/api/init") {
         const result = await initializePlayer(env.DB, playerId);
