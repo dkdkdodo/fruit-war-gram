@@ -244,8 +244,8 @@ async function sendTelegram(botToken, chatId, text) {
 }
 
 async function findDepositOnChain(comment, minNano, apiKey) {
-const url = TONAPI + "/blockchain/accounts/" + encodeURIComponent(HOT_WALLET) + "/transactions?limit=40";
-  const url = `\( {TONAPI}/blockchain/accounts/ \){encodeURIComponent(HOT_WALLET)}/transactions?limit=40`;
+  const headers = apiKey ? { Authorization: "Bearer " + apiKey } : {};
+  const url = TONAPI + "/blockchain/accounts/" + encodeURIComponent(HOT_WALLET) + "/transactions?limit=40";
   const response = await fetch(url, { headers });
   if (!response.ok) throw new Error("TonAPI unavailable");
   const data = await response.json();
