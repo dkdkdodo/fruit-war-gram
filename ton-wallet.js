@@ -4,7 +4,7 @@
 
   const API_BASE = "https://fruit-war-gram-api.kokcity48.workers.dev";
   const MANIFEST_URL = "https://dkdkdodo.github.io/fruit-war-gram/tonconnect-manifest.json";
-  const HOT_WALLET = "UQCFveACEBeaSypp9SzAuwtYThN98IUHQN3KHVq_a6trT13TONONININonstSERNAME";
+  const HOT_WALLET = "UQCFveACEBeaSypp9SzAuwtYThN98IUHQN3KHVq_a6trT13g";
   const TWA_RETURN = "https://t.me/FruitWarBot/app";
   const MIN_TON = 0.2;
   const WITHDRAW_FEE = 0.05;
