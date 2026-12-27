@@ -5824,95 +5824,9 @@ async function startGame(){
 
 
 </script>
-<script src="./cloud-save.js?v=2"></script>
-<script>
-  // ========== TON Connect ==========
-  let tonConnectUI = null;
-  let connectedTonAddress = null;
-
-  // موجودی TON کاربر (بعداً از سرور هم همگام می‌شه)
-  if (typeof gameSave.tonBalance === "undefined") {
-    gameSave.tonBalance = 0;
-  }
-
-  function updateTonBalanceUI() {
-    const balance = Number(gameSave.tonBalance || 0).toFixed(2);
-    const el1 = document.getElementById("tonBalance");
-    const el2 = document.getElementById("profileTonBalance");
-    if (el1) el1.textContent = balance;
-    if (el2) el2.textContent = balance;
-  }
-
-  function shortAddress(addr) {
-    if (!addr) return "-";
-    return addr.slice(0, 6) + "..." + addr.slice(-4);
-  }
-
-  function showConnectedUI(address) {
-    connectedTonAddress = address;
-    document.getElementById("tonConnectSection").style.display = "none";
-    document.getElementById("tonConnectedSection").style.display = "block";
-    document.getElementById("connectedWalletAddress").textContent = shortAddress(address);
-    updateTonBalanceUI();
-  }
-
-  function showDisconnectedUI() {
-    connectedTonAddress = null;
-    document.getElementById("tonConnectSection").style.display = "block";
-    document.getElementById("tonConnectedSection").style.display = "none";
-  }
-
-  async function initTonConnect() {
-    if (!window.TON_CONNECT_UI) {
-      console.error("TON Connect UI not loaded");
-      return;
-    }
-
-    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: "https://dkdkdodo.github.io/fruit-war-gram/tonconnect-manifest.json",
-      buttonRootId: "tonConnectButton",
-      actionsConfiguration: {
-        twaReturnUrl: "https://t.me/YOUR_BOT_USERNAME/app"   //@FruitWarGram_bot
-      }
-    });
-
-    // اگر قبلاً وصل بوده
-    const wallet = tonConnectUI.wallet;
-    if (wallet) {
-      showConnectedUI(wallet.account.address);
-    }
-
-    // وقتی وصل یا قطع می‌شه
-    tonConnectUI.onStatusChange((wallet) => {
-      if (wallet) {
-        showConnectedUI(wallet.account.address);
-        // اینجا بعداً آدرس رو به سرور هم می‌فرستیم
-      } else {
-        showDisconnectedUI();
-      }
-    });
-  }
-
-  function disconnectTonWallet() {
-    if (tonConnectUI) {
-      tonConnectUI.disconnect();
-    }
-  }
-
-  // فعلاً خالی (مرحله بعد پر می‌کنیم)
-  function openDeposit() {
-    message("Deposit section coming in next update");
-  }
-
-  function openWithdraw() {
-    message("Withdraw section coming in next update");
-  }
-
-  // وقتی صفحه لود شد
-  document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(initTonConnect, 800);
-    updateTonBalanceUI();
-  });
+<script src="./cloud-save.js?v=2"></script>l
 </script>
+  });<script src="./ton-wallet.js?v=1"></script>
+ <script src="./ton-wallet.js?v=1"></script> 
   </body>
-</html>
+<htmll>
