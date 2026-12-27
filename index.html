@@ -63,17 +63,201 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .village-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
 .game-top{position:absolute;z-index:20;top:10px;left:50%;transform:translateX(-50%);width:94%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .
-  .profile-avatar{position:relative;z-index:30;pointer-events:auto;cursor:pointer}
-.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none} 
-.profile-hint{text-align:center;font-size:9px;color:#d8e7f5;margin-top:3px}
-.hut{position:absolute;z-index:3;border:0;background:transparent;padding:0;width:27%;height:16%;display:flex;align-items:center;justify-content:center}
-.hut img{width:100%;height:100%;object-fit:contain}
-.hut-label{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:900;color:#fff;background:#08111dcc;border-radius:8px;padding:3px 6px}
-#hut1{left:3%;top:39%;width:29%;height:16%}#hut2{left:35.5%;top:39%;width:29%;height:16%}#hut3{right:3%;top:39%;width:29%;height:16%}
-#hut4{left:2%;top:54%;width:29%;height:16%}#hut5{left:35.5%;top:54%;width:29%;height:16%}#hut6{right:2%;top:54%;width:29%;height:16%}
-#hut7{left:3%;top:69%;width:29%;height:16%}#hut8{left:35.5%;top:69%;width:29%;height:16%}#hut9{right:3%;top:69%;width:29%;height:16%}
-#mainHouseClick{position:absolute;z-index:8;left:36%;top:19%;width:28%;height:13%;border:0;background:transparent;touch-action:manipulation}
-.bottom-bar{position:absolute;z-index:6;bottom:1.wallet-pill,.profile-wrap{pointer-events:auto}
+.profile-avatar{
+  position:relative;
+  z-index:30;
+  pointer-events:auto;
+  cursor:pointer;
+}
+
+.profile-avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  pointer-events:none;
+}
+
+.profile-hint{
+  text-align:center;
+  font-size:9px;
+  color:#d8e7f5;
+  margin-top:3px;
+}
+
+.hut{
+  position:absolute;
+  z-index:3;
+  border:0;
+  background:transparent;
+  padding:0;
+  width:27%;
+  height:16%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.hut img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.hut-label{
+  position:absolute;
+  bottom:-2px;
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  font-size:9px;
+  font-weight:900;
+  color:#fff;
+  background:#08111dcc;
+  border-radius:8px;
+  padding:3px 6px;
+}
+
+#hut1{left:3%;top:39%;width:29%;height:16%}
+#hut2{left:35.5%;top:39%;width:29%;height:16%}
+#hut3{right:3%;top:39%;width:29%;height:16%}
+#hut4{left:2%;top:54%;width:29%;height:16%}
+#hut5{left:35.5%;top:54%;width:29%;height:16%}
+#hut6{right:2%;top:54%;width:29%;height:16%}
+#hut7{left:3%;top:69%;width:29%;height:16%}
+#hut8{left:35.5%;top:69%;width:29%;height:16%}
+#hut9{right:3%;top:69%;width:29%;height:16%}
+
+#mainHouseClick{
+  position:absolute;
+  z-index:8;
+  left:36%;
+  top:19%;
+  width:28%;
+  height:13%;
+  border:0;
+  background:transparent;
+  touch-action:manipulation;
+}
+
+.wallet-pill,.profile-wrap{
+  pointer-events:auto;
+}
+
+.wallet-pill{
+  position:absolute;
+  top:10px;
+  left:3%;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  max-width:calc(100% - 88px);
+  font-size:11px;
+  font-weight:800;
+}
+
+.wallet-chip{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  padding:5px 7px;
+  border:1px solid #ffffff30;
+  border-radius:10px;
+  background:#07111bef;
+  box-shadow:0 3px 9px #0008;
+  white-space:nowrap;
+  color:#fff;
+}
+
+.wallet-chip img{
+  width:19px;
+  height:19px;
+  object-fit:contain;
+  display:block;
+  border-radius:50%;
+  flex:none;
+}
+
+.wallet-chip b{
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+
+.wallet-chip-ton{
+  gap:4px;
+  border-color:#45b9ff66;
+  color:#d9f3ff;
+  font-size:10px;
+  letter-spacing:.1px;
+}
+
+.wallet-chip-ton b{
+  font-size:11px;
+  color:#fff;
+}
+
+.wallet-chip-ton .ton-mark{
+  font-size:15px;
+  color:#65caff;
+  line-height:1;
+}
+
+.wallet-chip-ton .ton-name{
+  font-size:9px;
+  color:#8fd8ff;
+  font-weight:900;
+}
+
+.profile-wrap{
+  position:absolute;
+  top:10px;
+  right:3%;
+  z-index:21;
+}
+
+.profile-avatar{
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  border:2px solid #48baff;
+  background:radial-gradient(circle,#1a6fb4,#06182a);
+  overflow:hidden;
+  box-shadow:0 0 12px #269cff99,0 0 25px #269cff55;
+  display:block;
+  padding:0;
+  touch-action:manipulation;
+}
+
+.bottom-bar{
+  position:absolute;
+  z-index:6;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:94%;
+  display:flex;
+  justify-content:space-around;
+  background:#07111be8;
+  border:1px solid #ffffff38;
+  border-radius:15px;
+  padding:10px 4px;
+  font-size:10px;
+}
+
+.bottom-bar button{
+  border:0;
+  background:transparent;
+  color:#fff;
+  font-weight:bold;
+}
+
+.bottom-bar span{
+  display:block;
+  font-size:18px;
+  margin-bottom:3px;
+} 
 .wallet-pill{
   position:absolute;top:10px;left:3%;z-index:20;
   display:flex;align-items:center;gap:5px;
