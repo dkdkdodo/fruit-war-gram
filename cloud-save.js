@@ -153,66 +153,184 @@
     return { data: sortedObject(merged), conflicts };
   }
 
-  function showConflictDialog(conflictCount) {
-    return new Promise((resolve) => {
-      const overlay = document.createElement("div");
-      Object.assign(overlay.style, {
-        position: "fixed", inset: "0", zIndex: "2147483647",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        padding: "20px", background: "rgba(0,0,0,.88)",
-        fontFamily: "Arial,sans-serif"
+  
+function showConflictDialog(conflictCount) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+
+    Object.assign(overlay.style, {
+      position: "fixed",
+      inset: "0",
+      zIndex: "2147483647",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "20px",
+      background: "rgba(0,0,0,.90)",
+      fontFamily: "Arial,sans-serif"
+    });
+
+    const panel = document.createElement("div");
+
+    Object.assign(panel.style, {
+      width: "100%",
+      maxWidth: "420px",
+      padding: "22px",
+      borderRadius: "18px",
+      background: "#151c27",
+      border: "1px solid #ff4545",
+      color: "#fff",
+      boxShadow: "0 18px 60px rgba(0,0,0,.65)",
+      textAlign: "center"
+    });
+
+    function makeButton(label, background) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+
+      Object.assign(button.style, {
+        width: "100%",
+        border: "0",
+        borderRadius: "12px",
+        padding: "14px",
+        marginTop: "10px",
+        background,
+        color: "#fff",
+        fontSize: "15px",
+        fontWeight: "800",
+        cursor: "pointer"
       });
 
-      const panel = document.createElement("div");
-      Object.assign(panel.style, {
-        width: "100%", maxWidth: "420px", padding: "22px",
-        borderRadius: "18px", background: "#151c27",
-        border: "1px solid #3b4a60", color: "#fff",
-        boxShadow: "0 18px 60px rgba(0,0,0,.55)", textAlign: "center"
-      });
+      return button;
+    }
+
+    function showChoices() {
+      panel.replaceChildren();
 
       const title = document.createElement("div");
-      title.textContent = "تعارض در ذخیره بازی";
-      Object.assign(title.style, { fontSize: "20px", fontWeight: "800", marginBottom: "12px" });
+      title.textContent = "SAVE CONFLICT";
 
-      const description = document.createElement("p");
-      description.textContent =
-        "ذخیره‌ی این دستگاه و فضای ابری در چند بخش با هم فرق دارند. هیچ نسخه‌ای خودکار جایگزین نمی‌شود. " +
-        conflictCount + " بخش نیاز به انتخاب دارد؛ تغییرات جداگانه‌ی دو نسخه با هم ادغام می‌شوند.";
-      Object.assign(description.style, {
-        fontSize: "14px", lineHeight: "1.8", color: "#cbd5e1", marginBottom: "18px"
+      Object.assign(title.style, {
+        fontSize: "22px",
+        fontWeight: "900",
+        color: "#ff5555",
+        marginBottom: "14px"
       });
 
-      function makeButton(label, background) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-        Object.assign(button.style, {
-          width: "100%", border: "0", borderRadius: "12px", padding: "14px",
-          marginTop: "10px", background, color: "#fff", fontSize: "15px",
-          fontWeight: "800", cursor: "pointer"
-        });
-        return button;
-      }
+      const description = document.createElement("p");
 
-      const localButton = makeButton("نگه‌داشتن نسخه‌ی همین دستگاه", "#2475d0");
-      const cloudButton = makeButton("استفاده از نسخه‌ی فضای ابری", "#334155");
+      description.textContent =
+        "WARNING: The saved data on this device and in cloud storage are different. " +
+        "No version will be overwritten automatically. " +
+        conflictCount +
+        " sections need your attention. Choose which account data version to keep.";
+
+      Object.assign(description.style, {
+        fontSize: "14px",
+        lineHeight: "1.8",
+        color: "#ff7777",
+        marginBottom: "18px"
+      });
+
+      const localButton = makeButton(
+        "KEEP THIS DEVICE'S VERSION",
+        "#2475d0"
+      );
+
+      const cloudButton = makeButton(
+        "USE CLOUD VERSION",
+        "#334155"
+      );
 
       localButton.addEventListener("click", () => {
-        overlay.remove();
-        resolve("local");
-      }, { once: true });
+        showConfirmation("local");
+      });
 
       cloudButton.addEventListener("click", () => {
+        showConfirmation("cloud");
+      });
+
+      panel.append(
+        title,
+        description,
+        localButton,
+        cloudButton
+      );
+    }
+
+    function showConfirmation(choice) {
+      panel.replaceChildren();
+
+      const title = document.createElement("div");
+      title.textContent = "ARE YOU SURE?";
+
+      Object.assign(title.style, {
+        fontSize: "22px",
+        fontWeight: "900",
+        color: "#ff4545",
+        marginBottom: "15px"
+      });
+
+      const description = document.createElement("p");
+
+      description.textContent =
+        choice === "local"
+          ? "You selected this device's saved data. Are you sure you want to keep this version?"
+          : "You selected the cloud saved data. Are you sure you want to use this version?";
+
+      Object.assign(description.style, {
+        fontSize: "15px",
+        lineHeight: "1.8",
+        color: "#ff7777",
+        marginBottom: "18px"
+      });
+
+      const warning = document.createElement("p");
+      warning.textContent =
+        "Please check your choice carefully before confirming.";
+
+      Object.assign(warning.style, {
+        fontSize: "12px",
+        color: "#ff5555",
+        marginBottom: "14px"
+      });
+
+      const yesButton = makeButton(
+        "YES, I'M SURE",
+        "#b42323"
+      );
+
+      const noButton = makeButton(
+        "NO, GO BACK",
+        "#334155"
+      );
+
+      yesButton.addEventListener("click", () => {
         overlay.remove();
-        resolve("cloud");
+        resolve(choice);
       }, { once: true });
 
-      panel.append(title, description, localButton, cloudButton);
-      overlay.appendChild(panel);
-      (document.body || document.documentElement).appendChild(overlay);
-    });
-  }
+      noButton.addEventListener("click", () => {
+        showChoices();
+      });
+
+      panel.append(
+        title,
+        description,
+        warning,
+        yesButton,
+        noButton
+      );
+    }
+
+    overlay.appendChild(panel);
+    (document.body || document.documentElement).appendChild(overlay);
+
+    showChoices();
+  });
+}
+
 
   async function apiRequest(path, body, keepalive, timeoutMs) {
     const initData = getInitData();
