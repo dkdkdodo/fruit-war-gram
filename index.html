@@ -4515,9 +4515,8 @@ const BATTLE_CARD_STATS = {
 
 
 function getBattleCardStats(cardKey) {
-  return BATTLE_CARD_STATS[cardKey] || null;
+  return FWGCardEngine.getStats(cardKey);
 }
-
 // Create a battle-ready card instance
 function createBattleCard(cardKey, equipment = {}) {
   const baseStats = getBattleCardStats(cardKey);
