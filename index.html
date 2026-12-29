@@ -3483,6 +3483,7 @@ const SAVE_KEY="fwgSave",CARDS_KEY="fwgCards";
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
 let gameSave=readJSON(SAVE_KEY,{level:1,coins:0,firstFruitPacks:0});
 let cardInventory=readJSON(CARDS_KEY,{});
+const cardInventoryService = FWGCardInventory.create(cardInventory, FWGCardEngine);
 gameSave.level=Math.min(10,Math.max(1,Number(gameSave.level)||1));
 gameSave.coins=Math.max(0,Number(gameSave.coins)||0);
 gameSave.firstFruitPacks=Math.max(0,Number(gameSave.firstFruitPacks)||0);
