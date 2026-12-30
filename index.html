@@ -3950,7 +3950,7 @@ if (stage) {
 
   renderBattleTeam();
 }
-
+if (window.resumeGameMusic) window.resumeGameMusic();
 function openMonsterBattle() {
   showPage("monsterBattlePage");
   document.getElementById("bossPointsPanel").style.display = "none";
