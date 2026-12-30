@@ -282,7 +282,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     const body = await request.json();
     const walletAddress = String(body.walletAddress || "").trim();
     if (!/^(0:[0-9a-fA-F]{64}|[EU]Q[A-Za-z0-9_-]{46})$/.test(walletAddress)) {
-      return json({ ok: false, error: "آدرس کیف پول نامعتبر است." }, 400);
+      return json({ ok: false, error: "Invalid wallet address." }, 400);
     }
     await ensureTonAccount(env.DB, playerId);
     await env.DB.prepare(
@@ -295,7 +295,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     const body = await request.json();
     const amountNano = tonsToNano(body.amountTon);
     if (amountNano === null || amountNano < MIN_NANO) {
-      return json({ ok: false, error: "حداقل واریز ۰.۲ TON است." }, 400);
+      return json({ ok: false, error: "Minimum deposit is 0.2 TON." }, 400);
     }
     const depositId = randomId();
     const comment = `fwgdep:${depositId}`;
@@ -318,7 +318,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     const row = await env.DB.prepare(
       "SELECT * FROM ton_deposits WHERE id = ? AND player_id = ?"
     ).bind(depositId, playerId).first();
-    if (!row) return json({ ok: false, error: "درخواست واریز پیدا نشد." }, 404);
+    if (!row) return json({ ok: false, error: "Deposit request not found." }, 404);
 
     if (row.status === "credited") {
       const account = await readTonAccount(env.DB, playerId);
@@ -336,7 +336,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     const used = await env.DB.prepare(
       "SELECT id FROM ton_deposits WHERE tx_hash = ?"
     ).bind(found.hash).first();
-    if (used) return json({ ok: false, error: "این تراکنش قبلاً استفاده شده." }, 409);
+    if (used) return json({ ok: false, error: "This transaction was already used." }, 409);
 
     await ensureTonAccount(env.DB, playerId);
     await env.DB.prepare(`
@@ -354,7 +354,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     await sendTelegram(
       env.BOT_TOKEN,
       user.id,
-      `واریز ${nanoToTonString(BigInt(row.amount_nano))} TON تایید شد و به موجودی بازی اضافه شد.`
+      `Deposit of ${nanoToTonString(BigInt(row.amount_nano))} TON confirmed and added to your game balance.`
     );
     return json({
       ok: true,
@@ -369,18 +369,18 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     const body = await request.json();
     const amountNano = tonsToNano(body.amountTon);
     if (amountNano === null || amountNano < MIN_NANO) {
-      return json({ ok: false, error: "حداقل برداشت ۰.۲ TON است." }, 400);
+      return json({ ok: false, error: "Minimum withdrawal is 0.2 TON." }, 400);
     }
     if (amountNano <= FEE_NANO) {
-      return json({ ok: false, error: "مبلغ بعد از کارمزد ۰.۰۵ باید بیشتر از صفر باشد." }, 400);
+      return json({ ok: false, error: "Amount after the 0.05 fee must be greater than zero." }, 400);
     }
     const account = await readTonAccount(env.DB, playerId);
     if (!account.wallet_address) {
-      return json({ ok: false, error: "اول کیف پول را وصل کن." }, 400);
+      return json({ ok: false, error: "Connect your wallet first." }, 400);
     }
     const balance = BigInt(account.balance_nano || 0);
     if (balance < amountNano) {
-      return json({ ok: false, error: "موجودی TON کافی نیست." }, 400);
+      return json({ ok: false, error: "Insufficient TON balance." }, 400);
     }
     const net = amountNano - FEE_NANO;
     const id = randomId();
@@ -390,7 +390,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
       WHERE player_id = ? AND balance_nano >= ?
     `).bind(amountNano.toString(), playerId, amountNano.toString()).run();
     if (Number(updated.meta && updated.meta.changes || 0) !== 1) {
-      return json({ ok: false, error: "موجودی TON کافی نیست." }, 400);
+      return json({ ok: false, error: "Insufficient TON balance." }, 400);
     }
     await env.DB.prepare(`
       INSERT INTO ton_withdrawals
@@ -404,7 +404,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
     await sendTelegram(
       env.BOT_TOKEN,
       user.id,
-      `برداشت شما تایید شد و به کیف پول ${account.wallet_address} واریز می‌شود. مبلغ خالص ${nanoToTonString(net)} TON است. حداکثر تا ۲۴ ساعت آینده.`
+      `Your withdrawal is approved and will be sent to wallet ${account.wallet_address}. Net amount: ${nanoToTonString(net)} TON. Within 24 hours.`
     );
 
     const fresh = await readTonAccount(env.DB, playerId);
