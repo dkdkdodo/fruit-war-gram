@@ -3,10 +3,16 @@
   "use strict";
 
   const CONFIG = {
-    enabled:true, 
+    enabled: true,
+    devKey: "FWG-DEV-9X4M-72QK",
     channelUsername: "FruitWarGram",
     supportUsername: "FWG_gam"
   };
+
+  function hasDeveloperAccess() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("dev") === CONFIG.devKey;
+  }
 
   function showMaintenance() {
     if (document.getElementById("fwg-maintenance-screen")) return;
@@ -47,13 +53,8 @@
         background: transparent;
       }
 
-      #fwg-maintenance-screen .community {
-        top: 82.2%;
-      }
-
-      #fwg-maintenance-screen .support {
-        top: 90.4%;
-      }
+      #fwg-maintenance-screen .community { top: 82.2%; }
+      #fwg-maintenance-screen .support { top: 90.4%; }
     `;
 
     const screen = document.createElement("div");
@@ -88,6 +89,7 @@
 
   window.FWG_MAINTENANCE = {
     enabled: CONFIG.enabled,
+    hasDeveloperAccess: hasDeveloperAccess,
     show: showMaintenance
   };
 })();
