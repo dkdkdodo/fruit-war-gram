@@ -6129,6 +6129,16 @@ async function startGame(){
 /* START GAME */
 (function(){
   function bootFruitWarGram(){
+
+    // Maintenance Mode
+    if (
+      window.FWG_MAINTENANCE &&
+      window.FWG_MAINTENANCE.enabled
+    ) {
+      window.FWG_MAINTENANCE.show();
+      return;
+    }
+
     document.querySelectorAll("img").forEach(img=>{
       img.addEventListener("error",()=>{
         img.classList.add("asset-missing");
@@ -6149,7 +6159,6 @@ async function startGame(){
     bootFruitWarGram();
   }
 })();
-
 
 
 </script>
