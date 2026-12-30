@@ -3,7 +3,7 @@
   "use strict";
 
   const CONFIG = {
-    enabled: ture,
+    enabled:true, 
     channelUsername: "FruitWarGram",
     supportUsername: "FWG_gam"
   };
