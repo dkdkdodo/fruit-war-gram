@@ -3,7 +3,7 @@
   "use strict";
 
   const CONFIG = {
-    enabled: true,
+    enabled: False,
     devKey: "FWG-DEV-9X4M-72QK",
     channelUsername: "FruitWarGram",
     supportUsername: "FWG_gam"
