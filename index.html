@@ -4421,7 +4421,7 @@ function finishBossBattle(victory) {
 
   stage.appendChild(result);
 }
-  
+  if (window.resumeGameMusic) window.resumeGameMusic();
 function openOfflineBattle() {
   showPage("offlineBattlePage");
   document.getElementById("offlineBattlePage").classList.remove("boss-team-select");
