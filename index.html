@@ -3972,6 +3972,7 @@ function startBossBattle() {
     return;
   }
 
+  if (window.pauseGameMusic) window.pauseGameMusic();
   const players = selectedBattleTeam.map(key => {
     const card = createBattleCard(key);
     if (card) {
