@@ -6132,9 +6132,10 @@ async function startGame(){
 
     // Maintenance Mode
     if (
-      window.FWG_MAINTENANCE &&
-      window.FWG_MAINTENANCE.enabled
-    ) {
+  window.FWG_MAINTENANCE &&
+  window.FWG_MAINTENANCE.enabled &&
+  !window.FWG_MAINTENANCE.hasDeveloperAccess()
+) {
       window.FWG_MAINTENANCE.show();
       return;
     }
