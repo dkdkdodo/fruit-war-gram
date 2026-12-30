@@ -5330,18 +5330,68 @@ if(color){
   document.getElementById("cardDetail").classList.add("active");
 }
 function closeCardDetail(){document.getElementById("cardDetail").classList.remove("active");const snow=document.getElementById("detailSnow");if(snow){snow.classList.remove("active");snow.innerHTML=""}}
+
 function buyFirstFruit(){
- const price=1000;if(gameSave.coins<price){message("Not enough coins!");return}
- const key=cardKey("common",1,"carrot");
- if(!cardInventoryService.add(key,3)){message("Could not add the cards. Please try again.");return}
- gameSave.coins-=price;gameSave.firstFruitPacks++;
- saveGame();saveCards();updateGameUI();
- const card=cardInfo(key);
- const cards=document.getElementById("openingCards");cards.innerHTML="";
- for(let i=0;i<3;i++){const wrap=document.createElement("div");wrap.className="opening-card-wrap";const img=document.createElement("img");img.src=card.image;img.className="opening-card";img.alt=cardTitle(card);wrap.appendChild(img);cards.appendChild(wrap)}
+ const price = 1000;
+
+ if(gameSave.coins < price){
+  message("Not enough coins!");
+  return;
+ }
+
+ // Draw 3 independent cards: 50% Carrot, 50% Tomato
+ const drawnKeys = Array.from({length:3}, () =>
+  cardKey("common", 1, Math.random() < 0.5 ? "carrot" : "tomato")
+ );
+
+ // Count how many copies of each card were drawn
+ const counts = {};
+ drawnKeys.forEach(key => {
+  counts[key] = (counts[key] || 0) + 1;
+ });
+
+ // Add cards to inventory
+ const added = [];
+
+ for(const [key, amount] of Object.entries(counts)){
+  if(!cardInventoryService.add(key, amount)){
+   added.forEach(item => cardInventoryService.remove(item.key, item.amount));
+   message("Could not add the cards. Please try again.");
+   return;
+  }
+  added.push({key, amount});
+ }
+
+ // Charge coins only after successful card addition
+ gameSave.coins -= price;
+ gameSave.firstFruitPacks++;
+
+ saveGame();
+ saveCards();
+ updateGameUI();
+
+ // Show the 3 actual drawn cards
+ const cards = document.getElementById("openingCards");
+ cards.innerHTML = "";
+
+ drawnKeys.forEach(key => {
+  const card = cardInfo(key);
+  const wrap = document.createElement("div");
+  wrap.className = "opening-card-wrap";
+
+  const img = document.createElement("img");
+  img.src = card.image;
+  img.className = "opening-card";
+  img.alt = cardTitle(card);
+
+  wrap.appendChild(img);
+  cards.appendChild(wrap);
+ });
+
  document.getElementById("packOpening").classList.add("active");
  message("First Fruit Pack opened!");
 }
+
 function closePackOpening(){document.getElementById("packOpening").classList.remove("active");renderMyCards()}
 function showFusion(){
   showPage("fusionPage");
