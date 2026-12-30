@@ -4759,7 +4759,7 @@ function startOfflineBattle() {
     message("Select 3 cards first!");
     return;
   }
-
+if (window.pauseGameMusic) window.pauseGameMusic();
   battleLevelNow = offlineBattleLevel;
   battleRewardClaimed = false;
   battleBusy = true;
