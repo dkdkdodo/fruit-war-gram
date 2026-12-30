@@ -6215,5 +6215,26 @@ async function startGame(){
 </script>
 <script src="./cloud-save.js?v=2"></script>
 <script src="./ton-wallet.js?v=1"></script>
+    <script>
+(function () {
+  const clickSound = new Audio("./wooden_click.wav");
+  clickSound.preload = "auto";
+  clickSound.volume = 0.45;
+
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest(
+      'button, input[type="button"], input[type="submit"], [role="button"]'
+    );
+
+    if (!button || button.disabled || button.dataset.noSfx === "true") {
+      return;
+    }
+
+    const sound = clickSound.cloneNode();
+    sound.volume = clickSound.volume;
+    sound.play().catch(() => {});
+  }, true);
+})();
+    </script>
 </body>
 </html>
