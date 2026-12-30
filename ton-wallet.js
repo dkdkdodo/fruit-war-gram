@@ -1,4 +1,4 @@
-/اضافه میفهuit War Gram — TON deposit / withdraw */
+/* Fruit War Gram — TON deposit / withdraw */
 (function () {
   "use strict";
 
@@ -35,7 +35,7 @@
 
   async function api(path, body) {
     const initData = getInitData();
-    if (!initData) throw new Error("Open the game inside Telegram"); 
+    if (!initData) throw new Error("Open the game inside Telegram.");
     const response = await fetch(API_BASE + path, {
       method: "POST",
       headers: {
@@ -47,14 +47,14 @@
     let result = {};
     try { result = await response.json(); } catch (_) {}
     if (!response.ok || result.ok === false) {
-      throw new Error(result.error || ("Request failed(" + response.status + ")"));
+      throw new Error(result.error || ("Request failed (" + response.status + ")"));
     }
     return result;
   }
 
   function updateTonBalanceUI() {
     const balance = Number(gameSave.tonBalance || 0);
-    const text = balance.toFixed(4).replace(/0+\( /, "").replace(/\. \)/, "") || "0";
+    const text = balance.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") || "0";
     const main = document.getElementById("tonBalance");
     const profile = document.getElementById("profileTonBalance");
     if (main) main.textContent = text;
@@ -94,7 +94,7 @@
   }
 
   function textCommentBoc(text) {
-    if (!window.tonBeginCell) throw new Error("TON library is not loaded yet."); 
+    if (!window.tonBeginCell) throw new Error("TON library is not loaded yet.");
     return window.tonBeginCell()
       .storeUint(0, 32)
       .storeStringTail(text)
@@ -164,9 +164,9 @@
   }
 
   function openDeposit() {
-    if (!connectedTonAddress) return toast("Connect your wallet first"); 
+    if (!connectedTonAddress) return toast("Connect your wallet first.");
     openModal("Deposit TON",
-      '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">At least' + MIN_TON + 'The deposit fee is zero. The balance will be credited to the account only after confirmation.</p>' +
+      '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">Minimum ' + MIN_TON + ' TON. No deposit fee. Balance is credited only after blockchain confirmation.</p>' +
       '<input id="depositAmount" type="number" min="0.2" step="0.01" value="0.2" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #3b4a60;background:#0b1118;color:#fff;">' +
       '<button id="depositGo" class="gold-button" style="margin-top:12px;">Pay with wallet</button>' +
       '<p id="depositStatus" style="margin-top:10px;font-size:13px;color:#9fd0ff;"></p>',
@@ -181,14 +181,14 @@
     const amount = Number(document.getElementById("depositAmount").value);
     const status = document.getElementById("depositStatus");
     if (!Number.isFinite(amount) || amount < MIN_TON) {
-      status.textContent = "Minimum deposit." + MIN_TON + " TON Token.";
+      status.textContent = "Minimum deposit is " + MIN_TON + " TON.";
       return;
     }
     busy = true;
     try {
-      status.textContent = "Creating a request...";
+      status.textContent = "Creating request...";
       const created = await api("/api/ton/deposit/create", { amountTon: amount });
-      status.textContent = "Confirm wallet.";
+      status.textContent = "Confirm in your wallet...";
       await tonConnectUI.sendTransaction({
         validUntil: Math.floor(Date.now() / 1000) + 300,
         messages: [{
@@ -197,10 +197,10 @@
           payload: textCommentBoc(created.comment)
         }]
       });
-      status.textContent = "Transaction sent. Exploring Blockchain";
+      status.textContent = "Transaction sent. Checking blockchain...";
       await waitForDeposit(created.depositId, status);
     } catch (error) {
-      status.textContent = error.message || "";
+      status.textContent = error.message || "Deposit cancelled.";
     } finally {
       busy = false;
     }
@@ -209,31 +209,31 @@
   async function waitForDeposit(depositId, status) {
     for (let i = 0; i < 20; i++) {
       await new Promise((resolve) => setTimeout(resolve, 4000));
-      trDeposit canceled. y {
+      try {
         const check = await api("/api/ton/deposit/confirm", { depositId });
         if (check.credited) {
           gameSave.tonBalance = Number(check.balanceTon) || 0;
           updateTonBalanceUI();
-          status.textContent = "Deposit confirmed.+" + check.creditedTon + " TON";
-          toast("واریز تایید شد.");
+          status.textContent = "Deposit confirmed. +" + check.creditedTon + " TON";
+          toast("Deposit confirmed.");
           return;
         }
-        status.textContent = "هنوز روی بلاکچین دیده نشده... (" + (i + 1) + "/20)";
+        status.textContent = "Not found on-chain yet... (" + (i + 1) + "/20)";
       } catch (error) {
         status.textContent = error.message;
       }
     }
-    status.textContent = "هنوز تایید نشده. چند دقیقه بعد دوباره وارد شو.";
+    status.textContent = "Not confirmed yet. Come back in a few minutes.";
   }
 
   function openWithdraw() {
-    if (!connectedTonAddress) return toast("اول کیف پول را وصل کن.");
-    openModal("برداشت TON",
-      '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">حداقل ' + MIN_TON + ' TON. کارمزد هر برداشت ' + WITHDRAW_FEE + ' TON است و از مبلغ کم می‌شود. واریز واقعی حداکثر تا ۲۴ ساعت.</p>' +
-      '<p style="font-size:12px;color:#9fd0ff;">مقصد: ' + shortAddress(connectedTonAddress) + '</p>' +
-      '<p style="font-size:12px;">موجودی: ' + (Number(gameSave.tonBalance) || 0) + ' TON</p>' +
+    if (!connectedTonAddress) return toast("Connect your wallet first.");
+    openModal("Withdraw TON",
+      '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">Minimum ' + MIN_TON + ' TON. Each withdrawal has a ' + WITHDRAW_FEE + ' TON fee deducted from the amount. Payout within 24 hours.</p>' +
+      '<p style="font-size:12px;color:#9fd0ff;">To: ' + shortAddress(connectedTonAddress) + '</p>' +
+      '<p style="font-size:12px;">Balance: ' + (Number(gameSave.tonBalance) || 0) + ' TON</p>' +
       '<input id="withdrawAmount" type="number" min="0.2" step="0.01" value="0.2" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #3b4a60;background:#0b1118;color:#fff;">' +
-      '<button id="withdrawGo" class="gold-button" style="margin-top:12px;">ثبت برداشت</button>' +
+      '<button id="withdrawGo" class="gold-button" style="margin-top:12px;">Request withdraw</button>' +
       '<p id="withdrawStatus" style="margin-top:10px;font-size:13px;color:#9fd0ff;"></p>',
       () => {
         document.getElementById("withdrawGo").onclick = submitWithdraw;
@@ -246,23 +246,23 @@
     const amount = Number(document.getElementById("withdrawAmount").value);
     const status = document.getElementById("withdrawStatus");
     if (!Number.isFinite(amount) || amount < MIN_TON) {
-      status.textContent = "حداقل برداشت " + MIN_TON + " TON است.";
+      status.textContent = "Minimum withdrawal is " + MIN_TON + " TON.";
       return;
     }
     if (amount - WITHDRAW_FEE <= 0) {
-      status.textContent = "مبلغ بعد از کارمزد باید بیشتر از صفر باشد.";
+      status.textContent = "Amount after fee must be greater than zero.";
       return;
     }
     busy = true;
     try {
-      status.textContent = "در حال ثبت...";
+      status.textContent = "Submitting...";
       const result = await api("/api/ton/withdraw", { amountTon: amount });
       gameSave.tonBalance = Number(result.balanceTon) || 0;
       updateTonBalanceUI();
-      status.textContent = "ثبت شد. خالص قابل واریز: " + result.netTon + " TON. پیام تایید در تلگرام می‌آید.";
-      toast("برداشت ثبت شد.");
+      status.textContent = "Submitted. Net payout: " + result.netTon + " TON. Confirmation will be sent in Telegram.";
+      toast("Withdrawal submitted.");
     } catch (error) {
-      status.textContent = error.message || "برداشت ناموفق بود.";
+      status.textContent = error.message || "Withdrawal failed.";
     } finally {
       busy = false;
     }
