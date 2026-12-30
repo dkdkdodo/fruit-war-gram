@@ -6236,5 +6236,46 @@ async function startGame(){
   }, true);
 })();
     </script>
-</body>
+<script>
+(function () {
+  const music = new Audio("./forest_ambient_beat.wav");
+  music.loop = true;
+  music.preload = "auto";
+  music.volume = 0.32;
+
+  let pausedForBattle = false;
+  let started = false;
+
+  function startMusic() {
+    if (pausedForBattle) return;
+
+    music.play().then(() => {
+      started = true;
+    }).catch(() => {});
+  }
+
+  window.pauseGameMusic = function () {
+    pausedForBattle = true;
+    music.pause();
+  };
+
+  window.resumeGameMusic = function () {
+    pausedForBattle = false;
+    startMusic();
+  };
+
+  document.addEventListener("pointerdown", function () {
+    if (!pausedForBattle && !started) startMusic();
+  }, { once: true, capture: true });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      music.pause();
+    } else if (!pausedForBattle && started) {
+      startMusic();
+    }
+  });
+})();
+        </script>
+  </body>
 </html>
