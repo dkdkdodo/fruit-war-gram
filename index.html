@@ -3295,6 +3295,19 @@ button:disabled {
 
 
 #bankPage{display:none;position:fixed;inset:0;z-index:30;overflow-y:auto;background:#050505;padding:12px 12px 28px}.bank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.bank-level{background:linear-gradient(#247ee8,#0750a8);border:1px solid #65b5ff;color:#fff;border-radius:12px;padding:10px 15px;font-weight:900;min-width:105px}.bank-upgrade{background:#080b10;border:1px solid #2787ff;color:#58aaff;border-radius:12px;padding:10px 12px;font-weight:900;flex:1}.bank-scene{position:relative;width:min(100%,430px);aspect-ratio:9/16;margin:0 auto;background:#050505 center/100% 100% no-repeat;border-radius:14px;overflow:hidden}.bank-stat{position:absolute;bottom:3.2%;width:29%;min-height:74px;border-radius:50%;border:2px solid #66baff;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:5px;color:#fff;font-size:11px;font-weight:800}.bank-stat strong{font-size:15px;color:#7dc1ff;margin-bottom:3px}.bank-earned{left:2%}.bank-claim{left:35.5%;width:29%;height:17%;bottom:1.6%;background:radial-gradient(circle,#249cff,#064a9b);border:3px solid #a9ddff;font-size:15px;color:white;font-weight:1000}.bank-time{right:2%}.bank-error{display:none;margin:10px auto 0;max-width:430px;text-align:center;background:#8b1010;border:1px solid #ff5555;border-radius:10px;padding:12px;color:#fff;font-weight:900}.bank-confirm{display:none;position:fixed;inset:0;z-index:90;background:#000b;align-items:center;justify-content:center;padding:24px}.bank-confirm-card{width:min(100%,320px);background:#101820;border:1px solid #398bdb;border-radius:16px;padding:20px;text-align:center}.bank-confirm-actions{display:flex;gap:12px;margin-top:18px}.bank-confirm-actions button{flex:1;padding:12px;border:0;border-radius:9px;font-weight:900;color:#fff}.bank-yes{background:#168a42}.bank-no{background:#a51d27}
+
+#gameWalletButton{position:absolute;top:56px;left:3%;z-index:22;width:48px;height:48px;padding:5px;border:1px solid #65caff99;border-radius:13px;background:linear-gradient(145deg,#102c43,#06111d);box-shadow:0 3px 12px #0009;display:grid;place-items:center;touch-action:manipulation}
+#gameWalletButton img{width:100%;height:100%;object-fit:contain;display:block}
+#gameTonBalancePanel{display:none;position:fixed;inset:0;z-index:9999;background:#000c;align-items:center;justify-content:center;padding:22px}
+#gameTonBalancePanel.active{display:flex}
+.game-ton-panel-card{position:relative;width:100%;max-width:340px;padding:30px 18px 26px;text-align:center;border:1px solid #4bbfff99;border-radius:22px;background:radial-gradient(ellipse at top,#163c58,#07111b 68%);box-shadow:0 0 35px #159bff35}
+.game-ton-close{position:absolute;top:9px;right:12px;width:34px;height:34px;border:0;border-radius:9px;background:#ffffff18;color:#fff;font-size:25px}
+.game-ton-panel-icon{width:76px;height:76px;object-fit:contain;margin:0 auto 13px;display:block}
+.game-ton-panel-title{font-size:13px;font-weight:900;letter-spacing:2px;color:#a9dfff}
+.game-ton-panel-amount{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;color:#fff;font-variant-numeric:tabular-nums}
+.game-ton-panel-amount strong{font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
+.game-ton-panel-amount span{font-size:23px;color:#65caff}
+.game-ton-panel-unit{margin-top:8px;color:#8fd8ff;font-size:12px;font-weight:900;letter-spacing:1px}
 </style>
 </head>
   <body>
@@ -3491,6 +3504,20 @@ button:disabled {
     <b id="tonBalance">0</b>
     <span class="ton-mark">✧</span>
     <span class="ton-name">GRAM[ton]</span>
+  </div>
+</div>
+
+<button id="gameWalletButton" type="button" onclick="openGameTonBalance()" aria-label="Open TON balance">
+  <img src="wallet.png" alt="Wallet">
+</button>
+
+<div id="gameTonBalancePanel" role="dialog" aria-modal="true" aria-label="TON balance">
+  <div class="game-ton-panel-card">
+    <button class="game-ton-close" type="button" onclick="closeGameTonBalance()" aria-label="Close">×</button>
+    <img class="game-ton-panel-icon" src="wallet.png" alt="">
+    <div class="game-ton-panel-title">MY TON BALANCE</div>
+    <div class="game-ton-panel-amount"><span>✧</span><strong id="gameTonBalanceLarge">0</strong><span>✧</span></div>
+    <div class="game-ton-panel-unit">GRAM[ton]</div>
   </div>
 </div>
 
@@ -6950,5 +6977,20 @@ async function startGame(){
 })();
 </script>
 
-  </body>
+  
+<script>
+function openGameTonBalance(){
+  const panel=document.getElementById("gameTonBalancePanel");
+  const source=document.getElementById("tonBalance");
+  const target=document.getElementById("gameTonBalanceLarge");
+  if(target) target.textContent=source?source.textContent:"0";
+  if(panel) panel.classList.add("active");
+}
+function closeGameTonBalance(){
+  const panel=document.getElementById("gameTonBalancePanel");
+  if(panel) panel.classList.remove("active");
+}
+document.addEventListener("keydown",function(event){if(event.key==="Escape")closeGameTonBalance();});
+</script>
+</body>
 </html>
