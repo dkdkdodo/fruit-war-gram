@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const API="https://fruit-war-gram-api.kokcity48.workers.dev";
-let level=1,busy=false,selectedMilestone=null,freePending=0,freeNextInSeconds=3600,freeTimerRefreshing=false;
+let level=1,busy=false,selectedMilestone=null,freePending=0,freeElapsedSeconds=0,freeTimerRefreshing=false;
 const MILESTONES=[1,2,10,20,30,40,50];
 const $=id=>document.getElementById(id);
 if(typeof window.registerGameAssets==="function")window.registerGameAssets("bank1.jpg","bank2.jpg","bank10.jpg","bank20.jpg","bank30.jpg","bank40.jpg","bank50.jpg");
@@ -62,14 +62,9 @@ function selectMilestone(n){
  updateMilestoneStates();
 }
 function updateFreeBonus(){
- const amount=$("bankFreeEarned"),timer=$("bankFreeTimer");
- if(amount)amount.textContent=fmt(freePending)+" / 150";
- if(!timer)return;
- if(freePending>=150){timer.textContent="MAX BONUS READY";}
- else{
-  const s=Math.max(0,freeNextInSeconds),hh=Math.floor(s/3600),mm=Math.floor((s%3600)/60),ss=s%60;
-  timer.textContent="NEXT +50 IN "+(hh?String(hh).padStart(2,"0")+":":"")+String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0");
- }
+ const amount=$("bankFreeEarned");
+ if(amount)amount.textContent=fmt(freePending);
+ const left=$("bankFreeAmount");if(left)left.style.setProperty("--bank-free-progress",(Math.min(150,freePending)/150*180)+"deg");
 }
 function render(d){
  level=d.level;
@@ -80,7 +75,7 @@ function render(d){
  $("bankEarned").textContent=fmt(rate(level));
  $("bankTime").textContent=fmt(Math.floor(rate(level)*hours(level)));
  freePending=Math.max(0,Number(d.freePendingCoins)||0);
- freeNextInSeconds=Math.max(0,Number(d.freeNextInSeconds)||3600);
+ freeElapsedSeconds=Math.max(0,Number(d.freeElapsedSeconds)||0);
  updateFreeBonus();
  renderMilestones();
  if(selectedMilestone!==null)selectMilestone(selectedMilestone);
@@ -101,9 +96,10 @@ window.closeBankMilestone=function(){
 window.selectBankMilestone=selectMilestone;
 setInterval(()=>{
  if(freePending>=150)return;
- if(freeNextInSeconds>0)freeNextInSeconds--;
- updateFreeBonus();
- if(freeNextInSeconds===0&&!freeTimerRefreshing&&$("bankPage")&&$("bankPage").style.display!=="none"){
+ freeElapsedSeconds++;
+ const next=Math.min(150,Math.floor(freeElapsedSeconds/72));
+ if(next!==freePending){freePending=next;updateFreeBonus();}
+ if(freeElapsedSeconds>=10800&&!freeTimerRefreshing&&$("bankPage")&&$("bankPage").style.display!=="none"){
   freeTimerRefreshing=true;refresh().catch(e=>error(e.message)).finally(()=>freeTimerRefreshing=false);
  }
 },1000);
