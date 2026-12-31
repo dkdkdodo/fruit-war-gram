@@ -6137,6 +6137,19 @@ function getFruitInventorySummary(fruit){
   return {fruit,keys,total,strongest};
 }
 
+function openGameTonBalance(){
+  const panel=document.getElementById("gameTonBalancePanel");
+  if(!panel)return;
+  if(typeof updateTonBalanceUI==="function")updateTonBalanceUI();
+  renderWalletStrongestCards();
+  panel.classList.add("active");
+}
+
+function closeGameTonBalance(){
+  const panel=document.getElementById("gameTonBalancePanel");
+  if(panel)panel.classList.remove("active");
+}
+
 function renderWalletStrongestCards(){
   const box=document.getElementById("walletStrongestCards");
   if(!box)return;
