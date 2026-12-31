@@ -3343,11 +3343,22 @@ button:disabled {
 @media(max-width:360px){#bankPage .bank-milestones{gap:3px}#bankPage .bank-milestone{min-height:54px}#bankPage .bank-milestone img{width:27px;height:27px}#bankPage .bank-detail-grid small{font-size:6px}}
 
 
-#gameWalletButton{position:absolute;top:56px;left:3%;z-index:22;width:70px;height:70px;padding:11px;border:1px solid rgba(220,248,255,.82);border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.58) 0%,rgba(117,211,255,.25) 18%,rgba(28,111,157,.34) 48%,rgba(4,20,37,.78) 78%,rgba(2,10,20,.9) 100%);box-shadow:inset 0 2px 9px rgba(255,255,255,.38),inset 0 -7px 14px rgba(0,0,0,.36),0 0 10px rgba(111,213,255,.62),0 0 24px rgba(61,174,235,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;touch-action:manipulation;overflow:hidden;animation:walletBubbleFloat 3.4s ease-in-out infinite}
-#gameWalletButton::before{content:"";position:absolute;top:8px;left:13px;width:19px;height:8px;border-radius:50%;background:rgba(255,255,255,.58);filter:blur(3px);transform:rotate(-28deg);pointer-events:none}
-#gameWalletButton::after{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.18);border-radius:50%;pointer-events:none}
-#gameWalletButton img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
-@keyframes walletBubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#gameWalletButton{
+ position:absolute;top:56px;left:3%;z-index:22;
+ width:82px;height:72px;padding:0;
+ border:0;border-radius:0;background:transparent;
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ display:grid;place-items:center;touch-action:manipulation;
+ overflow:visible;animation:none;
+}
+#gameWalletButton::before,#gameWalletButton::after{content:none;display:none}
+#gameWalletButton img{
+ position:relative;z-index:1;width:100%;height:100%;
+ object-fit:contain;display:block;
+ filter:drop-shadow(0 3px 5px rgba(0,0,0,.65));
+ animation:walletIconFloat 3.4s ease-in-out infinite;
+}
+@keyframes walletIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 #gameTonBalancePanel{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.76);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);align-items:center;justify-content:center;padding:14px}
 #gameTonBalancePanel.active{display:flex}
 .game-ton-panel-card{position:relative;width:100%;max-width:410px;max-height:92svh;overflow-y:auto;padding:25px 16px 18px;text-align:center;border:1px solid #c9efff9c;border-radius:30px;background:linear-gradient(145deg,rgba(33,75,103,.88),rgba(4,13,25,.94) 62%);box-shadow:0 0 24px #159bff55,inset 0 0 24px #ffffff12;animation:tonPanelIn .34s cubic-bezier(.2,.8,.2,1) both}
