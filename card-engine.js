@@ -194,17 +194,13 @@
       stars: parsed.stars,
       damage: stats.damage,
       hp: stats.hp,
-      // Cucumber card artwork is currently a shared placeholder until
-      // the 18 individual cucumber card images are added to the repository.
       image:
-        parsed.fruit === "cucumber"
-          ? "cucumber.png"
-          : parsed.fruit +
-            "-" +
-            parsed.rarity +
-            "-" +
-            parsed.stars +
-            ".jpg"
+        parsed.fruit +
+        "-" +
+        parsed.rarity +
+        "-" +
+        parsed.stars +
+        ".jpg"
     };
   }
 
@@ -459,7 +455,7 @@
       legendary: [
         { damage: 50, hp: 100 },
         { damage: 60, hp: 130 },
-        { damage: 99, hp: 200 }
+        { damage: 70, hp: 150 }
       ],
 
       diamond: [
@@ -469,9 +465,9 @@
       ],
 
       mythic: [
-        { damage: 220, hp: 550 },
-        { damage: 275, hp: 700 },
-        { damage: 450, hp: 1500 }
+        { damage: 130, hp: 380 },
+        { damage: 180, hp: 450 },
+        { damage: 250, hp: 790 }
       ]
     }
   });
