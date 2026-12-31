@@ -6244,46 +6244,68 @@ async function startGame(){
   }, true);
 })();
     </script>
+
 <script>
 (function () {
-  const music = new Audio("./forest_ambient_beat.wav");
-  music.loop = true;
-  music.preload = "auto";
-  music.volume = 0.32;
+  const forestMusic = new Audio("./forest_ambient_beat.wav");
+  const battleMusic = new Audio("./Battle%20in%20fruits.wav");
 
-  let pausedForBattle = false;
-  let started = false;
+  forestMusic.loop = true;
+  forestMusic.preload = "auto";
+  forestMusic.volume = 0.32;
 
-  function startMusic() {
-    if (pausedForBattle) return;
+  battleMusic.loop = true;
+  battleMusic.preload = "auto";
+  battleMusic.volume = 0.45;
 
-    music.play().then(() => {
-      started = true;
-    }).catch(() => {});
+  let desiredMode = "forest";
+  let activeMusic = null;
+  let unlocked = false;
+
+  function startDesiredMusic() {
+    if (!unlocked || document.hidden) return;
+
+    const target =
+      desiredMode === "battle" ? battleMusic : forestMusic;
+
+    if (activeMusic === target && !target.paused) return;
+
+    if (activeMusic && activeMusic !== target) {
+      activeMusic.pause();
+    }
+
+    if (activeMusic !== target) {
+      target.currentTime = 0;
+    }
+
+    activeMusic = target;
+    target.play().catch(() => {});
   }
 
   window.pauseGameMusic = function () {
-    pausedForBattle = true;
-    music.pause();
+    desiredMode = "battle";
+    startDesiredMusic();
   };
 
   window.resumeGameMusic = function () {
-    pausedForBattle = false;
-    startMusic();
+    desiredMode = "forest";
+    startDesiredMusic();
   };
 
   document.addEventListener("pointerdown", function () {
-    if (!pausedForBattle && !started) startMusic();
+    unlocked = true;
+    startDesiredMusic();
   }, { once: true, capture: true });
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
-      music.pause();
-    } else if (!pausedForBattle && started) {
-      startMusic();
+      if (activeMusic) activeMusic.pause();
+    } else {
+      startDesiredMusic();
     }
   });
 })();
-        </script>
+</script>
+
   </body>
 </html>
