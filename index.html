@@ -3649,7 +3649,7 @@ button:disabled {
 
 </div>
 <div class="subpage" id="cardShopPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">CARD SHOP<small>BUY YOUR CARD PACKS</small></div></div>
- <div class="page-card"><img class="shop-pack-image" src="first-fruit-pack.png" alt="First Fruit Pack"><h3>FIRST FRUIT</h3><p class="collection-note">A pack containing three Common 1-star carrot cards.</p><div class="shop-price"><span>PRICE</span><strong>1,000 COINS</strong></div><button class="buy-button" onclick="buyFirstFruit()">BUY PACK</button></div></div>
+ <div class="page-card"><img class="shop-pack-image" src="first-fruit-pack.png" alt="First Fruit Pack"><h3>FIRST FRUIT</h3><p class="collection-note">A pack containing three random Common 1-star fruit cards.</p><div class="shop-price"><span>PRICE</span><strong>1,000 COINS</strong></div><button class="buy-button" onclick="buyFirstFruit()">BUY PACK</button></div></div>
 
 <div class="subpage" id="fruitsPage"><div class="page-heading"><button class="back-btn" onclick="showCollection()">‹</button><div class="page-title">FIRST FRUIT<small>CHOOSE A FRUIT</small></div></div>
  <div class="fruit-grid" id="fruitGrid"></div></div>
@@ -3727,7 +3727,7 @@ button:disabled {
   <button class="detail-close" onclick="closeCardDetail()">CLOSE</button></div></div>
 <div id="upgradeAnimation"><div class="upgrade-scene"><h2 id="upgradeAnimationTitle">CARD UPGRADE</h2><div class="upgrade-cards" id="upgradeSourceCards"></div><div class="upgrade-light"></div><img class="upgrade-result" id="upgradeResultImage" style="display:none" alt=""><div class="upgrade-message" id="upgradeMessage"></div></div></div>
 <div id="notice"></div>
-<script src="./card-engine.js?v=1"></script>
+<script src="./card-engine.js?v=2"></script>
 <script src="./card-inventory.js?v=1"></script>
   <script src="./maintenance.js?v=1"></script>
 <script>
@@ -5872,9 +5872,10 @@ function buyFirstFruit(){
   return;
  }
 
- // Draw 3 independent cards: 50% Carrot, 50% Tomato
+ // Draw 3 independent cards with equal odds: Carrot, Tomato, or Watermelon
+ const packFruits = ["carrot", "tomato", "watermelon"];
  const drawnKeys = Array.from({length:3}, () =>
-  cardKey("common", 1, Math.random() < 0.5 ? "carrot" : "tomato")
+  cardKey("common", 1, packFruits[Math.floor(Math.random() * packFruits.length)])
  );
 
  // Count how many copies of each card were drawn
