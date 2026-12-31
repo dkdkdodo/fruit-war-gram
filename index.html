@@ -7059,17 +7059,42 @@ function selectGameMedal(id){
   detail.classList.add("visible");
   detail.setAttribute("aria-hidden","false");
 }
+let gameTonHistoryOpen=false;
 function openGameTonBalance(){
   const panel=document.getElementById("gameTonBalancePanel");
   const source=document.getElementById("tonBalance");
   const target=document.getElementById("gameTonBalanceLarge");
   if(target) target.textContent=source?source.textContent:"0";
-  if(panel) panel.classList.add("active");
+  if(!panel)return;
+  if(!panel.classList.contains("active")){
+    try{history.pushState({gameTonPanel:true},"");gameTonHistoryOpen=true;}catch(e){}
+    panel.classList.add("active");
+    const backButton=window.Telegram?.WebApp?.BackButton;
+    if(backButton){
+      backButton.offClick(closeGameTonBalance);
+      backButton.onClick(closeGameTonBalance);
+      backButton.show();
+    }
+  }
 }
 function closeGameTonBalance(){
   const panel=document.getElementById("gameTonBalancePanel");
+  const wasOpen=!!panel&&panel.classList.contains("active");
   if(panel) panel.classList.remove("active");
+  const backButton=window.Telegram?.WebApp?.BackButton;
+  if(backButton) backButton.hide();
+  if(wasOpen&&gameTonHistoryOpen){
+    gameTonHistoryOpen=false;
+    if(history.state?.gameTonPanel) history.back();
+  }
 }
+window.addEventListener("popstate",function(){
+  const panel=document.getElementById("gameTonBalancePanel");
+  if(panel?.classList.contains("active")){
+    gameTonHistoryOpen=false;
+    closeGameTonBalance();
+  }
+});
 document.addEventListener("keydown",function(event){if(event.key==="Escape")closeGameTonBalance();});
 </script>
 </body>
