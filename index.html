@@ -3372,6 +3372,71 @@ button:disabled {
 .game-medal-detail .medal-requirement{margin-top:9px;color:#fff;font-weight:900;text-shadow:0 0 9px #fff}
 .game-medal-hint{margin-top:10px;text-align:center;color:#a9c5d8;font-size:9px;letter-spacing:.7px}
 @media(prefers-reduced-motion:reduce){.game-ton-panel-card{animation:none}.game-medal-button,.game-medal-detail{transition:none}}
+
+/* BANK CONTROLS ARE ALL OVER THE PIGGY-BANK BACKGROUND */
+#bankPage{padding:10px 8px 24px;background:#03070c}
+#bankPage .bank-scene{
+  width:min(100%,430px);
+  min-height:760px;
+  aspect-ratio:9/16;
+  height:auto;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background-position:center;
+  background-size:100% 100%;
+  border:0;
+  border-radius:20px;
+  box-shadow:0 0 24px #000b,inset 0 0 22px #0005;
+}
+#bankPage .bank-overlay-content{
+  position:relative;
+  z-index:2;
+  padding:12px 10px 145px;
+}
+#bankPage .bank-overlay-content .page-heading{margin:0 0 10px;gap:10px}
+#bankPage .bank-overlay-content .page-title{font-size:17px;text-shadow:0 2px 6px #000}
+#bankPage .bank-overlay-content .page-title small{color:#d8f2ff}
+#bankPage .bank-head{margin-bottom:9px}
+#bankPage .bank-free-bubble{margin-bottom:9px}
+#bankPage .bank-milestone-wrap{margin-bottom:0}
+#bankPage .bank-stat{
+  z-index:4;
+  bottom:2.1%;
+  min-height:72px;
+  width:29%;
+  border:1px solid #d5f3ff;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(8,35,55,.82),rgba(2,12,24,.88));
+  box-shadow:inset 0 1px 10px #ffffff30,0 0 15px #48baff66;
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+  color:#fff;
+}
+#bankPage .bank-earned{left:2%}
+#bankPage .bank-time{right:2%}
+#bankPage .bank-stat strong{font-size:clamp(11px,3.4vw,16px);color:#fff;text-shadow:0 0 9px #8bdcff}
+#bankPage .bank-stat span{font-size:8px;letter-spacing:.35px}
+#bankPage .bank-claim{
+  left:35.5%;
+  width:29%;
+  height:17%;
+  bottom:1.6%;
+  min-height:72px;
+  border:2px solid #e1f8ff;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#9beaff,#168be8 58%,#064783);
+  box-shadow:inset 0 1px 12px #fff9,0 0 16px #48caff,0 0 30px #148effaa;
+  font-size:15px;
+}
+#bankPage .bank-stat:active{transform:scale(.96)}
+#bankPage .bank-milestone-detail.visible{max-height:300px}
+@media(max-width:380px){
+  #bankPage .bank-scene{min-height:730px}
+  #bankPage .bank-overlay-content{padding-left:7px;padding-right:7px}
+  #bankPage .bank-milestone{min-height:52px}
+}
+
 </style>
 </head>
   <body>
@@ -3725,30 +3790,32 @@ button:disabled {
   </div>
     </div>
 <div class="subpage" id="bankPage">
-  <div class="page-heading">
-    <button class="back-btn" onclick="showVillage()">‹</button>
-    <div class="page-title">BANK<small>PASSIVE COIN STORAGE</small></div>
-  </div>
-  <div class="bank-head">
-    <div class="bank-level" id="bankLevel">LEVEL 1</div>
-    <button class="bank-upgrade" id="bankUpgrade" onclick="confirmBankUpgrade()">UPGRADE · 0.29 GRAM</button>
-  </div>
-  <div class="bank-free-bubble">
-    <div class="bank-free-copy">
-      <strong>FREE COIN BONUS</strong>
-      <small>+50 COINS / HOUR · MAX 150 COINS EVERY 3 HOURS</small>
-    </div>
-    <div class="bank-free-value">
-      <strong id="bankFreeEarned">0 / 150</strong>
-      <small id="bankFreeTimer">NEXT +50 IN 01:00:00</small>
-    </div>
-  </div>
-  <div class="bank-milestone-wrap">
-    <div class="bank-milestone-title">BANK EVOLUTION</div>
-    <div id="bankMilestones" class="bank-milestones"></div>
-    <section id="bankMilestoneDetail" class="bank-milestone-detail" aria-live="polite" aria-hidden="true"></section>
-  </div>
   <div class="bank-scene" id="bankScene">
+    <div class="bank-overlay-content">
+      <div class="page-heading">
+        <button class="back-btn" onclick="showVillage()">‹</button>
+        <div class="page-title">BANK<small>PASSIVE COIN STORAGE</small></div>
+      </div>
+      <div class="bank-head">
+        <div class="bank-level" id="bankLevel">LEVEL 1</div>
+        <button class="bank-upgrade" id="bankUpgrade" onclick="confirmBankUpgrade()">UPGRADE · 0.29 GRAM</button>
+      </div>
+      <div class="bank-free-bubble">
+        <div class="bank-free-copy">
+          <strong>FREE COIN BONUS</strong>
+          <small>+50 COINS / HOUR · MAX 150 COINS EVERY 3 HOURS</small>
+        </div>
+        <div class="bank-free-value">
+          <strong id="bankFreeEarned">0 / 150</strong>
+          <small id="bankFreeTimer">NEXT +50 IN 01:00:00</small>
+        </div>
+      </div>
+      <div class="bank-milestone-wrap">
+        <div class="bank-milestone-title">BANK EVOLUTION</div>
+        <div id="bankMilestones" class="bank-milestones"></div>
+        <section id="bankMilestoneDetail" class="bank-milestone-detail" aria-live="polite" aria-hidden="true"></section>
+      </div>
+    </div>
     <div class="bank-stat bank-earned"><strong id="bankEarned">0</strong><span>COINS EARNED</span></div>
     <button class="bank-stat bank-claim" id="bankClaim" onclick="claimBankCoins()">CLAIM</button>
     <div class="bank-stat bank-time"><strong id="bankTime">0m / 4h</strong><span>STORAGE TIME</span></div>
