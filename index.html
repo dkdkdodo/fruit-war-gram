@@ -3633,7 +3633,14 @@ button:disabled {
   #bankPage .bank-claim{font-size:15px!important}
 }
 
-\n/* LEVEL 0 free-mining display */\n#bankPage .bank-free-amount{--bank-free-progress:180deg;overflow:visible;isolation:isolate}\n#bankPage .bank-free-amount::before{content:"";position:absolute;z-index:-1;left:50%;top:-19px;transform:translateX(-50%);width:92%;height:46px;border-radius:100px 100px 0 0;background:conic-gradient(from 270deg at 50% 100%,#7ce4ff 0deg,var(--bank-free-progress),rgba(255,255,255,.16) var(--bank-free-progress),rgba(255,255,255,.16) 180deg,transparent 180deg);mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);-webkit-mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);filter:drop-shadow(0 0 5px #69d7ff)}\n#bankPage .bank-free-amount strong{font-size:clamp(15px,4vw,20px)!important}\n#bankPage .bank-free-amount span{font-size:clamp(6px,1.8vw,8px)!important}\n</style>
+\n/* LEVEL 0 free-mining display */\n#bankPage .bank-free-amount{--bank-free-progress:180deg;overflow:visible;isolation:isolate}\n#bankPage .bank-free-amount::before{content:"";position:absolute;z-index:-1;left:50%;top:-19px;transform:translateX(-50%);width:92%;height:46px;border-radius:100px 100px 0 0;background:conic-gradient(from 270deg at 50% 100%,#7ce4ff 0deg,var(--bank-free-progress),rgba(255,255,255,.16) var(--bank-free-progress),rgba(255,255,255,.16) 180deg,transparent 180deg);mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);-webkit-mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);filter:drop-shadow(0 0 5px #69d7ff)}\n#bankPage .bank-free-amount strong{font-size:clamp(15px,4vw,20px)!important}\n#bankPage .bank-free-amount span{font-size:clamp(6px,1.8vw,8px)!important}\n
+/* BANK FREE COIN PROGRESS BAR */
+#bankPage .bank-free-bubble{display:block!important;padding:12px 14px!important;margin-bottom:13px!important}
+#bankPage .bank-free-progress-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#effaff;font-size:10px;font-weight:900;letter-spacing:.5px}
+#bankPage .bank-free-progress-head span{color:#9fe4ff;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bankPage .bank-free-progress-track{height:13px;width:100%;overflow:hidden;border:1px solid #a9eaff88;border-radius:999px;background:rgba(0,0,0,.58);box-shadow:inset 0 2px 5px #000b}
+#bankPage .bank-free-progress-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#0878d8,#49caff,#b5f2ff);box-shadow:0 0 12px #42caffaa;transition:width .45s ease}
+</style>
 </head>
   <body>
     
@@ -3983,14 +3990,13 @@ button:disabled {
         <div id="bankMilestones" class="bank-milestones"></div>
         <section id="bankMilestoneDetail" class="bank-milestone-detail" aria-live="polite" aria-hidden="true"></section>
       </div>
-      <div class="bank-free-bubble">
-        <div class="bank-free-copy">
-          <strong>LEVEL 0 · FREE MINING</strong>
-          <small>50 COINS / HOUR · MAX STORAGE 150 COINS</small>
+      <div class="bank-free-bubble" aria-label="Free mining progress">
+        <div class="bank-free-progress-head">
+          <strong>FREE COIN STORAGE</strong>
+          <span id="bankFreeProgressLabel">150 / 150 COINS</span>
         </div>
-        <div class="bank-free-value">
-          <strong>150 COINS</strong>
-          <small>MAXIMUM CAPACITY</small>
+        <div class="bank-free-progress-track">
+          <div class="bank-free-progress-fill" id="bankFreeProgressFill"></div>
         </div>
       </div>
     </div>
