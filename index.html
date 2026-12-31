@@ -3298,16 +3298,30 @@ button:disabled {
 
 #gameWalletButton{position:absolute;top:56px;left:3%;z-index:22;width:48px;height:48px;padding:5px;border:1px solid #65caff99;border-radius:13px;background:linear-gradient(145deg,#102c43,#06111d);box-shadow:0 3px 12px #0009;display:grid;place-items:center;touch-action:manipulation}
 #gameWalletButton img{width:100%;height:100%;object-fit:contain;display:block}
-#gameTonBalancePanel{display:none;position:fixed;inset:0;z-index:9999;background:#000c;align-items:center;justify-content:center;padding:22px}
+#gameTonBalancePanel{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.76);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);align-items:center;justify-content:center;padding:14px}
 #gameTonBalancePanel.active{display:flex}
-.game-ton-panel-card{position:relative;width:100%;max-width:340px;padding:30px 18px 26px;text-align:center;border:1px solid #4bbfff99;border-radius:22px;background:radial-gradient(ellipse at top,#163c58,#07111b 68%);box-shadow:0 0 35px #159bff35}
-.game-ton-close{position:absolute;top:9px;right:12px;width:34px;height:34px;border:0;border-radius:9px;background:#ffffff18;color:#fff;font-size:25px}
-.game-ton-panel-icon{width:76px;height:76px;object-fit:contain;margin:0 auto 13px;display:block}
-.game-ton-panel-title{font-size:13px;font-weight:900;letter-spacing:2px;color:#a9dfff}
-.game-ton-panel-amount{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;color:#fff;font-variant-numeric:tabular-nums}
-.game-ton-panel-amount strong{font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
-.game-ton-panel-amount span{font-size:23px;color:#65caff}
-.game-ton-panel-unit{margin-top:8px;color:#8fd8ff;font-size:12px;font-weight:900;letter-spacing:1px}
+.game-ton-panel-card{position:relative;width:100%;max-width:410px;max-height:92svh;overflow-y:auto;padding:25px 16px 18px;text-align:center;border:1px solid #c9efff9c;border-radius:30px;background:linear-gradient(145deg,rgba(33,75,103,.88),rgba(4,13,25,.94) 62%);box-shadow:0 0 24px #159bff55,inset 0 0 24px #ffffff12;animation:tonPanelIn .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tonPanelIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.game-ton-close{position:absolute;top:10px;right:12px;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:32px;font-weight:300;text-shadow:0 0 7px #fff,0 0 18px #75d7ff;filter:drop-shadow(0 0 5px #fff);z-index:3}
+.game-ton-panel-icon{width:58px;height:58px;object-fit:contain;margin:0 auto 8px;display:block}
+.game-ton-panel-title{font-size:12px;font-weight:900;letter-spacing:2px;color:#c7eaff}
+.game-ton-panel-amount{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #9ee5ff}
+.game-ton-panel-amount strong{font-size:clamp(32px,9vw,46px);overflow-wrap:anywhere}
+.game-ton-panel-amount span{font-size:23px;color:#8de0ff}
+.game-ton-panel-unit{margin-top:5px;color:#a9e3ff;font-size:11px;font-weight:900;letter-spacing:1px}
+.game-medal-layout{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:stretch;margin-top:22px;text-align:left}
+.game-medal-rail{display:flex;flex-direction:column;gap:8px}
+.game-medal-button{width:62px;min-height:62px;border:1px solid #9bbbd455;border-radius:17px;background:linear-gradient(145deg,#15283b,#080f19);color:#fff;font-size:28px;display:grid;place-items:center;transition:transform .22s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease;touch-action:manipulation}
+.game-medal-button.selected{border-color:#fff;background:linear-gradient(145deg,#fff8d8,#a96b1b 45%,#34200d);transform:scale(1.08);box-shadow:0 0 8px #fff,0 0 19px #fff,0 0 32px #ffcf65,0 0 48px #ffb52e}
+.game-medal-detail{min-height:0;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff08;border-radius:20px;background:rgba(255,255,255,0);padding:14px;opacity:0;transform:translateY(8px);transition:opacity .42s ease,transform .42s ease,background .5s ease,border-color .5s ease,box-shadow .5s ease;pointer-events:none}
+.game-medal-detail.visible{opacity:1;transform:translateY(0);background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border-color:#ffffffa8;box-shadow:inset 0 0 22px #ffffff12,0 0 17px #ffffff20}
+.game-medal-detail-inner{width:100%;text-align:left}
+.game-medal-detail-kicker{font-size:9px;letter-spacing:2px;color:#d9efff;font-weight:900;margin-bottom:7px}
+.game-medal-detail h3{font-size:17px;color:#fff;text-shadow:0 0 12px #fff;margin-bottom:8px}
+.game-medal-detail p{font-size:11px;line-height:1.65;color:#e5edf5}
+.game-medal-detail .medal-requirement{margin-top:9px;color:#fff;font-weight:900;text-shadow:0 0 9px #fff}
+.game-medal-hint{margin-top:10px;text-align:center;color:#a9c5d8;font-size:9px;letter-spacing:.7px}
+@media(prefers-reduced-motion:reduce){.game-ton-panel-card{animation:none}.game-medal-button,.game-medal-detail{transition:none}}
 </style>
 </head>
   <body>
@@ -3511,13 +3525,32 @@ button:disabled {
   <img src="wallet.png" alt="Wallet">
 </button>
 
-<div id="gameTonBalancePanel" role="dialog" aria-modal="true" aria-label="TON balance">
+<div id="gameTonBalancePanel" role="dialog" aria-modal="true" aria-label="TON balance and achievements" onclick="if(event.target===this)closeGameTonBalance()">
   <div class="game-ton-panel-card">
-    <button class="game-ton-close" type="button" onclick="closeGameTonBalance()" aria-label="Close">×</button>
+    <button class="game-ton-close" type="button" onclick="closeGameTonBalance()" aria-label="Close panel">×</button>
     <img class="game-ton-panel-icon" src="wallet.png" alt="">
     <div class="game-ton-panel-title">MY TON BALANCE</div>
     <div class="game-ton-panel-amount"><span>✧</span><strong id="gameTonBalanceLarge">0</strong><span>✧</span></div>
     <div class="game-ton-panel-unit">GRAM[ton]</div>
+    <div class="game-medal-layout">
+      <div class="game-medal-rail" aria-label="Achievement medals">
+        <button class="game-medal-button" type="button" data-medal="bank" onclick="selectGameMedal('bank')" aria-label="Bank Cup">🏦</button>
+        <button class="game-medal-button" type="button" data-medal="online" onclick="selectGameMedal('online')" aria-label="Sword Cup">⚔️</button>
+        <button class="game-medal-button" type="button" data-medal="legendary" onclick="selectGameMedal('legendary')" aria-label="Golden Card Cup">🃏</button>
+        <button class="game-medal-button" type="button" data-medal="trading" onclick="selectGameMedal('trading')" aria-label="Trading Cup">🛍️</button>
+        <button class="game-medal-button" type="button" data-medal="wallet" onclick="selectGameMedal('wallet')" aria-label="Wallet Cup">💎</button>
+        <button class="game-medal-button" type="button" data-medal="monster" onclick="selectGameMedal('monster')" aria-label="Monster Cup">👹</button>
+      </div>
+      <section id="gameMedalDetail" class="game-medal-detail" aria-live="polite" aria-hidden="true">
+        <div class="game-medal-detail-inner">
+          <div class="game-medal-detail-kicker">ACHIEVEMENT DETAILS</div>
+          <h3 id="gameMedalTitle"></h3>
+          <p id="gameMedalDescription"></p>
+          <p class="medal-requirement" id="gameMedalRequirement"></p>
+        </div>
+      </section>
+    </div>
+    <div class="game-medal-hint">TAP A MEDAL TO VIEW ITS ACHIEVEMENT</div>
   </div>
 </div>
 
@@ -6979,6 +7012,53 @@ async function startGame(){
 
   
 <script>
+const gameMedalInfo = {
+  bank: {
+    title: "Bank Cup",
+    description: "A special trophy for growing your in-game coin bank and reaching the highest bank milestone.",
+    requirement: "REQUIREMENT: REACH BANK LEVEL 50"
+  },
+  online: {
+    title: "Sword Cup",
+    description: "A battle achievement for players who prove their skill in online matches.",
+    requirement: "REQUIREMENT: WIN 500 ONLINE BATTLES"
+  },
+  legendary: {
+    title: "Golden Card Cup",
+    description: "A collection achievement for building a powerful collection of Legendary fruit cards.",
+    requirement: "REQUIREMENT: OWN 100 LEGENDARY CARDS"
+  },
+  trading: {
+    title: "Trading Cup",
+    description: "A marketplace milestone for completing card trades in the game.",
+    requirement: "REQUIREMENT: COMPLETE 500 CARD TRADES"
+  },
+  wallet: {
+    title: "Wallet Cup",
+    description: "A decorative wallet-themed achievement displayed in your profile. It does not require deposits or payments.",
+    requirement: "PROFILE SHOWCASE MEDAL"
+  },
+  monster: {
+    title: "Last Monster Cup",
+    description: "Each time you defeat the final Monster, another trophy is added to your collection.",
+    requirement: "REWARD: +1 CUP PER FINAL MONSTER VICTORY"
+  }
+};
+function selectGameMedal(id){
+  const info=gameMedalInfo[id];
+  const detail=document.getElementById("gameMedalDetail");
+  if(!info||!detail)return;
+  document.querySelectorAll(".game-medal-button").forEach(button=>{
+    const selected=button.dataset.medal===id;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+  document.getElementById("gameMedalTitle").textContent=info.title;
+  document.getElementById("gameMedalDescription").textContent=info.description;
+  document.getElementById("gameMedalRequirement").textContent=info.requirement;
+  detail.classList.add("visible");
+  detail.setAttribute("aria-hidden","false");
+}
 function openGameTonBalance(){
   const panel=document.getElementById("gameTonBalancePanel");
   const source=document.getElementById("tonBalance");
