@@ -3694,8 +3694,8 @@ function hideAllPages(){
   if(bottomBar)bottomBar.style.display="none";
 }  function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
-if (window.resumeGameMusic) window.resumeGameMusic();
   function showVillage(){
+    if (window.resumeGameMusic) window.resumeGameMusic();
   hideAllPages();
   document.getElementById("game").style.display="block";
 
@@ -3709,8 +3709,8 @@ function openProfile(){showPage("profile");updateGameUI()}
 function showMining(){
   showPage("miningPage");
 }
-  if (window.resumeGameMusic) window.resumeGameMusic();
 function showBattleMenu() { showPage("battleMenuPage"); }
+  if (window.resumeGameMusic) window.resumeGameMusic();
   // ===== BOSS REWARDS =====
 
 const BOSS_REWARDS = [
@@ -3950,8 +3950,8 @@ if (stage) {
 
   renderBattleTeam();
 }
-if (window.resumeGameMusic) window.resumeGameMusic();
 function openMonsterBattle() {
+  if (window.resumeGameMusic) window.resumeGameMusic();
   showPage("monsterBattlePage");
   document.getElementById("bossPointsPanel").style.display = "none";
   renderBossSelection();
@@ -4421,8 +4421,9 @@ function finishBossBattle(victory) {
 
   stage.appendChild(result);
 }
-  if (window.resumeGameMusic) window.resumeGameMusic();
+
 function openOfflineBattle() {
+  if (window.resumeGameMusic) window.resumeGameMusic();
   showPage("offlineBattlePage");
   document.getElementById("offlineBattlePage").classList.remove("boss-team-select");
 
