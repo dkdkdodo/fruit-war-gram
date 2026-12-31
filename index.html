@@ -3399,12 +3399,12 @@ button:disabled {
 #bankPage .bank-head{gap:9px;margin-bottom:12px}
 #bankPage .bank-level{min-width:105px;border:1px solid #b8eaffaa;border-radius:999px;padding:12px 14px;background:linear-gradient(145deg,rgba(117,204,255,.32),rgba(17,57,88,.62));box-shadow:inset 0 1px 9px #fff2,0 0 16px #3caeff33;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;text-align:center}
 #bankPage .bank-upgrade{border:1px solid #fff9;border-radius:999px;padding:12px 15px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(56,134,181,.24));box-shadow:inset 0 1px 10px #fff3,0 0 18px #65caff33;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;letter-spacing:.35px}
-#bankPage .bank-free-bubble{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px;padding:11px 13px;border:1px solid #a6eaff66;border-radius:22px;background:linear-gradient(145deg,rgba(130,216,255,.16),rgba(7,28,47,.64));box-shadow:inset 0 1px 12px #fff1,0 0 17px #42bfff22;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#bankPage .bank-free-copy strong{display:block;color:#f3fbff;font-size:11px;letter-spacing:.8px}
-#bankPage .bank-free-copy small{display:block;margin-top:4px;color:#b9ddf2;font-size:8px;line-height:1.35}
-#bankPage .bank-free-value{text-align:right;white-space:nowrap}
-#bankPage .bank-free-value strong{display:block;color:#fff;font-size:14px;text-shadow:0 0 12px #fff}
-#bankPage .bank-free-value small{display:block;margin-top:4px;color:#b9eaff;font-size:8px}
+#bankPage .bank-storage-bubble{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px;padding:11px 13px;border:1px solid #a6eaff66;border-radius:22px;background:linear-gradient(145deg,rgba(130,216,255,.16),rgba(7,28,47,.64));box-shadow:inset 0 1px 12px #fff1,0 0 17px #42bfff22;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#bankPage .bank-storage-copy strong{display:block;color:#f3fbff;font-size:11px;letter-spacing:.8px}
+#bankPage .bank-storage-copy small{display:block;margin-top:4px;color:#b9ddf2;font-size:8px;line-height:1.35}
+#bankPage .bank-storage-value{text-align:right;white-space:nowrap}
+#bankPage .bank-storage-value strong{display:block;color:#fff;font-size:14px;text-shadow:0 0 12px #fff}
+#bankPage .bank-storage-value small{display:block;margin-top:4px;color:#b9eaff;font-size:8px}
 #bankPage .bank-milestone-wrap{margin:0 0 13px;padding:10px 9px 11px;border:1px solid #ffffff36;border-radius:22px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 10px #fff1;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #bankPage .bank-milestone-title{text-align:center;margin:0 0 8px;color:#d9f3ff;font-size:9px;font-weight:900;letter-spacing:1.7px}
 #bankPage .bank-milestones{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -3598,7 +3598,7 @@ button:disabled {
 @media(prefers-reduced-motion:reduce){.game-ton-panel-card{animation:none}}
 
 /* BANK LEVEL 0 + CLEAN MILESTONE DETAILS */
-#bankPage .bank-free-bubble{margin-top:11px;margin-bottom:0}
+#bankPage .bank-storage-bubble{margin-top:11px;margin-bottom:0}
 #bankPage .bank-milestone-detail{position:relative;border:1px solid transparent!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
 #bankPage .bank-milestone-detail.visible{background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055))!important;border-color:#ffffff9c!important;box-shadow:inset 0 0 18px #fff1,0 0 17px #ffffff20!important}
 #bankPage .bank-detail-close{position:absolute;top:3px;right:4px;width:23px;height:23px;padding:0;border:0;background:transparent;color:#fff;font-size:19px;line-height:1;text-shadow:0 0 8px #fff}
@@ -3628,7 +3628,7 @@ button:disabled {
 #bankPage .bank-overlay-content .page-title{font-size:17px;text-shadow:0 2px 6px #000}
 #bankPage .bank-overlay-content .page-title small{color:#d8f2ff}
 #bankPage .bank-head{margin-bottom:9px}
-#bankPage .bank-free-bubble{margin-bottom:9px}
+#bankPage .bank-storage-bubble{margin-bottom:9px}
 #bankPage .bank-milestone-wrap{margin-bottom:0}
 #bankPage .bank-stat{
   z-index:4;
@@ -3738,13 +3738,13 @@ button:disabled {
   #bankPage .bank-claim{font-size:15px!important}
 }
 
-\n/* LEVEL 0 free-mining display */\n#bankPage .bank-free-amount{--bank-free-progress:180deg;overflow:visible;isolation:isolate}\n#bankPage .bank-free-amount::before{content:"";position:absolute;z-index:-1;left:50%;top:-19px;transform:translateX(-50%);width:92%;height:46px;border-radius:100px 100px 0 0;background:conic-gradient(from 270deg at 50% 100%,#7ce4ff 0deg,var(--bank-free-progress),rgba(255,255,255,.16) var(--bank-free-progress),rgba(255,255,255,.16) 180deg,transparent 180deg);mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);-webkit-mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);filter:drop-shadow(0 0 5px #69d7ff)}\n#bankPage .bank-free-amount strong{font-size:clamp(15px,4vw,20px)!important}\n#bankPage .bank-free-amount span{font-size:clamp(6px,1.8vw,8px)!important}\n
+\n/* LEVEL 0 free-mining display */\n#bankPage .bank-storage-amount{--bank-storage-progress:180deg;overflow:visible;isolation:isolate}\n#bankPage .bank-storage-amount::before{content:"";position:absolute;z-index:-1;left:50%;top:-19px;transform:translateX(-50%);width:92%;height:46px;border-radius:100px 100px 0 0;background:conic-gradient(from 270deg at 50% 100%,#7ce4ff 0deg,var(--bank-storage-progress),rgba(255,255,255,.16) var(--bank-storage-progress),rgba(255,255,255,.16) 180deg,transparent 180deg);mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);-webkit-mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);filter:drop-shadow(0 0 5px #69d7ff)}\n#bankPage .bank-storage-amount strong{font-size:clamp(15px,4vw,20px)!important}\n#bankPage .bank-storage-amount span{font-size:clamp(6px,1.8vw,8px)!important}\n
 /* BANK FREE COIN PROGRESS BAR */
-#bankPage .bank-free-bubble{display:block!important;padding:12px 14px!important;margin-bottom:13px!important}
-#bankPage .bank-free-progress-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#effaff;font-size:10px;font-weight:900;letter-spacing:.5px}
-#bankPage .bank-free-progress-head span{color:#9fe4ff;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#bankPage .bank-free-progress-track{height:13px;width:100%;overflow:hidden;border:1px solid #a9eaff88;border-radius:999px;background:rgba(0,0,0,.58);box-shadow:inset 0 2px 5px #000b}
-#bankPage .bank-free-progress-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#0878d8,#49caff,#b5f2ff);box-shadow:0 0 12px #42caffaa;transition:width .45s ease}
+#bankPage .bank-storage-bubble{display:block!important;padding:12px 14px!important;margin-bottom:13px!important}
+#bankPage .bank-storage-progress-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#effaff;font-size:10px;font-weight:900;letter-spacing:.5px}
+#bankPage .bank-storage-progress-head span{color:#9fe4ff;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bankPage .bank-storage-progress-track{height:13px;width:100%;overflow:hidden;border:1px solid #a9eaff88;border-radius:999px;background:rgba(0,0,0,.58);box-shadow:inset 0 2px 5px #000b}
+#bankPage .bank-storage-progress-fill{height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,#0878d8,#49caff,#b5f2ff);box-shadow:0 0 12px #42caffaa;transition:width .45s ease}
 
 /* BANK BOTTOM CONTROLS POSITION AND CLEAN STYLE */
 #bankPage .bank-earned,
@@ -4228,13 +4228,13 @@ button:disabled {
         <div id="bankMilestones" class="bank-milestones"></div>
         <section id="bankMilestoneDetail" class="bank-milestone-detail" aria-live="polite" aria-hidden="true"></section>
       </div>
-      <div class="bank-free-bubble" aria-label="Free mining progress">
-        <div class="bank-free-progress-head">
-          <strong>FREE COIN STORAGE</strong>
-          <span id="bankFreeProgressLabel">150 / 150 COINS</span>
+      <div class="bank-storage-bubble" aria-label="Bank coin storage progress">
+        <div class="bank-storage-progress-head">
+          <strong>BANK STORAGE</strong>
+          <span id="bankStorageProgressLabel">0 / 800 COINS</span>
         </div>
-        <div class="bank-free-progress-track">
-          <div class="bank-free-progress-fill" id="bankFreeProgressFill"></div>
+        <div class="bank-storage-progress-track">
+          <div class="bank-storage-progress-fill" id="bankStorageProgressFill"></div>
         </div>
       </div>
     </div>
@@ -7552,7 +7552,7 @@ async function startGame(){
 </script>
 <script src="./cloud-save.js?v=2"></script>
 <script src="./ton-wallet.js?v=1"></script>
-<script src="./bank.js?v=1"></script>
+<script src="./bank.js?v=2"></script>
     <script>
 (function () {
   const clickSound = new Audio("./wooden_click.wav");
