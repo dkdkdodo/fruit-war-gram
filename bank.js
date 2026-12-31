@@ -85,7 +85,8 @@ function render(d){
  if(selectedMilestone!==null)selectMilestone(selectedMilestone);
 }
 async function refresh(){render(await api("/api/bank/state"));}
-function error(s){const e=$("bankError");e.textContent=s;e.style.display="block";}
+let bankToastTimer=null;
+function error(s){const e=$("bankError");if(!e)return;clearTimeout(bankToastTimer);e.textContent=String(s||"Something went wrong.");e.classList.remove("bank-toast-visible");e.style.display="none";void e.offsetWidth;e.style.display="block";e.classList.add("bank-toast-visible");bankToastTimer=setTimeout(()=>{e.classList.remove("bank-toast-visible");e.style.display="none";},2800);}
 window.openBank=async function(){showPage("bankPage");$("bankError").style.display="none";selectedMilestone=null;const detail=$("bankMilestoneDetail");if(detail){detail.classList.remove("visible");detail.setAttribute("aria-hidden","true");detail.innerHTML="";}try{await refresh()}catch(e){error(e.message)}};
 window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+cost(level)+" GRAM?";$("bankConfirm").style.display="flex"};
 window.closeBankConfirm=function(){$("bankConfirm").style.display="none"};
