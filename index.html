@@ -3295,6 +3295,53 @@ button:disabled {
 
 
 #bankPage{display:none;position:fixed;inset:0;z-index:30;overflow-y:auto;background:#050505;padding:12px 12px 28px}.bank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.bank-level{background:linear-gradient(#247ee8,#0750a8);border:1px solid #65b5ff;color:#fff;border-radius:12px;padding:10px 15px;font-weight:900;min-width:105px}.bank-upgrade{background:#080b10;border:1px solid #2787ff;color:#58aaff;border-radius:12px;padding:10px 12px;font-weight:900;flex:1}.bank-scene{position:relative;width:min(100%,430px);aspect-ratio:9/16;margin:0 auto;background:#050505 center/100% 100% no-repeat;border-radius:14px;overflow:hidden}.bank-stat{position:absolute;bottom:3.2%;width:29%;min-height:74px;border-radius:50%;border:2px solid #66baff;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:5px;color:#fff;font-size:11px;font-weight:800}.bank-stat strong{font-size:15px;color:#7dc1ff;margin-bottom:3px}.bank-earned{left:2%}.bank-claim{left:35.5%;width:29%;height:17%;bottom:1.6%;background:radial-gradient(circle,#249cff,#064a9b);border:3px solid #a9ddff;font-size:15px;color:white;font-weight:1000}.bank-time{right:2%}.bank-error{display:none;margin:10px auto 0;max-width:430px;text-align:center;background:#8b1010;border:1px solid #ff5555;border-radius:10px;padding:12px;color:#fff;font-weight:900}.bank-confirm{display:none;position:fixed;inset:0;z-index:90;background:#000b;align-items:center;justify-content:center;padding:24px}.bank-confirm-card{width:min(100%,320px);background:#101820;border:1px solid #398bdb;border-radius:16px;padding:20px;text-align:center}.bank-confirm-actions{display:flex;gap:12px;margin-top:18px}.bank-confirm-actions button{flex:1;padding:12px;border:0;border-radius:9px;font-weight:900;color:#fff}.bank-yes{background:#168a42}.bank-no{background:#a51d27}
+/* BANK GLASS / BUBBLE REDESIGN */
+#bankPage{background:radial-gradient(ellipse at 50% 0%,#163653 0%,#07111d 48%,#03070c 100%);padding:14px 12px 30px}
+#bankPage .page-heading{align-items:center;margin-bottom:15px}
+#bankPage .page-heading .back-btn{width:42px;height:42px;border-radius:50%;border:1px solid #bceaff88;background:rgba(255,255,255,.09);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 16px #72cfff33;color:#fff}
+#bankPage .bank-head{gap:9px;margin-bottom:12px}
+#bankPage .bank-level{min-width:105px;border:1px solid #b8eaffaa;border-radius:999px;padding:12px 14px;background:linear-gradient(145deg,rgba(117,204,255,.32),rgba(17,57,88,.62));box-shadow:inset 0 1px 9px #fff2,0 0 16px #3caeff33;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;text-align:center}
+#bankPage .bank-upgrade{border:1px solid #fff9;border-radius:999px;padding:12px 15px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(56,134,181,.24));box-shadow:inset 0 1px 10px #fff3,0 0 18px #65caff33;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;letter-spacing:.35px}
+#bankPage .bank-free-bubble{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px;padding:11px 13px;border:1px solid #a6eaff66;border-radius:22px;background:linear-gradient(145deg,rgba(130,216,255,.16),rgba(7,28,47,.64));box-shadow:inset 0 1px 12px #fff1,0 0 17px #42bfff22;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#bankPage .bank-free-copy strong{display:block;color:#f3fbff;font-size:11px;letter-spacing:.8px}
+#bankPage .bank-free-copy small{display:block;margin-top:4px;color:#b9ddf2;font-size:8px;line-height:1.35}
+#bankPage .bank-free-value{text-align:right;white-space:nowrap}
+#bankPage .bank-free-value strong{display:block;color:#fff;font-size:14px;text-shadow:0 0 12px #fff}
+#bankPage .bank-free-value small{display:block;margin-top:4px;color:#b9eaff;font-size:8px}
+#bankPage .bank-milestone-wrap{margin:0 0 13px;padding:10px 9px 11px;border:1px solid #ffffff36;border-radius:22px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 10px #fff1;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#bankPage .bank-milestone-title{text-align:center;margin:0 0 8px;color:#d9f3ff;font-size:9px;font-weight:900;letter-spacing:1.7px}
+#bankPage .bank-milestones{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#bankPage .bank-milestone{min-width:0;min-height:59px;padding:4px 1px 3px;border:1px solid #b8d7e944;border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(5,16,29,.65));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#d9eefa;transition:transform .22s ease,box-shadow .25s ease,border-color .25s ease}
+#bankPage .bank-milestone img{width:31px;height:31px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px #0009)}
+#bankPage .bank-milestone span{font-size:7px;font-weight:900;line-height:1}
+#bankPage .bank-milestone-status{font-size:5px;line-height:1;color:#9eb2c4;letter-spacing:.35px}
+#bankPage .bank-milestone:not(.reached) img{filter:grayscale(.45) brightness(.62);opacity:.75}
+#bankPage .bank-milestone.reached{border-color:#8fd8ff88}
+#bankPage .bank-milestone.chosen{transform:translateY(-2px) scale(1.04);border-color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(72,159,209,.25));box-shadow:0 0 8px #fff,0 0 17px #8ce2ff,0 0 26px #59bbff77}
+#bankPage .bank-milestone-detail{max-height:0;overflow:hidden;opacity:0;transform:translateY(8px);padding:0 12px;margin-top:0;border:1px solid transparent;border-radius:22px;background:rgba(255,255,255,0);transition:max-height .5s ease,opacity .4s ease,transform .4s ease,padding .4s ease,margin .4s ease,background .4s ease,border-color .4s ease,box-shadow .4s ease}
+#bankPage .bank-milestone-detail.visible{max-height:360px;opacity:1;transform:translateY(0);padding:13px 12px;margin-top:10px;border-color:#ffffffa8;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));box-shadow:inset 0 0 18px #fff1,0 0 17px #ffffff20}
+#bankPage .bank-detail-kicker{text-align:center;color:#d8f1ff;font-size:8px;font-weight:900;letter-spacing:1.6px}
+#bankPage .bank-milestone-detail h3{text-align:center;margin:5px 0 10px;color:#fff;font-size:16px;text-shadow:0 0 12px #fff}
+#bankPage .bank-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#bankPage .bank-detail-grid>div{min-width:0;padding:9px 6px;border:1px solid #ffffff24;border-radius:15px;background:rgba(2,12,23,.44);text-align:center;box-shadow:inset 0 1px 8px #fff1}
+#bankPage .bank-detail-grid small{display:block;color:#b9d8e9;font-size:7px;letter-spacing:.6px;line-height:1.35}
+#bankPage .bank-detail-grid strong{display:block;margin-top:5px;color:#fff;font-size:15px;overflow-wrap:anywhere;text-shadow:0 0 9px #aeeaff88}
+#bankPage .bank-detail-grid em{display:block;margin-top:2px;color:#9bdcff;font-style:normal;font-size:7px;font-weight:900}
+#bankPage .bank-detail-cost{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid #d5f1ff55;border-radius:15px;background:rgba(10,36,55,.52)}
+#bankPage .bank-detail-cost small{font-size:7px;color:#c5e7f7;line-height:1.4}
+#bankPage .bank-detail-cost strong{color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 0 10px #7ed9ff}
+#bankPage .bank-detail-note{text-align:center;margin-top:7px;color:#b3d4e5;font-size:7px;letter-spacing:.9px}
+#bankPage .bank-scene{border:1px solid #ffffff70;border-radius:24px;box-shadow:0 0 20px #0009,inset 0 0 16px #fff2}
+#bankPage .bank-stat{border-color:#a9e3ff;background:rgba(2,13,26,.76);box-shadow:inset 0 0 10px #fff2,0 0 14px #4abaff44;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#bankPage .bank-claim{border:2px solid #d8f4ff;background:radial-gradient(circle at 35% 25%,#8fe6ff,#168be8 58%,#064783);box-shadow:inset 0 1px 10px #fff8,0 0 14px #48caff,0 0 27px #148eff99}
+#bankPage .bank-claim:active{transform:scale(.94)}
+#bankPage .bank-error{border-radius:22px;background:rgba(110,25,32,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:#ff9b9b88}
+#bankConfirm{background:rgba(0,0,0,.68);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+#bankConfirm .bank-confirm-card{border:1px solid #c7edff99;border-radius:28px;background:linear-gradient(145deg,rgba(36,79,107,.94),rgba(5,16,29,.97));box-shadow:0 0 30px #4bbdff55,inset 0 0 17px #fff1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#bankConfirm .bank-confirm-actions button{border:1px solid #ffffff99;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(45,133,185,.3));box-shadow:inset 0 1px 10px #fff2,0 0 14px #57c5ff33;color:#fff}
+#bankConfirm .bank-confirm-actions .bank-no{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(63,77,92,.42))}
+@media(max-width:360px){#bankPage .bank-milestones{gap:3px}#bankPage .bank-milestone{min-height:54px}#bankPage .bank-milestone img{width:27px;height:27px}#bankPage .bank-detail-grid small{font-size:6px}}
+
 
 #gameWalletButton{position:absolute;top:56px;left:3%;z-index:22;width:48px;height:48px;padding:5px;border:1px solid #65caff99;border-radius:13px;background:linear-gradient(145deg,#102c43,#06111d);box-shadow:0 3px 12px #0009;display:grid;place-items:center;touch-action:manipulation}
 #gameWalletButton img{width:100%;height:100%;object-fit:contain;display:block}
@@ -3674,7 +3721,47 @@ button:disabled {
     </div>
   </div>
     </div>
-<div class="subpage" id="bankPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">BANK<small>PASSIVE COIN STORAGE</small></div></div><div class="bank-head"><button class="bank-level" id="bankLevel">LEVEL 1</button><button class="bank-upgrade" id="bankUpgrade" onclick="confirmBankUpgrade()">UPGRADE · 0.29 GRAM</button></div><div class="bank-scene" id="bankScene"><div class="bank-stat bank-earned"><strong id="bankEarned">0</strong><span>COINS EARNED</span></div><button class="bank-stat bank-claim" id="bankClaim" onclick="claimBankCoins()">CLAIM</button><div class="bank-stat bank-time"><strong id="bankTime">0m / 4h</strong><span>STORAGE TIME</span></div></div><div class="bank-error" id="bankError"></div></div><div class="bank-confirm" id="bankConfirm"><div class="bank-confirm-card"><h3>Are you sure?</h3><p id="bankConfirmText" style="margin-top:10px"></p><div class="bank-confirm-actions"><button class="bank-yes" onclick="upgradeBank()">YES</button><button class="bank-no" onclick="closeBankConfirm()">NO</button></div></div></div>
+<div class="subpage" id="bankPage">
+  <div class="page-heading">
+    <button class="back-btn" onclick="showVillage()">‹</button>
+    <div class="page-title">BANK<small>PASSIVE COIN STORAGE</small></div>
+  </div>
+  <div class="bank-head">
+    <div class="bank-level" id="bankLevel">LEVEL 1</div>
+    <button class="bank-upgrade" id="bankUpgrade" onclick="confirmBankUpgrade()">UPGRADE · 0.29 GRAM</button>
+  </div>
+  <div class="bank-free-bubble">
+    <div class="bank-free-copy">
+      <strong>FREE COIN BONUS</strong>
+      <small>+50 COINS / HOUR · MAX 150 COINS EVERY 3 HOURS</small>
+    </div>
+    <div class="bank-free-value">
+      <strong id="bankFreeEarned">0 / 150</strong>
+      <small id="bankFreeTimer">NEXT +50 IN 01:00:00</small>
+    </div>
+  </div>
+  <div class="bank-milestone-wrap">
+    <div class="bank-milestone-title">BANK EVOLUTION</div>
+    <div id="bankMilestones" class="bank-milestones"></div>
+    <section id="bankMilestoneDetail" class="bank-milestone-detail" aria-live="polite" aria-hidden="true"></section>
+  </div>
+  <div class="bank-scene" id="bankScene">
+    <div class="bank-stat bank-earned"><strong id="bankEarned">0</strong><span>COINS EARNED</span></div>
+    <button class="bank-stat bank-claim" id="bankClaim" onclick="claimBankCoins()">CLAIM</button>
+    <div class="bank-stat bank-time"><strong id="bankTime">0m / 4h</strong><span>STORAGE TIME</span></div>
+  </div>
+  <div class="bank-error" id="bankError"></div>
+</div>
+<div class="bank-confirm" id="bankConfirm">
+  <div class="bank-confirm-card">
+    <h3>Are you sure?</h3>
+    <p id="bankConfirmText" style="margin-top:10px"></p>
+    <div class="bank-confirm-actions">
+      <button class="bank-yes" onclick="upgradeBank()">YES</button>
+      <button class="bank-no" onclick="closeBankConfirm()">NO</button>
+    </div>
+  </div>
+</div>
 <div class="subpage main-house-page" id="mainHousePage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MAIN HOUSE<small>FRUIT WAR GRAM</small></div></div>
  <div class="house-menu-grid">
  <button class="house-menu-card" onclick="showMyCards()"><strong>MY CARDS</strong><small>YOUR CARD INVENTORY</small></button>
