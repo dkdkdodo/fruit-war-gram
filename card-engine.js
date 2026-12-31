@@ -443,13 +443,13 @@
       rare: [
         { damage: 12, hp: 30 },
         { damage: 17, hp: 43 },
-        { damage: 29, hp: 68 }
+        { damage: 23, hp: 40 }
       ],
 
       epic: [
-        { damage: 33, hp: 88 },
-        { damage: 38, hp: 94 },
-        { damage: 55, hp: 110 }
+        { damage: 27, hp: 65 },
+        { damage: 32, hp: 79 },
+        { damage: 39, hp: 91 }
       ],
 
       legendary: [
