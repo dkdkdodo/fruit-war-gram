@@ -65,6 +65,8 @@ function updateFreeBonus(){
  const amount=$("bankFreeEarned");
  if(amount)amount.textContent=fmt(freePending);
  const left=$("bankFreeAmount");if(left)left.style.setProperty("--bank-free-progress",(Math.min(150,freePending)/150*180)+"deg");
+ const progress=$("bankFreeProgressFill");if(progress)progress.style.width=(Math.min(150,freePending)/150*100)+"%";
+ const label=$("bankFreeProgressLabel");if(label)label.textContent=fmt(freePending)+" / 150 COINS";
 }
 function render(d){
  level=d.level;
