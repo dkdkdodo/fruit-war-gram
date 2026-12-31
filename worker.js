@@ -281,9 +281,26 @@ async function bankSnapshot(DB,playerId){
  await DB.prepare("UPDATE bank_accounts SET stored_coins=?,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(earned,now,playerId).run();
  return {level:Number(a.level),pendingCoins:Math.floor(earned),elapsedHours:Math.min(bankHours(a.level),earned/bankRate(a.level)),full};
 }
+async function ensureBankFreeAccount(DB,playerId){
+ await DB.prepare("CREATE TABLE IF NOT EXISTS bank_free_accounts (player_id TEXT PRIMARY KEY,last_claim_at INTEGER NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+ await DB.prepare("INSERT INTO bank_free_accounts (player_id,last_claim_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
+}
+async function bankFreeSnapshot(DB,playerId){
+ await ensureBankFreeAccount(DB,playerId);
+ const row=await DB.prepare("SELECT last_claim_at FROM bank_free_accounts WHERE player_id=?").bind(playerId).first();
+ const elapsedMs=Math.max(0,Date.now()-Number(row?.last_claim_at||Date.now()));
+ const wholeHours=Math.floor(elapsedMs/3600000);
+ const freePendingCoins=Math.min(150,wholeHours*50);
+ const freeNextInSeconds=freePendingCoins>=150?0:Math.max(0,Math.ceil((3600000-(elapsedMs%3600000))/1000));
+ return {freePendingCoins,freeNextInSeconds,freeElapsedHours:Math.min(3,elapsedMs/3600000),freeFull:freePendingCoins>=150};
+}
 async function handleBankRoutes(request,env,url,playerId){
  if(!url.pathname.startsWith("/api/bank/"))return null;const DB=env.DB;
- if(url.pathname==="/api/bank/state")return json({ok:true,...await bankSnapshot(DB,playerId)});
+ if(url.pathname==="/api/bank/state"){
+  const snap=await bankSnapshot(DB,playerId);
+  const free=await bankFreeSnapshot(DB,playerId);
+  return json({ok:true,...snap,...free});
+}
  if(url.pathname==="/api/bank/upgrade"){
   const body=await request.json(),expected=Number(body.expectedLevel);if(!Number.isInteger(expected)||expected<1||expected>=50)return json({ok:false,error:"Invalid bank level."},400);
   const cost=bankCost(expected);await ensureBankAccount(DB,playerId);const a=await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
@@ -299,16 +316,26 @@ async function handleBankRoutes(request,env,url,playerId){
   return json({ok:true,level:newLevel,balanceTon:nanoToTonString(BigInt(fresh.balance_nano||0))});
  }
  if(url.pathname==="/api/bank/claim"){
-  const snap=await bankSnapshot(DB,playerId),coins=Math.floor(snap.pendingCoins);if(coins<1)return json({ok:true,claimed:0,coins:0});
+  const snap=await bankSnapshot(DB,playerId),free=await bankFreeSnapshot(DB,playerId);
+  const claimedBank=Math.floor(snap.pendingCoins),claimedFree=Math.floor(free.freePendingCoins);
+  const coins=claimedBank+claimedFree;
+  if(coins<1)return json({ok:true,claimed:0,claimedBank:0,claimedFree:0,coins:0});
   const save=await readPlayerSave(DB,playerId),local=save.gameData.localStorage||{};let game={};try{game=JSON.parse(local.fwgSave||"{}")}catch(_){}
   game.coins=Math.max(0,Number(game.coins)||0)+coins;const next=save.revision+1;
   const stored={localStorage:{...local,fwgSave:JSON.stringify(game)},_fwgCloud:{revision:next,savedAt:new Date().toISOString()}};
   const upd=await DB.prepare("UPDATE player_saves SET game_data=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND COALESCE(CAST(json_extract(game_data,'$._fwgCloud.revision') AS INTEGER),0)=?").bind(JSON.stringify(stored),playerId,save.revision).run();
   if(Number(upd?.meta?.changes||0)!==1)return json({ok:false,error:"Game save changed. Reopen Bank and try again."},409);
-  const reset=await DB.prepare("UPDATE bank_accounts SET stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND stored_coins>=?").bind(Date.now(),playerId,coins).run();
-  if(Number(reset?.meta?.changes||0)!==1)return json({ok:false,error:"Claim was not reset. Please refresh."},409);
-  await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(randomId(),playerId,"bank_claim",String(coins),null).run();
-  return json({ok:true,claimed:coins,coins:game.coins});
+  const now=Date.now();
+  if(claimedBank>0){
+    const reset=await DB.prepare("UPDATE bank_accounts SET stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(now,playerId).run();
+    if(Number(reset?.meta?.changes||0)!==1)return json({ok:false,error:"Bank claim was not reset. Please refresh."},409);
+    await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(randomId(),playerId,"bank_claim",String(claimedBank),null).run();
+  }
+  if(claimedFree>0){
+    await DB.prepare("UPDATE bank_free_accounts SET last_claim_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(now,playerId).run();
+    await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(randomId(),playerId,"bank_free_claim",String(claimedFree),null).run();
+  }
+  return json({ok:true,claimed:coins,claimedBank,claimedFree,coins:game.coins});
  }
  return null;
 }
