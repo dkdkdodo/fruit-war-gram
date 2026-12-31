@@ -3692,6 +3692,83 @@ button:disabled {
   bottom:6%!important;
 }
 
+
+/* MY CARDS — MODERN GLOSSY GLASS FRUIT BUTTONS */
+#myCardsPage .fruit-inventory-card{
+  position:relative;
+  isolation:isolate;
+  padding:7px!important;
+  border:1px solid rgba(190,239,255,.82)!important;
+  border-radius:23px!important;
+  color:#f5fcff!important;
+  background:
+    radial-gradient(ellipse at 18% 5%,rgba(255,255,255,.48),transparent 38%),
+    linear-gradient(145deg,rgba(80,190,255,.62),rgba(17,91,155,.78) 48%,rgba(5,24,55,.94))!important;
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.58),
+    inset 0 -8px 15px rgba(0,12,42,.48),
+    0 8px 20px rgba(0,0,0,.42),
+    0 0 15px rgba(64,190,255,.2)!important;
+  text-shadow:0 2px 5px rgba(0,18,42,.9);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#myCardsPage .fruit-inventory-card::before{
+  content:"";
+  position:absolute;
+  z-index:2;
+  top:5px;
+  left:9px;
+  right:9px;
+  height:24%;
+  border-radius:17px 17px 50% 50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0));
+  pointer-events:none;
+}
+#myCardsPage .fruit-inventory-card img{
+  position:relative;
+  z-index:1;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:16px!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.3);
+}
+#myCardsPage .fruit-inventory-count{
+  z-index:4;
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:999px!important;
+  color:#09233d!important;
+  background:linear-gradient(145deg,#ffffff,#bcecff 58%,#62caff)!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.38),inset 0 1px 2px #fff!important;
+}
+#myCardsPage .fruit-inventory-name{
+  z-index:3;
+  padding:25px 4px 10px;
+  border-radius:0 0 16px 16px;
+  color:#fff!important;
+  background:linear-gradient(180deg,transparent,rgba(0,12,30,.82))!important;
+  text-shadow:0 2px 6px #000;
+  letter-spacing:1px;
+}
+#myCardsPage .fruit-inventory-card:active{
+  transform:scale(.97);
+  filter:brightness(1.12);
+  box-shadow:
+    inset 0 2px 5px rgba(255,255,255,.5),
+    0 3px 9px rgba(0,0,0,.38),
+    0 0 20px rgba(75,197,255,.38)!important;
+}
+@media (hover:hover){
+  #myCardsPage .fruit-inventory-card:hover{
+    transform:translateY(-3px);
+    filter:brightness(1.08);
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,.62),
+      inset 0 -8px 15px rgba(0,12,42,.4),
+      0 11px 24px rgba(0,0,0,.46),
+      0 0 22px rgba(64,190,255,.32)!important;
+  }
+}
+
 </style>
 </head>
   <body>
