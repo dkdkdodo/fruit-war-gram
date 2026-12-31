@@ -48,7 +48,7 @@ function selectMilestone(n){
   '<div class="bank-detail-kicker">BANK UPGRADE DETAILS</div>'+
   '<h3>BANK LEVEL '+n+'</h3>'+
   '<div class="bank-detail-grid">'+
-   '<div><small>MINING RATE / HOUR</small><strong>'+hourly.toLocaleString("en-US",{maximumFractionDigits:2})+'</strong><em>COINS</em></div>'+
+   '<div><small>MINING RATE / HOUR</small><strong>'+fmt(hourly)+'</strong><em>COINS</em></div>'+
    '<div><small>MINING RATE / SECOND</small><strong>'+(hourly/3600).toFixed(4)+'</strong><em>COINS</em></div>'+
    '<div><small>MAX STORAGE TIME</small><strong>'+storage.toFixed(2)+'</strong><em>HOURS</em></div>'+
    '<div><small>MAX STORED COINS</small><strong>'+fmt(maxCoins)+'</strong><em>COINS</em></div>'+
