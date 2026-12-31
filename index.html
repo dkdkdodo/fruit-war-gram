@@ -3475,13 +3475,21 @@ button:disabled {
 .wallet-panel-divider{height:2px;width:88%;margin:16px auto 15px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffffff55 12%,#fff 50%,#ffffff55 88%,transparent);box-shadow:0 0 7px #fff,0 0 15px #8bdcff;position:relative}
 .wallet-panel-divider:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;background:#bdeaff;border-radius:50%;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 8px #fff}
 .wallet-strongest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.wallet-strongest-card{position:relative;min-width:0;padding:7px 7px 9px;border:1px solid #ffffff50;border-radius:13px;background:linear-gradient(145deg,#ffffff12,#06111dcc);box-shadow:inset 0 0 12px #ffffff0b,0 0 10px #55bfff20;overflow:hidden;animation:walletCardDrift 3.2s ease-in-out infinite}
-.wallet-strongest-card:nth-child(even){animation-delay:-1.6s}
-.wallet-strongest-card img{display:block;width:100%;max-width:104px;aspect-ratio:3/4;object-fit:cover;margin:0 auto 6px;border-radius:8px;box-shadow:0 0 10px #bdeaff35}
-.wallet-strongest-card strong{display:block;font-size:10px;letter-spacing:.5px;color:#fff;text-shadow:0 0 7px #9ee5ff}
-.wallet-strongest-card small{display:block;margin-top:3px;font-size:8px;color:#b9d7e9}
+.wallet-strongest-card{position:relative;min-width:0;padding:7px 5px 10px;border:1px solid #ffffff58;border-radius:15px;background:linear-gradient(145deg,#ffffff16,#06111ddd);box-shadow:inset 0 0 15px #ffffff0c,0 0 13px #55bfff28;overflow:hidden;transform-origin:50% 70%;animation:walletCardLife 2.7s ease-in-out infinite}
+.wallet-strongest-card:nth-child(even){animation-delay:-1.35s}
+.wallet-strongest-card:after{content:"";position:absolute;top:-80%;left:-65%;width:48%;height:260%;background:linear-gradient(90deg,transparent,#ffffff28,transparent);transform:rotate(24deg);animation:walletCardShine 4s ease-in-out infinite;pointer-events:none}
+.wallet-strongest-card img{position:relative;z-index:1;display:block;width:100%;max-width:112px;aspect-ratio:3/4;object-fit:cover;margin:0 auto 8px;border-radius:9px;box-shadow:0 0 13px #bdeaff48;animation:walletImageBreath 2.2s ease-in-out infinite}
+.wallet-strongest-card strong{position:relative;z-index:1;display:block;font-size:10px;letter-spacing:.5px;color:#fff;text-shadow:0 0 8px #9ee5ff;animation:walletTextGlow 2s ease-in-out infinite alternate}
+.wallet-card-stats{position:relative;z-index:1;display:grid;gap:4px;margin-top:7px}
+.wallet-card-stats span{display:block;color:#d9f3ff;font-size:9px;font-weight:800;line-height:1.35;text-shadow:0 0 7px #72cfff;animation:walletStatPulse 2.4s ease-in-out infinite alternate}
+.wallet-card-stats span:nth-child(2){animation-delay:.35s}
+.wallet-card-stats span:nth-child(3){animation-delay:.7s}
 .wallet-strongest-empty{grid-column:1/-1;color:#b9d7e9;font-size:11px;padding:12px 3px}
-@keyframes walletCardDrift{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-3px);filter:brightness(1.12)}}
+@keyframes walletCardLife{0%,100%{transform:translateY(0) rotate(-.6deg);filter:brightness(1)}50%{transform:translateY(-6px) rotate(.8deg);filter:brightness(1.18)}}
+@keyframes walletImageBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes walletCardShine{0%,65%{left:-75%;opacity:0}78%{opacity:1}100%{left:135%;opacity:0}}
+@keyframes walletTextGlow{from{text-shadow:0 0 4px #72cfff}to{text-shadow:0 0 12px #72cfff,0 0 18px #3a9dff}}
+@keyframes walletStatPulse{from{opacity:.78;filter:brightness(.9)}to{opacity:1;filter:brightness(1.25)}}
 @keyframes tonPanelIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .game-ton-close{position:absolute;top:10px;right:12px;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:32px;font-weight:300;text-shadow:0 0 7px #fff,0 0 18px #75d7ff;filter:drop-shadow(0 0 5px #fff);z-index:3}
 .game-ton-panel-icon{width:58px;height:58px;object-fit:contain;margin:0 auto 8px;display:block}
@@ -3979,7 +3987,7 @@ button:disabled {
     <div class="game-ton-panel-amount"><span>✧</span><strong id="gameTonBalanceLarge">0</strong><span>✧</span></div>
     <div class="game-ton-panel-unit">GRAM[ton]</div>
     <div class="wallet-panel-divider" aria-hidden="true"></div>
-    <div id="walletStrongestCards" class="wallet-strongest-grid" aria-label="Strongest owned card from each fruit"></div>
+    <div id="walletStrongestCards" class="wallet-strongest-grid" aria-label="Your two strongest owned cards"></div>
   </div>
 </div>
 
@@ -6263,26 +6271,35 @@ function renderWalletStrongestCards(){
   const box=document.getElementById("walletStrongestCards");
   if(!box)return;
   box.innerHTML="";
-  const summaries=FWGCardEngine.getFruits()
-    .map(getFruitInventorySummary)
-    .filter(summary=>summary.total>0);
-  if(!summaries.length){
+  const strongest=FWGCardEngine.getAllKeys()
+    .filter(key=>cardCount(key)>0)
+    .map(key=>cardInfo(key))
+    .filter(Boolean)
+    .sort((a,b)=>(b.hp+b.damage)-(a.hp+a.damage)||b.damage-a.damage||b.hp-a.hp)
+    .slice(0,2);
+  if(!strongest.length){
     box.innerHTML='<div class="wallet-strongest-empty">No fruit cards owned yet.</div>';
     return;
   }
-  summaries.forEach(summary=>{
-    const info=cardInfo(summary.strongest);
-    if(!info)return;
+  strongest.forEach((info,index)=>{
     const item=document.createElement("div");
     item.className="wallet-strongest-card";
+    item.style.animationDelay=(index*-1.35)+"s";
     const image=document.createElement("img");
-    image.src=cardFile(info.rarity,info.stars,info.fruit);
-    image.alt=cardTitle(info);
+    image.src=info.image;
+    image.alt=info.fruitName+" "+info.rarity+" "+info.stars;
     const name=document.createElement("strong");
-    name.textContent=summary.fruit.name.toUpperCase();
-    const rarity=document.createElement("small");
-    rarity.textContent=info.rarity.toUpperCase()+" · "+"★".repeat(info.stars);
-    item.append(image,name,rarity);
+    name.textContent=info.fruitName.toUpperCase();
+    const stats=document.createElement("div");
+    stats.className="wallet-card-stats";
+    const hp=document.createElement("span");
+    hp.textContent="HP · "+info.hp;
+    const damage=document.createElement("span");
+    damage.textContent="DMG · "+info.damage;
+    const level=document.createElement("span");
+    level.textContent="LEVEL · "+info.rarity.toUpperCase()+" "+info.stars+"★";
+    stats.append(hp,damage,level);
+    item.append(image,name,stats);
     box.appendChild(item);
   });
 }
