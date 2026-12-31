@@ -1,17 +1,102 @@
 (function(){
 "use strict";
-const API="https://fruit-war-gram-api.kokcity48.workers.dev";let level=1,busy=false;
+const API="https://fruit-war-gram-api.kokcity48.workers.dev";
+let level=1,busy=false,selectedMilestone=null,freePending=0,freeNextInSeconds=3600,freeTimerRefreshing=false;
+const MILESTONES=[1,2,10,20,30,40,50];
 const $=id=>document.getElementById(id);
 async function api(path,body={}){const init=window.Telegram?.WebApp?.initData||"";if(!init)throw new Error("Open the game inside Telegram.");const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":init},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Request failed.");return d;}
 function cost(n){return (0.29*Math.pow(29.90/0.29,(n-1)/48)).toFixed(2)}
-function hours(n){return +(4+(n-1)*46/49).toFixed(1)}
+function hours(n){return +(4+(n-1)*46/49).toFixed(2)}
+function rate(n){return 200+(n-1)*7800/49}
 function image(n){return n>=50?"bank50.jpg":n>=40?"bank40.jpg":n>=30?"bank30.jpg":n>=20?"bank20.jpg":n>=10?"bank10.jpg":n>=2?"bank2.jpg":"bank1.jpg"}
-function render(d){level=d.level;$('bankLevel').textContent='LEVEL '+level;$('bankUpgrade').textContent=level>=50?'MAX LEVEL':'UPGRADE · '+cost(level)+' GRAM';$('bankUpgrade').disabled=level>=50;$('bankScene').style.backgroundImage='url("./'+image(level)+'")';$('bankEarned').textContent=Math.floor(d.pendingCoins).toLocaleString('en-US');$('bankTime').textContent=d.full?'MAX':Math.floor(d.elapsedHours*60)+'m / '+hours(level)+'h';}
-async function refresh(){render(await api('/api/bank/state'));}
-function error(s){const e=$('bankError');e.textContent=s;e.style.display='block';}
-window.openBank=async function(){showPage('bankPage');$('bankError').style.display='none';try{await refresh()}catch(e){error(e.message)}};
-window.confirmBankUpgrade=function(){if(level>=50)return;$('bankConfirmText').textContent='Upgrade to Level '+(level+1)+' for '+cost(level)+' GRAM?';$('bankConfirm').style.display='flex'};
-window.closeBankConfirm=function(){$('bankConfirm').style.display='none'};
-window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api('/api/bank/upgrade',{expectedLevel:level});gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();await refresh();error('BANK UPGRADED!')}catch(e){error(e.message)}finally{busy=false}};
-window.claimBankCoins=async function(){if(busy)return;busy=true;try{const d=await api('/api/bank/claim');if(d.claimed<1){error('You need at least 1 coin to claim.');return}gameSave.coins=Number(d.coins)||0;saveGame();updateGameUI();await refresh();error(d.claimed.toLocaleString('en-US')+' COINS CLAIMED!')}catch(e){error(e.message)}finally{busy=false}};
+function fmt(n){return Math.floor(n).toLocaleString("en-US")}
+function renderMilestones(){
+ const rail=$("bankMilestones");if(!rail)return;
+ rail.innerHTML="";
+ MILESTONES.forEach(n=>{
+  const button=document.createElement("button");
+  button.type="button";button.className="bank-milestone";
+  button.dataset.level=String(n);
+  button.setAttribute("aria-label","View Bank Level "+n+" details");
+  const img=document.createElement("img");img.src="./"+image(n);img.alt="Bank Level "+n;img.loading="lazy";
+  const label=document.createElement("span");label.textContent="LV "+n;
+  const status=document.createElement("small");status.className="bank-milestone-status";status.textContent=level>=n?"UNLOCKED":"LOCKED";
+  button.append(img,label,status);
+  button.addEventListener("click",()=>selectMilestone(n));
+  rail.appendChild(button);
+ });
+ updateMilestoneStates();
+}
+function updateMilestoneStates(){
+ const rail=$("bankMilestones");if(!rail)return;
+ rail.querySelectorAll(".bank-milestone").forEach(button=>{
+  const n=Number(button.dataset.level);
+  button.classList.toggle("reached",level>=n);
+  button.classList.toggle("chosen",selectedMilestone===n);
+  const status=button.querySelector(".bank-milestone-status");
+  if(status)status.textContent=level>=n?"UNLOCKED":"LOCKED";
+  button.setAttribute("aria-pressed",String(selectedMilestone===n));
+ });
+}
+function selectMilestone(n){
+ const detail=$("bankMilestoneDetail");if(!detail)return;
+ selectedMilestone=n;
+ const hourly=rate(n),storage=hours(n),maxCoins=Math.floor(hourly*storage);
+ const costText=n===1?"STARTER BANK":cost(n-1)+" GRAM";
+ detail.innerHTML=
+  '<div class="bank-detail-kicker">BANK UPGRADE DETAILS</div>'+
+  '<h3>BANK LEVEL '+n+'</h3>'+
+  '<div class="bank-detail-grid">'+
+   '<div><small>MINING RATE / HOUR</small><strong>'+fmt(hourly)+'</strong><em>COINS</em></div>'+
+   '<div><small>MINING RATE / SECOND</small><strong>'+(hourly/3600).toFixed(4)+'</strong><em>COINS</em></div>'+
+   '<div><small>MAX STORAGE TIME</small><strong>'+storage.toFixed(2)+'</strong><em>HOURS</em></div>'+
+   '<div><small>MAX STORED COINS</small><strong>'+fmt(maxCoins)+'</strong><em>COINS</em></div>'+
+  '</div>'+
+  '<div class="bank-detail-cost"><small>FINAL UPGRADE COST TO REACH LEVEL '+n+'</small><strong>'+costText+'</strong></div>'+
+  '<p class="bank-detail-note">'+(level>=n?"UNLOCKED ON YOUR BANK":"UPCOMING BANK MILESTONE")+'</p>';
+ detail.classList.remove("visible");
+ requestAnimationFrame(()=>detail.classList.add("visible"));
+ detail.setAttribute("aria-hidden","false");
+ updateMilestoneStates();
+}
+function updateFreeBonus(){
+ const amount=$("bankFreeEarned"),timer=$("bankFreeTimer");
+ if(amount)amount.textContent=fmt(freePending)+" / 150";
+ if(!timer)return;
+ if(freePending>=150){timer.textContent="MAX BONUS READY";}
+ else{
+  const s=Math.max(0,freeNextInSeconds),hh=Math.floor(s/3600),mm=Math.floor((s%3600)/60),ss=s%60;
+  timer.textContent="NEXT +50 IN "+(hh?String(hh).padStart(2,"0")+":":"")+String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+ }
+}
+function render(d){
+ level=d.level;
+ $("bankLevel").textContent="LEVEL "+level;
+ $("bankUpgrade").textContent=level>=50?"MAX LEVEL":"UPGRADE · "+cost(level)+" GRAM";
+ $("bankUpgrade").disabled=level>=50;
+ $("bankScene").style.backgroundImage='url("./'+image(level)+'")';
+ $("bankEarned").textContent=fmt(d.pendingCoins);
+ $("bankTime").textContent=d.full?"MAX":Math.floor(d.elapsedHours*60)+"m / "+hours(level)+"h";
+ freePending=Math.max(0,Number(d.freePendingCoins)||0);
+ freeNextInSeconds=Math.max(0,Number(d.freeNextInSeconds)||3600);
+ updateFreeBonus();
+ renderMilestones();
+ if(selectedMilestone!==null)selectMilestone(selectedMilestone);
+}
+async function refresh(){render(await api("/api/bank/state"));}
+function error(s){const e=$("bankError");e.textContent=s;e.style.display="block";}
+window.openBank=async function(){showPage("bankPage");$("bankError").style.display="none";try{await refresh()}catch(e){error(e.message)}};
+window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+cost(level)+" GRAM?";$("bankConfirm").style.display="flex"};
+window.closeBankConfirm=function(){$("bankConfirm").style.display="none"};
+window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api("/api/bank/upgrade",{expectedLevel:level});gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();await refresh();error("BANK UPGRADED!")}catch(e){error(e.message)}finally{busy=false}};
+window.claimBankCoins=async function(){if(busy)return;busy=true;try{const d=await api("/api/bank/claim");if(d.claimed<1){error("No coins are ready to claim yet.");return}gameSave.coins=Number(d.coins)||0;saveGame();updateGameUI();await refresh();error(fmt(d.claimed)+" COINS CLAIMED!")}catch(e){error(e.message)}finally{busy=false}};
+window.selectBankMilestone=selectMilestone;
+setInterval(()=>{
+ if(freePending>=150)return;
+ if(freeNextInSeconds>0)freeNextInSeconds--;
+ updateFreeBonus();
+ if(freeNextInSeconds===0&&!freeTimerRefreshing&&$("bankPage")&&$("bankPage").style.display!=="none"){
+  freeTimerRefreshing=true;refresh().catch(e=>error(e.message)).finally(()=>freeTimerRefreshing=false);
+ }
+},1000);
 })();
