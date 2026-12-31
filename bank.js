@@ -4,6 +4,7 @@ const API="https://fruit-war-gram-api.kokcity48.workers.dev";
 let level=1,busy=false,selectedMilestone=null,freePending=0,freeNextInSeconds=3600,freeTimerRefreshing=false;
 const MILESTONES=[1,2,10,20,30,40,50];
 const $=id=>document.getElementById(id);
+if(typeof window.registerGameAssets==="function")window.registerGameAssets("bank1.jpg","bank2.jpg","bank10.jpg","bank20.jpg","bank30.jpg","bank40.jpg","bank50.jpg");
 async function api(path,body={}){const init=window.Telegram?.WebApp?.initData||"";if(!init)throw new Error("Open the game inside Telegram.");const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":init},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Request failed.");return d;}
 function cost(n){return (0.29*Math.pow(29.90/0.29,(n-1)/48)).toFixed(2)}
 function hours(n){return +(4+(n-1)*46/49).toFixed(2)}
@@ -47,7 +48,7 @@ function selectMilestone(n){
   '<div class="bank-detail-kicker">BANK UPGRADE DETAILS</div>'+
   '<h3>BANK LEVEL '+n+'</h3>'+
   '<div class="bank-detail-grid">'+
-   '<div><small>MINING RATE / HOUR</small><strong>'+fmt(hourly)+'</strong><em>COINS</em></div>'+
+   '<div><small>MINING RATE / HOUR</small><strong>'+hourly.toLocaleString("en-US",{maximumFractionDigits:2})+'</strong><em>COINS</em></div>'+
    '<div><small>MINING RATE / SECOND</small><strong>'+(hourly/3600).toFixed(4)+'</strong><em>COINS</em></div>'+
    '<div><small>MAX STORAGE TIME</small><strong>'+storage.toFixed(2)+'</strong><em>HOURS</em></div>'+
    '<div><small>MAX STORED COINS</small><strong>'+fmt(maxCoins)+'</strong><em>COINS</em></div>'+
@@ -85,7 +86,7 @@ function render(d){
 }
 async function refresh(){render(await api("/api/bank/state"));}
 function error(s){const e=$("bankError");e.textContent=s;e.style.display="block";}
-window.openBank=async function(){showPage("bankPage");$("bankError").style.display="none";try{await refresh()}catch(e){error(e.message)}};
+window.openBank=async function(){showPage("bankPage");$("bankError").style.display="none";selectedMilestone=null;const detail=$("bankMilestoneDetail");if(detail){detail.classList.remove("visible");detail.setAttribute("aria-hidden","true");detail.innerHTML="";}try{await refresh()}catch(e){error(e.message)}};
 window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+cost(level)+" GRAM?";$("bankConfirm").style.display="flex"};
 window.closeBankConfirm=function(){$("bankConfirm").style.display="none"};
 window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api("/api/bank/upgrade",{expectedLevel:level});gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();await refresh();error("BANK UPGRADED!")}catch(e){error(e.message)}finally{busy=false}};
