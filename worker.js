@@ -283,7 +283,7 @@ async function bankSnapshot(DB,playerId){
 }
 async function ensureBankFreeAccount(DB,playerId){
  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_free_accounts (player_id TEXT PRIMARY KEY,last_claim_at INTEGER NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
- await DB.prepare("INSERT INTO bank_free_accounts (player_id,last_claim_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
+ await DB.prepare("INSERT INTO bank_free_accounts (player_id,last_claim_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()-3*3600000).run();
 }
 async function bankFreeSnapshot(DB,playerId){
  await ensureBankFreeAccount(DB,playerId);
