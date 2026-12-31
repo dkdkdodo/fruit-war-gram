@@ -76,7 +76,8 @@ function render(d){
  $("bankUpgrade").disabled=level>=50;
  $("bankScene").style.backgroundImage='url("./'+image(level)+'")';
  $("bankEarned").textContent=fmt(rate(level));
- $("bankTime").textContent=fmt(Math.floor(rate(level)*hours(level)));
+ $("bankTime").textContent="MAX "+Number(hours(level).toFixed(1))+" HOURS";
+ $("bankCapacity").textContent="("+fmt(Math.floor(rate(level)*hours(level)))+" COINS)";
  storedCoins=Math.max(0,Number(d.pendingCoins)||0);
  updateStorageMeter();
  renderMilestones();
