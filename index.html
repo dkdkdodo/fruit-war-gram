@@ -3466,7 +3466,22 @@ button:disabled {
 @keyframes walletIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 #gameTonBalancePanel{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.76);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);align-items:center;justify-content:center;padding:14px}
 #gameTonBalancePanel.active{display:flex}
-.game-ton-panel-card{position:relative;width:100%;max-width:410px;max-height:92svh;overflow-y:auto;padding:25px 16px 18px;text-align:center;border:1px solid #c9efff9c;border-radius:30px;background:linear-gradient(145deg,rgba(33,75,103,.88),rgba(4,13,25,.94) 62%);box-shadow:0 0 24px #159bff55,inset 0 0 24px #ffffff12;animation:tonPanelIn .34s cubic-bezier(.2,.8,.2,1) both}
+.game-ton-panel-card{position:relative;width:min(88vw,340px);max-height:78svh;overflow-y:auto;padding:20px 14px 17px;text-align:center;border:1px solid #c9efff9c;border-radius:25px;background:linear-gradient(145deg,rgba(33,75,103,.9),rgba(4,13,25,.96) 62%);box-shadow:0 0 24px #159bff55,inset 0 0 24px #ffffff12;animation:tonPanelIn .34s cubic-bezier(.2,.8,.2,1) both}
+.game-ton-panel-icon{display:none}
+.game-ton-panel-title{font-size:11px;font-weight:900;letter-spacing:2.5px;color:#c7eaff}
+.game-ton-panel-amount{margin-top:7px}
+.game-ton-panel-amount strong{font-size:clamp(29px,8vw,39px)}
+.game-ton-panel-unit{margin-top:2px;font-size:9px}
+.wallet-panel-divider{height:2px;width:88%;margin:16px auto 15px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffffff55 12%,#fff 50%,#ffffff55 88%,transparent);box-shadow:0 0 7px #fff,0 0 15px #8bdcff;position:relative}
+.wallet-panel-divider:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;background:#bdeaff;border-radius:50%;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 8px #fff}
+.wallet-strongest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wallet-strongest-card{position:relative;min-width:0;padding:7px 7px 9px;border:1px solid #ffffff50;border-radius:13px;background:linear-gradient(145deg,#ffffff12,#06111dcc);box-shadow:inset 0 0 12px #ffffff0b,0 0 10px #55bfff20;overflow:hidden;animation:walletCardDrift 3.2s ease-in-out infinite}
+.wallet-strongest-card:nth-child(even){animation-delay:-1.6s}
+.wallet-strongest-card img{display:block;width:100%;max-width:104px;aspect-ratio:3/4;object-fit:cover;margin:0 auto 6px;border-radius:8px;box-shadow:0 0 10px #bdeaff35}
+.wallet-strongest-card strong{display:block;font-size:10px;letter-spacing:.5px;color:#fff;text-shadow:0 0 7px #9ee5ff}
+.wallet-strongest-card small{display:block;margin-top:3px;font-size:8px;color:#b9d7e9}
+.wallet-strongest-empty{grid-column:1/-1;color:#b9d7e9;font-size:11px;padding:12px 3px}
+@keyframes walletCardDrift{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-3px);filter:brightness(1.12)}}
 @keyframes tonPanelIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .game-ton-close{position:absolute;top:10px;right:12px;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:32px;font-weight:300;text-shadow:0 0 7px #fff,0 0 18px #75d7ff;filter:drop-shadow(0 0 5px #fff);z-index:3}
 .game-ton-panel-icon{width:58px;height:58px;object-fit:contain;margin:0 auto 8px;display:block}
@@ -3762,32 +3777,14 @@ button:disabled {
   <img src="wallet.png" alt="Wallet">
 </button>
 
-<div id="gameTonBalancePanel" role="dialog" aria-modal="true" aria-label="TON balance and achievements" onclick="if(event.target===this)closeGameTonBalance()">
+<div id="gameTonBalancePanel" role="dialog" aria-modal="true" aria-label="Balance and strongest owned fruit cards" onclick="if(event.target===this)closeGameTonBalance()">
   <div class="game-ton-panel-card">
     <button class="game-ton-close" type="button" onclick="closeGameTonBalance()" aria-label="Close panel">×</button>
-    <img class="game-ton-panel-icon" src="wallet.png" alt="">
-    <div class="game-ton-panel-title">MY TON BALANCE</div>
+    <div class="game-ton-panel-title">BALANCE</div>
     <div class="game-ton-panel-amount"><span>✧</span><strong id="gameTonBalanceLarge">0</strong><span>✧</span></div>
     <div class="game-ton-panel-unit">GRAM[ton]</div>
-    <div class="game-medal-layout">
-      <div class="game-medal-rail" aria-label="Achievement medals">
-        <button class="game-medal-button" type="button" data-medal="bank" onclick="selectGameMedal('bank')" aria-label="Bank Cup">🏦</button>
-        <button class="game-medal-button" type="button" data-medal="online" onclick="selectGameMedal('online')" aria-label="Sword Cup">⚔️</button>
-        <button class="game-medal-button" type="button" data-medal="legendary" onclick="selectGameMedal('legendary')" aria-label="Golden Card Cup">🃏</button>
-        <button class="game-medal-button" type="button" data-medal="trading" onclick="selectGameMedal('trading')" aria-label="Trading Cup">🛍️</button>
-        <button class="game-medal-button" type="button" data-medal="wallet" onclick="selectGameMedal('wallet')" aria-label="Wallet Cup">💎</button>
-        <button class="game-medal-button" type="button" data-medal="monster" onclick="selectGameMedal('monster')" aria-label="Monster Cup">👹</button>
-      </div>
-      <section id="gameMedalDetail" class="game-medal-detail" aria-live="polite" aria-hidden="true">
-        <div class="game-medal-detail-inner">
-          <div class="game-medal-detail-kicker">ACHIEVEMENT DETAILS</div>
-          <h3 id="gameMedalTitle"></h3>
-          <p id="gameMedalDescription"></p>
-          <p class="medal-requirement" id="gameMedalRequirement"></p>
-        </div>
-      </section>
-    </div>
-    <div class="game-medal-hint">TAP A MEDAL TO VIEW ITS ACHIEVEMENT</div>
+    <div class="wallet-panel-divider" aria-hidden="true"></div>
+    <div id="walletStrongestCards" class="wallet-strongest-grid" aria-label="Strongest owned card from each fruit"></div>
   </div>
 </div>
 
@@ -6055,6 +6052,34 @@ function getFruitInventorySummary(fruit){
   return {fruit,keys,total,strongest};
 }
 
+function renderWalletStrongestCards(){
+  const box=document.getElementById("walletStrongestCards");
+  if(!box)return;
+  box.innerHTML="";
+  const summaries=FWGCardEngine.getFruits()
+    .map(getFruitInventorySummary)
+    .filter(summary=>summary.total>0);
+  if(!summaries.length){
+    box.innerHTML='<div class="wallet-strongest-empty">No fruit cards owned yet.</div>';
+    return;
+  }
+  summaries.forEach(summary=>{
+    const info=cardInfo(summary.strongest);
+    if(!info)return;
+    const item=document.createElement("div");
+    item.className="wallet-strongest-card";
+    const image=document.createElement("img");
+    image.src=cardFile(info.rarity,info.stars,info.fruit);
+    image.alt=cardTitle(info);
+    const name=document.createElement("strong");
+    name.textContent=summary.fruit.name.toUpperCase();
+    const rarity=document.createElement("small");
+    rarity.textContent=info.rarity.toUpperCase()+" · "+"★".repeat(info.stars);
+    item.append(image,name,rarity);
+    box.appendChild(item);
+  });
+}
+
 function makeFruitInventoryElement(summary,onSelect){
   const info=cardInfo(summary.strongest);
   if(!info)return null;
@@ -7345,6 +7370,7 @@ function openGameTonBalance(){
   const target=document.getElementById("gameTonBalanceLarge");
   if(target) target.textContent=source?source.textContent:"0";
   if(!panel)return;
+  renderWalletStrongestCards();
   if(!panel.classList.contains("active")){
     try{history.pushState({gameTonPanel:true},"");gameTonHistoryOpen=true;}catch(e){}
     panel.classList.add("active");
