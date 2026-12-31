@@ -3640,6 +3640,26 @@ button:disabled {
 #bankPage .bank-free-progress-head span{color:#9fe4ff;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #bankPage .bank-free-progress-track{height:13px;width:100%;overflow:hidden;border:1px solid #a9eaff88;border-radius:999px;background:rgba(0,0,0,.58);box-shadow:inset 0 2px 5px #000b}
 #bankPage .bank-free-progress-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#0878d8,#49caff,#b5f2ff);box-shadow:0 0 12px #42caffaa;transition:width .45s ease}
+
+/* BANK BOTTOM CONTROLS POSITION AND CLEAN STYLE */
+#bankPage .bank-earned,
+#bankPage .bank-time{
+  bottom:4.5%!important;
+  min-height:58px!important;
+  height:58px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  padding:3px 2px!important;
+}
+#bankPage .bank-earned strong{font-size:clamp(15px,4vw,19px)!important;color:#fff!important;text-shadow:0 0 9px #8bdcff}
+#bankPage .bank-earned span{font-size:clamp(7px,2vw,9px)!important;letter-spacing:.3px}
+#bankPage .bank-time strong{font-size:clamp(10px,2.7vw,13px)!important;color:#fff!important;white-space:nowrap;text-shadow:0 0 8px #8bdcff}
+#bankPage .bank-time span{font-size:clamp(7px,1.8vw,8px)!important;color:#d4efff}
+#bankPage .bank-claim{bottom:4.5%!important;height:58px!important;min-height:58px!important}
 </style>
 </head>
   <body>
@@ -4000,9 +4020,9 @@ button:disabled {
         </div>
       </div>
     </div>
-    <div class="bank-stat bank-earned bank-free-amount" id="bankFreeAmount"><strong id="bankFreeEarned">150</strong><span>FREE COINS READY</span></div>
+    <div class="bank-stat bank-earned"><strong>50</strong><span>COINS / HOUR</span></div>
     <button class="bank-stat bank-claim" id="bankClaim" onclick="claimBankCoins()">CLAIM</button>
-    <div class="bank-stat bank-time"><strong>150</strong><span>MAX FREE COINS</span></div>
+    <div class="bank-stat bank-time"><strong>MAX 3 HOURS</strong><span>(150 COINS)</span></div>
   </div>
   <div class="bank-error" id="bankError"></div>
 </div>
