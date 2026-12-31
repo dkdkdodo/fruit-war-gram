@@ -267,7 +267,7 @@ async function findDepositOnChain(comment, minNano, apiKey) {
 async function ensureBankAccount(DB, playerId) {
  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (player_id TEXT PRIMARY KEY, level INTEGER NOT NULL DEFAULT 1, stored_coins REAL NOT NULL DEFAULT 0, last_accrual_at INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_ledger (id TEXT PRIMARY KEY, player_id TEXT NOT NULL, entry_type TEXT NOT NULL, amount TEXT NOT NULL, balance_after TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
- await DB.prepare("INSERT INTO bank_accounts (player_id,last_accrual_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
+ await DB.prepare("INSERT INTO bank_accounts (player_id,last_accrual_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()-3*3600000).run();
 }
 function bankCost(level){return BigInt(Math.round(0.29*Math.pow(29.90/0.29,(level-1)/48)*100))*10000000n;}
 function bankRate(level){return 200+(level-1)*7800/49;}
@@ -289,10 +289,8 @@ async function bankFreeSnapshot(DB,playerId){
  await ensureBankFreeAccount(DB,playerId);
  const row=await DB.prepare("SELECT last_claim_at FROM bank_free_accounts WHERE player_id=?").bind(playerId).first();
  const elapsedMs=Math.max(0,Date.now()-Number(row?.last_claim_at||Date.now()));
- const wholeHours=Math.floor(elapsedMs/3600000);
- const freePendingCoins=Math.min(150,wholeHours*50);
- const freeNextInSeconds=freePendingCoins>=150?0:Math.max(0,Math.ceil((3600000-(elapsedMs%3600000))/1000));
- return {freePendingCoins,freeNextInSeconds,freeElapsedHours:Math.min(3,elapsedMs/3600000),freeFull:freePendingCoins>=150};
+ const freePendingCoins=Math.min(150,Math.floor(elapsedMs/72000));
+ return {freePendingCoins,freeElapsedSeconds:Math.min(10800,elapsedMs/1000),freeFull:freePendingCoins>=150};
 }
 async function handleBankRoutes(request,env,url,playerId){
  if(!url.pathname.startsWith("/api/bank/"))return null;const DB=env.DB;
