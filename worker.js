@@ -286,7 +286,7 @@ async function handleBankRoutes(request,env,url,playerId){
  if(url.pathname==="/api/bank/state")return json({ok:true,...await bankSnapshot(DB,playerId)});
  if(url.pathname==="/api/bank/upgrade"){
   const body=await request.json(),expected=Number(body.expectedLevel);if(!Number.isInteger(expected)||expected<1||expected>=50)return json({ok:false,error:"Invalid bank level."},400);
-  const cost=bankCost(expected+1);await ensureBankAccount(DB,playerId);const a=await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
+  const cost=bankCost(expected);await ensureBankAccount(DB,playerId);const a=await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
   if(Number(a.level)!==expected)return json({ok:false,error:"Bank level changed. Refresh and try again."},409);
   const bal=await readTonAccount(DB,playerId);if(BigInt(bal.balance_nano||0)<cost)return json({ok:false,error:"INSUFFICIENT GRAM BALANCE"},400);
   const newLevel=expected+1,id=randomId();
