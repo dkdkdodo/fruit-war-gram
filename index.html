@@ -3633,7 +3633,7 @@ button:disabled {
   #bankPage .bank-claim{font-size:15px!important}
 }
 
-</style>
+\n/* LEVEL 0 free-mining display */\n#bankPage .bank-free-amount{--bank-free-progress:180deg;overflow:visible;isolation:isolate}\n#bankPage .bank-free-amount::before{content:"";position:absolute;z-index:-1;left:50%;top:-19px;transform:translateX(-50%);width:92%;height:46px;border-radius:100px 100px 0 0;background:conic-gradient(from 270deg at 50% 100%,#7ce4ff 0deg,var(--bank-free-progress),rgba(255,255,255,.16) var(--bank-free-progress),rgba(255,255,255,.16) 180deg,transparent 180deg);mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);-webkit-mask:radial-gradient(ellipse at 50% 100%,transparent 0 67%,#000 69%);filter:drop-shadow(0 0 5px #69d7ff)}\n#bankPage .bank-free-amount strong{font-size:clamp(15px,4vw,20px)!important}\n#bankPage .bank-free-amount span{font-size:clamp(6px,1.8vw,8px)!important}\n</style>
 </head>
   <body>
     
@@ -3985,18 +3985,18 @@ button:disabled {
       </div>
       <div class="bank-free-bubble">
         <div class="bank-free-copy">
-          <strong>LEVEL 0</strong>
-          <small>FREE COIN BONUS · +50 COINS / HOUR · MAX 150 EVERY 3 HOURS</small>
+          <strong>LEVEL 0 · FREE MINING</strong>
+          <small>50 COINS / HOUR · MAX STORAGE 150 COINS</small>
         </div>
         <div class="bank-free-value">
-          <strong id="bankFreeEarned">0 / 150</strong>
-          <small id="bankFreeTimer">NEXT +50 IN 01:00:00</small>
+          <strong>150 COINS</strong>
+          <small>MAXIMUM CAPACITY</small>
         </div>
       </div>
     </div>
-    <div class="bank-stat bank-earned"><strong id="bankEarned">200</strong><span>MINING SPEED / HOUR</span></div>
+    <div class="bank-stat bank-earned bank-free-amount" id="bankFreeAmount"><strong id="bankFreeEarned">150</strong><span>FREE COINS READY</span></div>
     <button class="bank-stat bank-claim" id="bankClaim" onclick="claimBankCoins()">CLAIM</button>
-    <div class="bank-stat bank-time"><strong id="bankTime">800</strong><span>MAX MINING COINS</span></div>
+    <div class="bank-stat bank-time"><strong>150</strong><span>MAX FREE COINS</span></div>
   </div>
   <div class="bank-error" id="bankError"></div>
 </div>
