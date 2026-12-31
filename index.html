@@ -3401,6 +3401,53 @@ button:disabled {
 }
 
 
+/* BANK CLAIM CENTER + MINIMAL CENTER TOAST */
+#bankPage .bank-earned{left:1.5%!important;width:30%!important}
+#bankPage .bank-claim{
+  left:35%!important;
+  right:auto!important;
+  width:30%!important;
+  margin:0!important;
+  text-align:center!important;
+  justify-self:center;
+}
+#bankPage .bank-time{right:1.5%!important;width:30%!important}
+#bankPage .bank-error{
+  display:none;
+  position:fixed!important;
+  z-index:10050!important;
+  top:50%!important;
+  left:50%!important;
+  bottom:auto!important;
+  width:max-content!important;
+  max-width:min(86vw,360px)!important;
+  margin:0!important;
+  padding:9px 14px!important;
+  transform:translate(-50%,-50%)!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#fff!important;
+  font-size:13px!important;
+  line-height:1.45!important;
+  font-weight:800!important;
+  letter-spacing:.25px!important;
+  text-align:center!important;
+  text-shadow:0 1px 5px #000,0 0 10px #8bdcff,0 0 18px #3caeffaa!important;
+  pointer-events:none!important;
+}
+#bankPage .bank-error.bank-toast-visible{
+  display:block!important;
+  animation:bankToastInOut 2.8s ease both;
+}
+@keyframes bankToastInOut{
+  0%{opacity:0;filter:blur(3px);transform:translate(-50%,calc(-50% + 10px)) scale(.97)}
+  12%,82%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;filter:blur(2px);transform:translate(-50%,calc(-50% - 5px)) scale(.99)}
+}
+
+
 #gameWalletButton{
  position:absolute;top:56px;left:3%;z-index:22;
  width:82px;height:72px;padding:0;
