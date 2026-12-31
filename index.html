@@ -3709,8 +3709,12 @@ function openProfile(){showPage("profile");updateGameUI()}
 function showMining(){
   showPage("miningPage");
 }
-function showBattleMenu() { showPage("battleMenuPage"); }
+
+  function showBattleMenu() {
   if (window.resumeGameMusic) window.resumeGameMusic();
+  showPage("battleMenuPage");
+  }
+  
   // ===== BOSS REWARDS =====
 
 const BOSS_REWARDS = [
