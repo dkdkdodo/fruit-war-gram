@@ -45,6 +45,7 @@ function selectMilestone(n){
  const hourly=rate(n),storage=hours(n),maxCoins=Math.floor(hourly*storage);
  const costText=n===1?"STARTER BANK":cost(n-1)+" GRAM";
  detail.innerHTML=
+  '<button type="button" class="bank-detail-close" aria-label="Close details" onclick="closeBankMilestone()">×</button>'+
   '<div class="bank-detail-kicker">BANK UPGRADE DETAILS</div>'+
   '<h3>BANK LEVEL '+n+'</h3>'+
   '<div class="bank-detail-grid">'+
@@ -76,8 +77,8 @@ function render(d){
  $("bankUpgrade").textContent=level>=50?"MAX LEVEL":"UPGRADE · "+cost(level)+" GRAM";
  $("bankUpgrade").disabled=level>=50;
  $("bankScene").style.backgroundImage='url("./'+image(level)+'")';
- $("bankEarned").textContent=fmt(d.pendingCoins);
- $("bankTime").textContent=d.full?"MAX":Math.floor(d.elapsedHours*60)+"m / "+hours(level)+"h";
+ $("bankEarned").textContent=fmt(rate(level));
+ $("bankTime").textContent=fmt(Math.floor(rate(level)*hours(level)));
  freePending=Math.max(0,Number(d.freePendingCoins)||0);
  freeNextInSeconds=Math.max(0,Number(d.freeNextInSeconds)||3600);
  updateFreeBonus();
@@ -92,6 +93,11 @@ window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").te
 window.closeBankConfirm=function(){$("bankConfirm").style.display="none"};
 window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api("/api/bank/upgrade",{expectedLevel:level});gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();await refresh();error("BANK UPGRADED!")}catch(e){error(e.message)}finally{busy=false}};
 window.claimBankCoins=async function(){if(busy)return;busy=true;try{const d=await api("/api/bank/claim");if(d.claimed<1){error("No coins are ready to claim yet.");return}gameSave.coins=Number(d.coins)||0;saveGame();updateGameUI();await refresh();error(fmt(d.claimed)+" COINS CLAIMED!")}catch(e){error(e.message)}finally{busy=false}};
+window.closeBankMilestone=function(){
+ const detail=$("bankMilestoneDetail");if(!detail)return;
+ detail.classList.remove("visible");detail.setAttribute("aria-hidden","true");
+ selectedMilestone=null;updateMilestoneStates();
+};
 window.selectBankMilestone=selectMilestone;
 setInterval(()=>{
  if(freePending>=150)return;
