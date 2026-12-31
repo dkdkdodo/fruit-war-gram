@@ -3,7 +3,7 @@
 const API="https://fruit-war-gram-api.kokcity48.workers.dev";let level=1,busy=false;
 const $=id=>document.getElementById(id);
 async function api(path,body={}){const init=window.Telegram?.WebApp?.initData||"";if(!init)throw new Error("Open the game inside Telegram.");const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":init},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Request failed.");return d;}
-function cost(n){return (0.29*Math.pow(29.90/0.29,(n-1)/49)).toFixed(2)}
+function cost(n){return (0.29*Math.pow(29.90/0.29,(n-1)/48)).toFixed(2)}
 function hours(n){return +(4+(n-1)*46/49).toFixed(1)}
 function image(n){return n>=50?"bank50.jpg":n>=40?"bank40.jpg":n>=30?"bank30.jpg":n>=20?"bank20.jpg":n>=10?"bank10.jpg":n>=2?"bank2.jpg":"bank1.jpg"}
 function render(d){level=d.level;$('bankLevel').textContent='LEVEL '+level;$('bankUpgrade').textContent=level>=50?'MAX LEVEL':'UPGRADE · '+cost(level)+' GRAM';$('bankUpgrade').disabled=level>=50;$('bankScene').style.backgroundImage='url("./'+image(level)+'")';$('bankEarned').textContent=Math.floor(d.pendingCoins).toLocaleString('en-US');$('bankTime').textContent=d.full?'MAX':Math.floor(d.elapsedHours*60)+'m / '+hours(level)+'h';}
