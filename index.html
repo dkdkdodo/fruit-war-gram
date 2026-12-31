@@ -3343,6 +3343,64 @@ button:disabled {
 @media(max-width:360px){#bankPage .bank-milestones{gap:3px}#bankPage .bank-milestone{min-height:54px}#bankPage .bank-milestone img{width:27px;height:27px}#bankPage .bank-detail-grid small{font-size:6px}}
 
 
+/* BANK FINAL CONTROL POLISH */
+#bankPage .bank-upgrade{
+  border:2px solid #f4fbff!important;
+  border-radius:16px!important;
+  color:#fff!important;
+  background:linear-gradient(145deg,#168fff 0%,#0754bd 55%,#032d78 100%)!important;
+  box-shadow:inset 0 1px 0 #ffffff70,0 0 14px #168fff88,0 0 24px #0876ff44!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  text-shadow:0 1px 3px #00295c;
+}
+#bankPage .bank-earned,
+#bankPage .bank-claim,
+#bankPage .bank-time{
+  position:absolute!important;
+  bottom:2.8%!important;
+  height:78px!important;
+  min-height:78px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-direction:column!important;
+}
+#bankPage .bank-earned{
+  left:1.5%!important;
+  width:30%!important;
+}
+#bankPage .bank-time{
+  right:1.5%!important;
+  width:30%!important;
+}
+#bankPage .bank-claim{
+  left:35%!important;
+  width:30%!important;
+  height:78px!important;
+  min-height:78px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  color:#fff!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  font-size:17px!important;
+  font-weight:1000!important;
+  letter-spacing:1.2px;
+  text-shadow:0 0 5px #fff,0 0 12px #fff,0 0 20px #bdeaff;
+}
+#bankPage .bank-claim:active{
+  transform:scale(.94)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+
 #gameWalletButton{
  position:absolute;top:56px;left:3%;z-index:22;
  width:82px;height:72px;padding:0;
