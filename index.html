@@ -3660,6 +3660,38 @@ button:disabled {
 #bankPage .bank-time strong{font-size:clamp(10px,2.7vw,13px)!important;color:#fff!important;white-space:nowrap;text-shadow:0 0 8px #8bdcff}
 #bankPage .bank-time span{font-size:clamp(7px,1.8vw,8px)!important;color:#d4efff}
 #bankPage .bank-claim{bottom:4.5%!important;height:58px!important;min-height:58px!important}
+
+/* WALLET CLOSE: WHITE X AT TOP LEFT */
+#gameTonBalancePanel .game-ton-close{
+  position:absolute!important;
+  top:10px!important;
+  left:12px!important;
+  right:auto!important;
+  width:38px!important;
+  height:38px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:#fff!important;
+  -webkit-appearance:none;
+  appearance:none;
+  font-size:32px!important;
+  font-weight:300!important;
+  line-height:1!important;
+  text-shadow:0 0 7px #fff,0 0 16px #75d7ff!important;
+  filter:none!important;
+}
+/* RAISE THE TWO BANK SIDE LABELS SLIGHTLY */
+#bankPage .bank-earned,
+#bankPage .bank-time{
+  bottom:6%!important;
+}
+
 </style>
 </head>
   <body>
@@ -3865,7 +3897,7 @@ button:disabled {
 
 <div id="gameTonBalancePanel" role="dialog" aria-modal="true" aria-label="Balance and strongest owned fruit cards" onclick="if(event.target===this)closeGameTonBalance()">
   <div class="game-ton-panel-card">
-    <button class="game-ton-close" type="button" onclick="closeGameTonBalance()" aria-label="Close panel">×</button>
+    <button class="game-ton-close" type="button" data-no-sfx="true" onclick="closeGameTonBalance()" aria-label="Close panel">×</button>
     <div class="game-ton-panel-title">BALANCE</div>
     <div class="game-ton-panel-amount"><span>✧</span><strong id="gameTonBalanceLarge">0</strong><span>✧</span></div>
     <div class="game-ton-panel-unit">GRAM[ton]</div>
