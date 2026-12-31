@@ -194,13 +194,17 @@
       stars: parsed.stars,
       damage: stats.damage,
       hp: stats.hp,
+      // Cucumber card artwork is currently a shared placeholder until
+      // the 18 individual cucumber card images are added to the repository.
       image:
-        parsed.fruit +
-        "-" +
-        parsed.rarity +
-        "-" +
-        parsed.stars +
-        ".jpg"
+        parsed.fruit === "cucumber"
+          ? "cucumber.png"
+          : parsed.fruit +
+            "-" +
+            parsed.rarity +
+            "-" +
+            parsed.stars +
+            ".jpg"
     };
   }
 
