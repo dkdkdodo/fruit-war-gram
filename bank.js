@@ -84,6 +84,23 @@ function render(d){
 }
 async function refresh(){render(await api("/api/bank/state"));}
 let bankToastTimer=null;
+let bankFloatStyleReady=false;
+function showClaimFloat(amount){
+ const scene=$("bankScene");
+ if(!scene||amount<1)return;
+ if(!bankFloatStyleReady){
+  const style=document.createElement("style");
+  style.id="bankClaimFloatStyle";
+  style.textContent="@keyframes bankClaimFloatUp{0%{transform:translate(-50%,0) scale(.8);opacity:0}12%{opacity:1;transform:translate(-50%,-8px) scale(1.08)}75%{opacity:1}100%{transform:translate(-50%,-105px) scale(1);opacity:0}}.bank-claim-float{position:absolute;z-index:25;left:50%;bottom:18%;pointer-events:none;color:#b9f4ff;font-size:clamp(22px,6vw,30px);font-weight:1000;letter-spacing:.5px;text-shadow:0 0 5px #fff,0 0 13px #36baff,0 2px 5px #00172c;white-space:nowrap;animation:bankClaimFloatUp 1s cubic-bezier(.2,.7,.25,1) forwards}";
+  document.head.appendChild(style);
+  bankFloatStyleReady=true;
+ }
+ const float=document.createElement("div");
+ float.className="bank-claim-float";
+ float.textContent="+"+fmt(amount);
+ scene.appendChild(float);
+ setTimeout(()=>float.remove(),1050);
+}
 function error(s){const e=$("bankError");if(!e)return;clearTimeout(bankToastTimer);e.textContent=String(s||"Something went wrong.");e.classList.remove("bank-toast-visible");e.style.display="none";void e.offsetWidth;e.style.display="block";e.classList.add("bank-toast-visible");bankToastTimer=setTimeout(()=>{e.classList.remove("bank-toast-visible");e.style.display="none";},2800);}
 window.openBank=async function(){showPage("bankPage");$("bankError").style.display="none";selectedMilestone=null;const detail=$("bankMilestoneDetail");if(detail){detail.classList.remove("visible");detail.setAttribute("aria-hidden","true");detail.innerHTML="";}try{await refresh()}catch(e){error(e.message)}};
 window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+cost(level)+" GRAM?";$("bankConfirm").style.display="flex"};
@@ -113,6 +130,7 @@ window.claimBankCoins=async function(){
    try{await window.FWGCloudSave.sync();}
    catch(syncError){console.warn("[FWG Bank] Cloud sync will retry automatically.",syncError);}
   }
+  showClaimFloat(claimed);
   await refresh();
   error(fmt(claimed)+" COINS CLAIMED!");
  }catch(e){
