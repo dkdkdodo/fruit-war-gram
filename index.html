@@ -3293,6 +3293,8 @@ button:disabled {
   box-shadow:0 0 0 2px #ff303088,0 0 14px #ff1717,0 0 28px #ff000088!important;
 }
 
+
+#bankPage{display:none;position:fixed;inset:0;z-index:30;overflow-y:auto;background:#050505;padding:12px 12px 28px}.bank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.bank-level{background:linear-gradient(#247ee8,#0750a8);border:1px solid #65b5ff;color:#fff;border-radius:12px;padding:10px 15px;font-weight:900;min-width:105px}.bank-upgrade{background:#080b10;border:1px solid #2787ff;color:#58aaff;border-radius:12px;padding:10px 12px;font-weight:900;flex:1}.bank-scene{position:relative;width:min(100%,430px);aspect-ratio:9/16;margin:0 auto;background:#050505 center/100% 100% no-repeat;border-radius:14px;overflow:hidden}.bank-stat{position:absolute;bottom:3.2%;width:29%;min-height:74px;border-radius:50%;border:2px solid #66baff;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:5px;color:#fff;font-size:11px;font-weight:800}.bank-stat strong{font-size:15px;color:#7dc1ff;margin-bottom:3px}.bank-earned{left:2%}.bank-claim{left:35.5%;width:29%;height:17%;bottom:1.6%;background:radial-gradient(circle,#249cff,#064a9b);border:3px solid #a9ddff;font-size:15px;color:white;font-weight:1000}.bank-time{right:2%}.bank-error{display:none;margin:10px auto 0;max-width:430px;text-align:center;background:#8b1010;border:1px solid #ff5555;border-radius:10px;padding:12px;color:#fff;font-weight:900}.bank-confirm{display:none;position:fixed;inset:0;z-index:90;background:#000b;align-items:center;justify-content:center;padding:24px}.bank-confirm-card{width:min(100%,320px);background:#101820;border:1px solid #398bdb;border-radius:16px;padding:20px;text-align:center}.bank-confirm-actions{display:flex;gap:12px;margin-top:18px}.bank-confirm-actions button{flex:1;padding:12px;border:0;border-radius:9px;font-weight:900;color:#fff}.bank-yes{background:#168a42}.bank-no{background:#a51d27}
 </style>
 </head>
   <body>
@@ -3527,7 +3529,7 @@ button:disabled {
     <img src="market-button.png" alt="MARKET">
   </button>
 
-  <button class="bottom-nav-button bank-nav-button" onclick="message('Bank coming soon!')" aria-label="Bank">
+  <button class="bottom-nav-button bank-nav-button" onclick="openBank()" aria-label="Bank">
     <img src="bank.jpg" alt="BANK">
   </button>
 
@@ -3612,6 +3614,7 @@ button:disabled {
     </div>
   </div>
     </div>
+<div class="subpage" id="bankPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">BANK<small>PASSIVE COIN STORAGE</small></div></div><div class="bank-head"><button class="bank-level" id="bankLevel">LEVEL 1</button><button class="bank-upgrade" id="bankUpgrade" onclick="confirmBankUpgrade()">UPGRADE · 0.29 GRAM</button></div><div class="bank-scene" id="bankScene"><div class="bank-stat bank-earned"><strong id="bankEarned">0</strong><span>COINS EARNED</span></div><button class="bank-stat bank-claim" id="bankClaim" onclick="claimBankCoins()">CLAIM</button><div class="bank-stat bank-time"><strong id="bankTime">0m / 4h</strong><span>STORAGE TIME</span></div></div><div class="bank-error" id="bankError"></div></div><div class="bank-confirm" id="bankConfirm"><div class="bank-confirm-card"><h3>Are you sure?</h3><p id="bankConfirmText" style="margin-top:10px"></p><div class="bank-confirm-actions"><button class="bank-yes" onclick="upgradeBank()">YES</button><button class="bank-no" onclick="closeBankConfirm()">NO</button></div></div></div>
 <div class="subpage main-house-page" id="mainHousePage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MAIN HOUSE<small>FRUIT WAR GRAM</small></div></div>
  <div class="house-menu-grid">
  <button class="house-menu-card" onclick="showMyCards()"><strong>MY CARDS</strong><small>YOUR CARD INVENTORY</small></button>
@@ -4023,7 +4026,7 @@ if (document.readyState === "loading") {
 }
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventoryService.snapshot()))}
 function hideAllPages(){
-  ["game","profile","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage"].forEach(id=>{
+  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage"].forEach(id=>{
     const e=document.getElementById(id);
     if(e)e.style.display="none";
   });
@@ -6801,6 +6804,7 @@ async function startGame(){
 </script>
 <script src="./cloud-save.js?v=2"></script>
 <script src="./ton-wallet.js?v=1"></script>
+<script src="./bank.js?v=1"></script>
     <script>
 (function () {
   const clickSound = new Audio("./wooden_click.wav");
