@@ -428,6 +428,50 @@
     }
   });
 
+  // Cucumber Ninja card data
+  registerFruit({
+    id: "cucumber",
+    name: "Cucumber Ninja",
+
+    stats: {
+      common: [
+        { damage: 5, hp: 10 },
+        { damage: 7, hp: 14 },
+        { damage: 9, hp: 21 }
+      ],
+
+      rare: [
+        { damage: 12, hp: 30 },
+        { damage: 17, hp: 43 },
+        { damage: 29, hp: 68 }
+      ],
+
+      epic: [
+        { damage: 33, hp: 88 },
+        { damage: 38, hp: 94 },
+        { damage: 55, hp: 110 }
+      ],
+
+      legendary: [
+        { damage: 77, hp: 140 },
+        { damage: 88, hp: 178 },
+        { damage: 99, hp: 200 }
+      ],
+
+      diamond: [
+        { damage: 110, hp: 300 },
+        { damage: 132, hp: 400 },
+        { damage: 175, hp: 500 }
+      ],
+
+      mythic: [
+        { damage: 220, hp: 550 },
+        { damage: 275, hp: 700 },
+        { damage: 450, hp: 1500 }
+      ]
+    }
+  });
+
   global.FWGCardEngine = Object.freeze({
     version: 1,
 
