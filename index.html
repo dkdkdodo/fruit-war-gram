@@ -5899,11 +5899,11 @@ function renderMissions(){const b=document.getElementById("joinChannelButton"),d
 function joinChannelMission(){if(localStorage.getItem("fwgMissionJoin")==="yes"){message("Mission already completed!");return}const url="https://t.me/FruitWarGram";if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");gameSave.coins+=500;localStorage.setItem("fwgMissionJoin","yes");saveGame();updateGameUI();renderMissions();message("500 coins added! Note: membership is not verified in this demo.")}
 function giveWelcomeGift(){
 if(localStorage.getItem("fwgWelcomeGift")==="yes")return;
-gameSave.coins+=1500;
+gameSave.coins+=2000;
 localStorage.setItem("fwgWelcomeGift","yes");
 saveGame();
 updateGameUI();
-setTimeout(()=>message("Welcome gift: 1,500 coins!"),1500);
+setTimeout(()=>message("Welcome gift: 2000 coins!"),1500);
 }
 
 function startFusion(){
