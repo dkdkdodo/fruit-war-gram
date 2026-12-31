@@ -357,6 +357,28 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
   border-radius:15px;
   backdrop-filter:blur(5px);
 }
+#marketPage .market-demo-note,.sell-price-panel{margin:12px 4px;padding:13px;border:1px solid #9bdfff55;border-radius:16px;background:rgba(5,15,28,.68);backdrop-filter:blur(12px);color:#d9efff;font-size:10px;line-height:1.6}
+.market-listings{display:grid;gap:12px;margin:14px 4px}
+.market-empty{text-align:center;padding:35px 12px;color:#c5d8e8;background:#071321aa;border:1px solid #ffffff2b;border-radius:16px;font-size:12px}
+.market-listing-card{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #8bdcff66;border-radius:16px;background:linear-gradient(145deg,#132b40dd,#07111de8);box-shadow:0 8px 22px #0007;backdrop-filter:blur(10px)}
+.market-listing-card>img{width:82px;height:112px;object-fit:cover;border-radius:10px;flex:none}
+.market-listing-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.market-listing-details strong{font-size:11px;color:#fff}
+.market-listing-details small{font-size:8px;color:#a8c6dc;overflow-wrap:anywhere}
+.market-listing-details b{font-size:13px;color:#7fe0ff}
+.market-cancel-button,.sell-publish-button{border:1px solid #8bdcffaa;border-radius:12px;background:linear-gradient(145deg,#1685bd,#07416b);color:white;font-weight:900;padding:10px;font-size:9px}
+.market-cancel-button{max-width:76px;line-height:1.4}
+#sellCardPage{background:radial-gradient(ellipse at 50% 25%,#16496b 0,transparent 58%),linear-gradient(160deg,#07111d,#02060b)}
+.sell-card-preview{margin:18px auto 22px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.sell-card-preview img{width:190px;max-height:270px;object-fit:contain;border-radius:15px;box-shadow:0 12px 32px #0009,0 0 22px #57caff44}
+.sell-card-preview strong{font-size:14px}
+.sell-card-preview span{font-size:11px;color:#b9d8eb}
+.sell-price-panel{margin:0;padding:18px}
+.sell-price-panel label{display:block;color:#9bdfff;font-weight:900;font-size:10px;letter-spacing:1.5px;margin-bottom:10px}
+.sell-price-panel input{width:100%;height:48px;padding:0 13px;border:1px solid #8bdcff77;border-radius:12px;background:#020b16;color:#fff;font-size:17px;outline:none}
+.sell-price-panel p{font-size:9px;color:#9cb7ca;margin:10px 0 14px}
+.sell-publish-button{width:100%;min-height:46px;font-size:12px;letter-spacing:1px}
+
 #profile::before{
   content:"";
   position:absolute;
@@ -4331,7 +4353,22 @@ button:disabled {
     <button class="back-btn" onclick="showVillage()">‹</button>
     <div class="market-title">CARD MARKET<span class="market-subtitle">TRADE & DISCOVER FRUIT CARDS</span></div>
   </div>
-  <div class="market-placeholder">THE MARKET IS OPENING SOON</div>
+  <div class="market-demo-note">LOCAL DEMO MARKET · Listings are saved only on this device. No GRAM balance is moved.</div>
+  <div id="marketListings" class="market-listings"></div>
+</div>
+
+<div class="subpage" id="sellCardPage">
+  <div class="market-heading">
+    <button class="back-btn" onclick="closeSellCard()">‹</button>
+    <div class="market-title">SELL CARD<span class="market-subtitle">CREATE A LOCAL DEMO LISTING</span></div>
+  </div>
+  <div class="sell-card-preview" id="sellCardPreview"></div>
+  <div class="sell-price-panel">
+    <label for="sellCardPrice">LISTING PRICE · GRAM</label>
+    <input id="sellCardPrice" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter demo price">
+    <p>Demo price only. This does not move or transfer any balance.</p>
+    <button class="sell-publish-button" type="button" onclick="publishDemoListing()">CREATE LISTING</button>
+  </div>
 </div>
 
 <div class="subpage" id="missionsPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MISSIONS<small>COMPLETE TASKS & EARN COINS</small></div></div>
@@ -4345,7 +4382,7 @@ button:disabled {
   <div class="detail-content"><div class="detail-stage"><div class="detail-effect" id="detailEffect"></div><div class="detail-card"><img id="detailCardImage" src="" alt=""><div id="detailSnow"></div></div></div><div class="detail-rarity" id="detailRarity"></div><div class="detail-name" id="detailName"></div><div class="detail-count" id="detailCount"></div>
   <div class="card-action-grid" id="cardActionGrid" style="display:none;">
     <button class="card-action-upgrade" type="button" onclick="upgradeCurrentCard()">UPGRADE</button>
-    <button class="card-action-disabled" type="button" disabled>SELL<small>COMING SOON</small></button>
+    <button class="card-action-upgrade" type="button" onclick="openSellCurrentCard()">SELL</button>
     <button class="card-action-disabled" type="button" disabled>EQUIPMENT<small>COMING SOON</small></button>
     <button class="card-action-disabled" type="button" disabled>MINING<small>COMING SOON</small></button>
   </div>
@@ -4651,7 +4688,7 @@ if (document.readyState === "loading") {
 }
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventoryService.snapshot()))}
 function hideAllPages(){
-  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage"].forEach(id=>{
+  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage","marketPage","sellCardPage"].forEach(id=>{
     const e=document.getElementById(id);
     if(e)e.style.display="none";
   });
@@ -4678,6 +4715,7 @@ function showMining(){
 
 function showMarket(){
   showPage("marketPage");
+  renderDemoMarket();
 }
 
   function showBattleMenu() {
@@ -6320,7 +6358,13 @@ function cardFile(rarity,stars,fruit="carrot"){
  const card=key?FWGCardEngine.getCard(key):null;
  return card?card.image:"";
 }
-function cardCount(key){return cardInventoryService.count(key)}
+const MARKET_DEMO_KEY="fwgMarketDemoListings";
+let marketDemoListings=readJSON(MARKET_DEMO_KEY,[]);
+if(!Array.isArray(marketDemoListings))marketDemoListings=[];
+let currentSellCardKey=null;
+function saveDemoMarket(){localStorage.setItem(MARKET_DEMO_KEY,JSON.stringify(marketDemoListings))}
+function listedDemoCount(key){return marketDemoListings.filter(item=>item&&item.status==="active"&&item.key===key).length}
+function cardCount(key){return Math.max(0,cardInventoryService.count(key)-listedDemoCount(key))}
 function cardInfo(key){return FWGCardEngine.getCard(key)}
 function allCardKeys(fruitId){return FWGCardEngine.getAllKeys(fruitId)}
 function totalCards(){return cardInventoryService.total()}
@@ -6532,6 +6576,83 @@ if(color){
   const actions=document.getElementById("cardActionGrid");
   if(actions)actions.style.display=cardCount(key)>0?"grid":"none";
   document.getElementById("cardDetail").classList.add("active");
+}
+function openSellCurrentCard(){
+  const key=currentDetailCard;
+  if(!key||cardCount(key)<1){message("This card is unavailable or already listed.");return}
+  currentSellCardKey=key;
+  closeCardDetail();
+  renderSellCardPreview();
+  document.getElementById("sellCardPrice").value="";
+  showPage("sellCardPage");
+}
+function renderSellCardPreview(){
+  const box=document.getElementById("sellCardPreview");
+  const info=currentSellCardKey?cardInfo(currentSellCardKey):null;
+  if(!box||!info)return;
+  box.innerHTML="";
+  const img=document.createElement("img");
+  img.src=info.image;img.alt=cardTitle(info);
+  const title=document.createElement("strong");
+  title.textContent=cardTitle(info)+" · "+"⭐".repeat(info.stars);
+  const stats=document.createElement("span");
+  stats.textContent="HP "+info.hp+"  ·  DMG "+info.damage;
+  box.append(img,title,stats);
+}
+function closeSellCard(){currentSellCardKey=null;showMyCards()}
+function publishDemoListing(){
+  const key=currentSellCardKey;
+  const priceInput=document.getElementById("sellCardPrice");
+  const price=Number(priceInput&&priceInput.value);
+  if(!key||cardCount(key)<1){message("This card is no longer available.");return}
+  if(!Number.isSafeInteger(price)||price<1){message("Enter a valid whole-number GRAM demo price.");return}
+  const info=cardInfo(key);
+  if(!info){message("Card data could not be loaded.");return}
+  const id="FWG-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+  marketDemoListings.unshift({id,key,price,fruit:info.fruitName,rarity:info.rarity,stars:info.stars,image:info.image,hp:info.hp,damage:info.damage,status:"active",createdAt:Date.now()});
+  saveDemoMarket();
+  currentSellCardKey=null;
+  showMarket();
+  message("Demo listing created. The card is locked on this device.");
+}
+function cancelDemoListing(id){
+  const item=marketDemoListings.find(entry=>entry.id===id&&entry.status==="active");
+  if(!item)return;
+  item.status="cancelled";
+  saveDemoMarket();
+  renderDemoMarket();
+  message("Demo listing cancelled. Card unlocked.");
+}
+function renderDemoMarket(){
+  const box=document.getElementById("marketListings");
+  if(!box)return;
+  box.innerHTML="";
+  const active=marketDemoListings.filter(item=>item&&item.status==="active");
+  if(!active.length){box.innerHTML='<div class="market-empty">NO DEMO LISTINGS YET</div>';return}
+  active.forEach(item=>{
+    const card=document.createElement("article");
+    card.className="market-listing-card";
+    const img=document.createElement("img");
+    img.src=item.image;img.alt=item.fruit+" "+item.rarity;
+    const details=document.createElement("div");
+    details.className="market-listing-details";
+    const name=document.createElement("strong");
+    name.textContent=item.rarity.toUpperCase()+" "+item.fruit+" · "+"⭐".repeat(item.stars);
+    const stats=document.createElement("small");
+    stats.textContent="HP "+item.hp+" · DMG "+item.damage;
+    const price=document.createElement("b");
+    price.textContent=Number(item.price).toLocaleString()+" GRAM";
+    const id=document.createElement("small");
+    id.textContent="ID: "+item.id;
+    const note=document.createElement("small");
+    note.textContent="LOCAL DEMO · NOT PURCHASABLE";
+    details.append(name,stats,price,id,note);
+    const cancel=document.createElement("button");
+    cancel.type="button";cancel.className="market-cancel-button";cancel.textContent="CANCEL LISTING";
+    cancel.addEventListener("click",()=>cancelDemoListing(item.id));
+    card.append(img,details,cancel);
+    box.appendChild(card);
+  });
 }
 function upgradeCurrentCard(){
   const key=currentDetailCard;
