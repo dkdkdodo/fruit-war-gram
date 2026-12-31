@@ -269,7 +269,7 @@ async function ensureBankAccount(DB, playerId) {
  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_ledger (id TEXT PRIMARY KEY, player_id TEXT NOT NULL, entry_type TEXT NOT NULL, amount TEXT NOT NULL, balance_after TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
  await DB.prepare("INSERT INTO bank_accounts (player_id,last_accrual_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
 }
-function bankCost(level){return BigInt(Math.round(0.29*Math.pow(29.90/0.29,(level-1)/49)*1e9));}
+function bankCost(level){return BigInt(Math.round(0.29*Math.pow(29.90/0.29,(level-1)/48)*100))*10000000n;}
 function bankRate(level){return 200+(level-1)*7800/49;}
 function bankHours(level){return 4+(level-1)*46/49;}
 async function bankSnapshot(DB,playerId){
