@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const API="https://fruit-war-gram-api.kokcity48.workers.dev";
-let level=1,busy=false,selectedMilestone=null,freePending=0,freeElapsedSeconds=0,freeTimerRefreshing=false;
+let level=1,busy=false,selectedMilestone=null,storedCoins=0;
 const MILESTONES=[1,2,10,20,30,40,50];
 const $=id=>document.getElementById(id);
 if(typeof window.registerGameAssets==="function")window.registerGameAssets("bank1.jpg","bank2.jpg","bank10.jpg","bank20.jpg","bank30.jpg","bank40.jpg","bank50.jpg");
@@ -61,24 +61,24 @@ function selectMilestone(n){
  detail.setAttribute("aria-hidden","false");
  updateMilestoneStates();
 }
-function updateFreeBonus(){
- const amount=$("bankFreeEarned");
- if(amount)amount.textContent=fmt(freePending);
- const left=$("bankFreeAmount");if(left)left.style.setProperty("--bank-free-progress",(Math.min(150,freePending)/150*180)+"deg");
- const progress=$("bankFreeProgressFill");if(progress)progress.style.width=(Math.min(150,freePending)/150*100)+"%";
- const label=$("bankFreeProgressLabel");if(label)label.textContent=fmt(freePending)+" / 150 COINS";
+function updateStorageMeter(){
+ const capacity=Math.max(1,Math.floor(rate(level)*hours(level)));
+ storedCoins=Math.min(capacity,Math.max(0,storedCoins));
+ const label=$("bankStorageProgressLabel");
+ if(label)label.textContent=fmt(storedCoins)+" / "+fmt(capacity)+" COINS";
+ const progress=$("bankStorageProgressFill");
+ if(progress)progress.style.width=(storedCoins/capacity*100)+"%";
 }
 function render(d){
- level=d.level;
+ level=Math.max(1,Math.min(50,Number(d.level)||1));
  $("bankLevel").textContent="LEVEL "+level;
  $("bankUpgrade").textContent=level>=50?"MAX LEVEL":"UPGRADE · "+cost(level)+" GRAM";
  $("bankUpgrade").disabled=level>=50;
  $("bankScene").style.backgroundImage='url("./'+image(level)+'")';
  $("bankEarned").textContent=fmt(rate(level));
  $("bankTime").textContent=fmt(Math.floor(rate(level)*hours(level)));
- freePending=Math.max(0,Number(d.freePendingCoins)||0);
- freeElapsedSeconds=Math.max(0,Number(d.freeElapsedSeconds)||0);
- updateFreeBonus();
+ storedCoins=Math.max(0,Number(d.pendingCoins)||0);
+ updateStorageMeter();
  renderMilestones();
  if(selectedMilestone!==null)selectMilestone(selectedMilestone);
 }
@@ -147,12 +147,9 @@ window.closeBankMilestone=function(){
 };
 window.selectBankMilestone=selectMilestone;
 setInterval(()=>{
- if(freePending>=150)return;
- freeElapsedSeconds++;
- const next=Math.min(150,Math.floor(freeElapsedSeconds/72));
- if(next!==freePending){freePending=next;updateFreeBonus();}
- if(freeElapsedSeconds>=10800&&!freeTimerRefreshing&&$("bankPage")&&$("bankPage").style.display!=="none"){
-  freeTimerRefreshing=true;refresh().catch(e=>error(e.message)).finally(()=>freeTimerRefreshing=false);
- }
+ const capacity=Math.max(1,Math.floor(rate(level)*hours(level)));
+ if(storedCoins>=capacity)return;
+ storedCoins=Math.min(capacity,storedCoins+rate(level)/3600);
+ updateStorageMeter();
 },1000);
 })();
