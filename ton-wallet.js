@@ -57,8 +57,10 @@
     const text = balance.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") || "0";
     const main = document.getElementById("tonBalance");
     const profile = document.getElementById("profileTonBalance");
+    const large = document.getElementById("gameTonBalanceLarge");
     if (main) main.textContent = text;
     if (profile) profile.textContent = text;
+    if (large) large.textContent = text;
   }
 
   function showConnectedUI(address) {
