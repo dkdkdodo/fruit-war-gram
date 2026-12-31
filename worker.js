@@ -264,6 +264,54 @@ async function findDepositOnChain(comment, minNano, apiKey) {
   return null;
 }
 
+async function ensureBankAccount(DB, playerId) {
+ await DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (player_id TEXT PRIMARY KEY, level INTEGER NOT NULL DEFAULT 1, stored_coins REAL NOT NULL DEFAULT 0, last_accrual_at INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS bank_ledger (id TEXT PRIMARY KEY, player_id TEXT NOT NULL, entry_type TEXT NOT NULL, amount TEXT NOT NULL, balance_after TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+ await DB.prepare("INSERT INTO bank_accounts (player_id,last_accrual_at) VALUES (?,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
+}
+function bankCost(level){return BigInt(Math.round(0.29*Math.pow(29.90/0.29,(level-1)/49)*1e9));}
+function bankRate(level){return 200+(level-1)*7800/49;}
+function bankHours(level){return 4+(level-1)*46/49;}
+async function bankSnapshot(DB,playerId){
+ await ensureBankAccount(DB,playerId);
+ const a=await DB.prepare("SELECT level,stored_coins,last_accrual_at FROM bank_accounts WHERE player_id=?").bind(playerId).first();
+ const now=Date.now(),cap=bankHours(a.level)*bankRate(a.level),old=Math.max(0,Number(a.stored_coins)||0);
+ const elapsed=Math.max(0,(now-Number(a.last_accrual_at||now))/3600000);
+ const earned=Math.min(cap,old+elapsed*bankRate(a.level)),full=earned>=cap;
+ await DB.prepare("UPDATE bank_accounts SET stored_coins=?,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(earned,now,playerId).run();
+ return {level:Number(a.level),pendingCoins:Math.floor(earned),elapsedHours:Math.min(bankHours(a.level),earned/bankRate(a.level)),full};
+}
+async function handleBankRoutes(request,env,url,playerId){
+ if(!url.pathname.startsWith("/api/bank/"))return null;const DB=env.DB;
+ if(url.pathname==="/api/bank/state")return json({ok:true,...await bankSnapshot(DB,playerId)});
+ if(url.pathname==="/api/bank/upgrade"){
+  const body=await request.json(),expected=Number(body.expectedLevel);if(!Number.isInteger(expected)||expected<1||expected>=50)return json({ok:false,error:"Invalid bank level."},400);
+  const cost=bankCost(expected+1);await ensureBankAccount(DB,playerId);const a=await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
+  if(Number(a.level)!==expected)return json({ok:false,error:"Bank level changed. Refresh and try again."},409);
+  const bal=await readTonAccount(DB,playerId);if(BigInt(bal.balance_nano||0)<cost)return json({ok:false,error:"INSUFFICIENT GRAM BALANCE"},400);
+  const newLevel=expected+1,id=randomId();
+  const batch=await DB.batch([
+   DB.prepare("UPDATE bank_accounts SET level=?,stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=? AND EXISTS (SELECT 1 FROM ton_accounts WHERE player_id=? AND balance_nano>=?)").bind(newLevel,Date.now(),playerId,expected,playerId,cost.toString()),
+   DB.prepare("UPDATE ton_accounts SET balance_nano=balance_nano-?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND balance_nano>=? AND EXISTS (SELECT 1 FROM bank_accounts WHERE player_id=? AND level=?)").bind(cost.toString(),playerId,cost.toString(),playerId,newLevel)
+  ]);
+  if(Number(batch?.[0]?.meta?.changes||0)!==1||Number(batch?.[1]?.meta?.changes||0)!==1)return json({ok:false,error:"Upgrade could not be completed. Refresh and try again."},409);
+  const fresh=await readTonAccount(DB,playerId);await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(id,playerId,"bank_upgrade","-"+cost.toString(),String(fresh.balance_nano)).run();
+  return json({ok:true,level:newLevel,balanceTon:nanoToTonString(BigInt(fresh.balance_nano||0))});
+ }
+ if(url.pathname==="/api/bank/claim"){
+  const snap=await bankSnapshot(DB,playerId),coins=Math.floor(snap.pendingCoins);if(coins<1)return json({ok:true,claimed:0,coins:0});
+  const save=await readPlayerSave(DB,playerId),local=save.gameData.localStorage||{};let game={};try{game=JSON.parse(local.fwgSave||"{}")}catch(_){}
+  game.coins=Math.max(0,Number(game.coins)||0)+coins;const next=save.revision+1;
+  const stored={localStorage:{...local,fwgSave:JSON.stringify(game)},_fwgCloud:{revision:next,savedAt:new Date().toISOString()}};
+  const upd=await DB.prepare("UPDATE player_saves SET game_data=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND COALESCE(CAST(json_extract(game_data,'$._fwgCloud.revision') AS INTEGER),0)=?").bind(JSON.stringify(stored),playerId,save.revision).run();
+  if(Number(upd?.meta?.changes||0)!==1)return json({ok:false,error:"Game save changed. Reopen Bank and try again."},409);
+  const reset=await DB.prepare("UPDATE bank_accounts SET stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND stored_coins>=?").bind(Date.now(),playerId,coins).run();
+  if(Number(reset?.meta?.changes||0)!==1)return json({ok:false,error:"Claim was not reset. Please refresh."},409);
+  await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(randomId(),playerId,"bank_claim",String(coins),null).run();
+  return json({ok:true,claimed:coins,coins:game.coins});
+ }
+ return null;
+}
 async function handleTonRoutes(request, env, url, user, playerId) {
   if (url.pathname === "/api/ton/state" && request.method === "POST") {
     const account = await readTonAccount(env.DB, playerId);
@@ -450,6 +498,9 @@ export default {
     }
 
 const tonPaths = [
+  "/api/bank/state",
+  "/api/bank/upgrade",
+  "/api/bank/claim",
   "/api/ton/state",
   "/api/ton/link",
   "/api/ton/deposit/create",
@@ -470,6 +521,8 @@ if (
       const initData = request.headers.get("X-Telegram-Init-Data");
       const user = await verifyTelegram(initData, env.BOT_TOKEN);
       const playerId = await getPlayerId(env.DB, user);
+      const bankResult = await handleBankRoutes(request, env, url, playerId);
+      if (bankResult) return bankResult;
       const tonResult = await handleTonRoutes(request, env, url, user, playerId);
 if (tonResult) return tonResult;
 
