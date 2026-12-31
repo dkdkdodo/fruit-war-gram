@@ -317,6 +317,46 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
   backdrop-filter:blur(3px);
   border-color:#71849b88;
 }
+
+#marketPage{
+  min-height:100vh;
+  min-height:100svh;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.12) 48%,rgba(0,0,0,.55)),
+    url("market-bg.jpg") center center / cover no-repeat;
+  background-color:#080b10;
+}
+#marketPage .market-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 4px;
+}
+#marketPage .market-title{
+  color:#fff;
+  font-size:22px;
+  font-weight:950;
+  letter-spacing:1.5px;
+  text-shadow:0 2px 10px #000;
+}
+#marketPage .market-subtitle{
+  display:block;
+  color:#d5e8f4;
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:4px;
+}
+#marketPage .market-placeholder{
+  margin:22px 4px;
+  padding:15px;
+  text-align:center;
+  color:#e7f5ff;
+  font-size:12px;
+  background:rgba(3,10,18,.48);
+  border:1px solid #ffffff35;
+  border-radius:15px;
+  backdrop-filter:blur(5px);
+}
 #profile::before{
   content:"";
   position:absolute;
@@ -4061,7 +4101,7 @@ button:disabled {
     <img src="profile-button.png" alt="PROFILE">
   </button>
 
-  <button class="bottom-nav-button" onclick="message('Market coming soon!')" aria-label="Market">
+  <button class="bottom-nav-button" onclick="showMarket()" aria-label="Market">
     <img src="market-button.png" alt="MARKET">
   </button>
 
@@ -4286,6 +4326,14 @@ button:disabled {
   </div>
 </div>
   
+<div class="subpage" id="marketPage">
+  <div class="market-heading">
+    <button class="back-btn" onclick="showVillage()">‹</button>
+    <div class="market-title">CARD MARKET<span class="market-subtitle">TRADE & DISCOVER FRUIT CARDS</span></div>
+  </div>
+  <div class="market-placeholder">THE MARKET IS OPENING SOON</div>
+</div>
+
 <div class="subpage" id="missionsPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MISSIONS<small>COMPLETE TASKS & EARN COINS</small></div></div>
  <div class="page-card"><h3>AVAILABLE MISSIONS</h3><div class="mission-row"><div><strong>Join Official Channel</strong><small>Visit our Telegram community.</small></div><div class="mission-reward">500 COINS</div></div><button class="gold-button" id="joinChannelButton" onclick="joinChannelMission()">JOIN CHANNEL</button><p class="collection-note">Membership is not verified in this local demo.</p></div></div>
 
@@ -4626,6 +4674,10 @@ function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.
 function openProfile(){showPage("profile");updateGameUI();if(window.updateGameAudioUI)window.updateGameAudioUI()}
 function showMining(){
   showPage("miningPage");
+}
+
+function showMarket(){
+  showPage("marketPage");
 }
 
   function showBattleMenu() {
@@ -5538,6 +5590,7 @@ function openHut(n){
   else if(n===3)openMissions();
   else if(n===6)showCardShop();
   else if(n===7)openDaily();
+  else if(n===9)showMarket();
   else message("This building is coming soon!");
 }
   /* Village background is permanently fixed to level 1. */
