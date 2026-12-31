@@ -89,7 +89,39 @@ window.openBank=async function(){showPage("bankPage");$("bankError").style.displ
 window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+cost(level)+" GRAM?";$("bankConfirm").style.display="flex"};
 window.closeBankConfirm=function(){$("bankConfirm").style.display="none"};
 window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api("/api/bank/upgrade",{expectedLevel:level});gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();await refresh();error("BANK UPGRADED!")}catch(e){error(e.message)}finally{busy=false}};
-window.claimBankCoins=async function(){if(busy)return;busy=true;try{const d=await api("/api/bank/claim");if(d.claimed<1){error("No coins are ready to claim yet.");return}gameSave.coins=Number(d.coins)||0;saveGame();updateGameUI();await refresh();error(fmt(d.claimed)+" COINS CLAIMED!")}catch(e){error(e.message)}finally{busy=false}};
+window.claimBankCoins=async function(){
+ if(busy)return;
+ busy=true;
+ const button=$("bankClaim");
+ const originalText=button?button.textContent:"CLAIM";
+ if(button){button.disabled=true;button.textContent="CLAIMING...";}
+ try{
+  const d=await api("/api/bank/claim");
+  const claimed=Math.max(0,Math.floor(Number(d.claimed)||0));
+  if(claimed<1){
+   await refresh();
+   error("No coins are ready to claim yet.");
+   return;
+  }
+  const cloudCoins=Number(d.coins);
+  gameSave.coins=Number.isFinite(cloudCoins)
+   ?Math.max(0,cloudCoins)
+   :Math.max(0,Number(gameSave.coins)||0)+claimed;
+  saveGame();
+  updateGameUI();
+  if(window.FWGCloudSave&&typeof window.FWGCloudSave.sync==="function"){
+   try{await window.FWGCloudSave.sync();}
+   catch(syncError){console.warn("[FWG Bank] Cloud sync will retry automatically.",syncError);}
+  }
+  await refresh();
+  error(fmt(claimed)+" COINS CLAIMED!");
+ }catch(e){
+  error(e&&e.message?e.message:"Claim failed. Please try again.");
+ }finally{
+  busy=false;
+  if(button){button.disabled=false;button.textContent=originalText;}
+ }
+};
 window.closeBankMilestone=function(){
  const detail=$("bankMilestoneDetail");if(!detail)return;
  detail.classList.remove("visible");detail.setAttribute("aria-hidden","true");
