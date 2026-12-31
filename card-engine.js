@@ -453,8 +453,8 @@
       ],
 
       legendary: [
-        { damage: 77, hp: 140 },
-        { damage: 88, hp: 178 },
+        { damage: 50, hp: 100 },
+        { damage: 60, hp: 130 },
         { damage: 99, hp: 200 }
       ],
 
