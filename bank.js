@@ -1,14 +1,14 @@
 (function(){
 "use strict";
 const API="https://fruit-war-gram-api.kokcity48.workers.dev";
-let level=1,busy=false,selectedMilestone=null,storedCoins=0;
+let level=0,busy=false,selectedMilestone=null,storedCoins=0;
 const MILESTONES=[1,2,10,20,30,40,50];
 const $=id=>document.getElementById(id);
 if(typeof window.registerGameAssets==="function")window.registerGameAssets("bank1.jpg","bank2.jpg","bank10.jpg","bank20.jpg","bank30.jpg","bank40.jpg","bank50.jpg");
 async function api(path,body={}){const init=window.Telegram?.WebApp?.initData||"";if(!init)throw new Error("Open the game inside Telegram.");const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":init},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Request failed.");return d;}
 function cost(n){return (0.29*Math.pow(29.90/0.29,(n-1)/48)).toFixed(2)}
-function hours(n){return +(4+(n-1)*46/49).toFixed(2)}
-function rate(n){return 200+(n-1)*7800/49}
+function hours(n){return n<=0?3:+(4+(n-1)*46/49).toFixed(2)}
+function rate(n){return n<=0?50:200+(n-1)*7800/49}
 function image(n){return n>=50?"bank50.jpg":n>=40?"bank40.jpg":n>=30?"bank30.jpg":n>=20?"bank20.jpg":n>=10?"bank10.jpg":n>=2?"bank2.jpg":"bank1.jpg"}
 function fmt(n){return Math.floor(n).toLocaleString("en-US")}
 function renderMilestones(){
@@ -43,7 +43,7 @@ function selectMilestone(n){
  const detail=$("bankMilestoneDetail");if(!detail)return;
  selectedMilestone=n;
  const hourly=rate(n),storage=hours(n),maxCoins=Math.floor(hourly*storage);
- const costText=n===1?"STARTER BANK":cost(n-1)+" GRAM";
+ const costText=n===1?"FREE STARTER LEVEL":cost(n-1)+" GRAM";
  detail.innerHTML=
   '<button type="button" class="bank-detail-close" aria-label="Close details" onclick="closeBankMilestone()">×</button>'+
   '<div class="bank-detail-kicker">BANK UPGRADE DETAILS</div>'+
@@ -70,9 +70,9 @@ function updateStorageMeter(){
  if(progress)progress.style.width=(storedCoins/capacity*100)+"%";
 }
 function render(d){
- level=Math.max(1,Math.min(50,Number(d.level)||1));
+ level=Math.max(0,Math.min(50,Math.floor(Number(d.level)||0)));
  $("bankLevel").textContent="LEVEL "+level;
- $("bankUpgrade").textContent=level>=50?"MAX LEVEL":"UPGRADE · "+cost(level)+" GRAM";
+ $("bankUpgrade").textContent=level>=50?"MAX LEVEL":level===0?"START BANK · FREE":"UPGRADE · "+cost(level)+" GRAM";
  $("bankUpgrade").disabled=level>=50;
  $("bankScene").style.backgroundImage='url("./'+image(level)+'")';
  $("bankEarned").textContent=fmt(rate(level));
@@ -104,9 +104,9 @@ function showClaimFloat(amount){
 }
 function error(s){const e=$("bankError");if(!e)return;clearTimeout(bankToastTimer);e.textContent=String(s||"Something went wrong.");e.classList.remove("bank-toast-visible");e.style.display="none";void e.offsetWidth;e.style.display="block";e.classList.add("bank-toast-visible");bankToastTimer=setTimeout(()=>{e.classList.remove("bank-toast-visible");e.style.display="none";},2800);}
 window.openBank=async function(){showPage("bankPage");$("bankError").style.display="none";selectedMilestone=null;const detail=$("bankMilestoneDetail");if(detail){detail.classList.remove("visible");detail.setAttribute("aria-hidden","true");detail.innerHTML="";}try{await refresh()}catch(e){error(e.message)}};
-window.confirmBankUpgrade=function(){if(level>=50)return;$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+cost(level)+" GRAM?";$("bankConfirm").style.display="flex"};
+window.confirmBankUpgrade=function(){if(level>=50)return;const price=level===0?"FREE":cost(level)+" GRAM";$("bankConfirmText").textContent="Upgrade to Level "+(level+1)+" for "+price+"?";$("bankConfirm").style.display="flex"};
 window.closeBankConfirm=function(){$("bankConfirm").style.display="none"};
-window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api("/api/bank/upgrade",{expectedLevel:level});gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();await refresh();error("BANK UPGRADED!")}catch(e){error(e.message)}finally{busy=false}};
+window.upgradeBank=async function(){if(busy)return;busy=true;closeBankConfirm();try{const d=await api("/api/bank/upgrade",{expectedLevel:level});if(d.balanceTon!==undefined){gameSave.tonBalance=Number(d.balanceTon)||0;updateGameUI();}await refresh();error("BANK UPGRADED!")}catch(e){error(e.message)}finally{busy=false}};
 window.claimBankCoins=async function(){
  if(busy)return;
  busy=true;
