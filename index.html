@@ -6330,6 +6330,126 @@ function showTokenShop(){
   if (typeof updateFwgConversionPreview === "function") {
     updateFwgConversionPreview();
   }
+  const LEGACY_FWG_PER_TON = 100; // Previous exchange rate
+
+function updateLegacyConvertPreview() {
+  const input = document.getElementById("legacyFwgInput");
+  const tonEl = document.getElementById("legacyTonCost");
+  const fwgEl = document.getElementById("legacyFwgReceive");
+  const btn = document.getElementById("legacyClaimBtn");
+  const status = document.getElementById("legacyStatus");
+
+  if (!input || !tonEl || !fwgEl || !btn) return;
+
+  const fwgWanted = Math.max(0, Math.floor(Number(input.value) || 0));
+  const tonNeeded = fwgWanted / LEGACY_FWG_PER_TON;
+  const balance = typeof getSafeTonBalance === "function"
+    ? getSafeTonBalance()
+    : Math.max(0, Number(window.gameSave?.tonBalance) || 0);
+
+  tonEl.textContent = tonNeeded.toFixed(2) + " TON";
+  fwgEl.textContent = fwgWanted.toLocaleString() + " FWG";
+
+  const canClaim = fwgWanted > 0 && tonNeeded <= balance + 1e-9;
+
+  btn.disabled = !canClaim;
+  btn.textContent = canClaim
+    ? `CLAIM ${fwgWanted.toLocaleString()} FWG`
+    : (fwgWanted === 0 ? "ENTER FWG AMOUNT" : "INSUFFICIENT TON");
+
+  if (status) {
+    if (fwgWanted === 0) {
+      status.textContent = "Enter FWG amount to continue";
+    } else if (tonNeeded > balance) {
+      status.textContent = `Need ${tonNeeded.toFixed(2)} TON (you have ${balance.toFixed(2)})`;
+    } else {
+      status.textContent = `Ready: ${tonNeeded.toFixed(2)} TON → ${fwgWanted.toLocaleString()} FWG`;
+    }
+  }
+}
+
+function executeLegacyConvert() {
+  const input = document.getElementById("legacyFwgInput");
+  if (!input || !window.gameSave) return;
+
+  const fwgWanted = Math.max(0, Math.floor(Number(input.value) || 0));
+  if (fwgWanted <= 0) return;
+
+  const tonNeeded = fwgWanted / LEGACY_FWG_PER_TON;
+  const balance = typeof getSafeTonBalance === "function"
+    ? getSafeTonBalance()
+    : Math.max(0, Number(window.gameSave.tonBalance) || 0);
+
+  if (tonNeeded > balance + 1e-9) {
+    if (typeof message === "function") message("INSUFFICIENT TON BALANCE");
+    return;
+  }
+
+  // Deduct TON
+  window.gameSave.tonBalance = Math.max(0, Number((balance - tonNeeded).toFixed(6)));
+
+  // Add FWG
+  const currentFwg = typeof getSafeFwgBalance === "function"
+    ? getSafeFwgBalance()
+    : Math.max(0, Number(window.gameSave.fwg) || 0);
+
+  if (typeof setFwgBalanceValue === "function") {
+    setFwgBalanceValue(currentFwg + fwgWanted);
+  } else {
+    window.gameSave.fwg = Number((currentFwg + fwgWanted).toFixed(2));
+    if ("fwgBalance" in window.gameSave) {
+      window.gameSave.fwgBalance = window.gameSave.fwg;
+    }
+  }
+
+  // Reset input
+  input.value = "";
+  updateLegacyConvertPreview();
+
+  if (typeof syncGameAfterConversion === "function") {
+    syncGameAfterConversion();
+  } else if (typeof updateGameUI === "function") {
+    updateGameUI();
+  }
+
+  if (typeof message === "function") {
+    message(`CONVERTED ${tonNeeded.toFixed(2)} TON → ${fwgWanted.toLocaleString()} FWG`);
+  }
+}
+
+function showLegacyClaimConfirm() {
+  const input = document.getElementById("legacyFwgInput");
+  const fwgWanted = Math.max(0, Math.floor(Number(input?.value) || 0));
+  if (fwgWanted <= 0) return;
+
+  const tonNeeded = fwgWanted / LEGACY_FWG_PER_TON;
+
+  // Reuse previous modal if available
+  if (typeof openFwgConfirmModal === "function") {
+    openFwgConfirmModal(tonNeeded, fwgWanted, executeLegacyConvert);
+  } else if (window.confirm(`Convert ${tonNeeded.toFixed(2)} TON → ${fwgWanted.toLocaleString()} FWG ?`)) {
+    executeLegacyConvert();
+  }
+}
+
+// Bind events
+function bindLegacyConvert() {
+  const input = document.getElementById("legacyFwgInput");
+  const btn = document.getElementById("legacyClaimBtn");
+
+  input?.addEventListener("input", updateLegacyConvertPreview);
+  btn?.addEventListener("click", showLegacyClaimConfirm);
+
+  updateLegacyConvertPreview();
+}
+
+// Run on load
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bindLegacyConvert, { once: true });
+} else {
+  bindLegacyConvert();
+}
+
 }
 
 function openHut(n){
