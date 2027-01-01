@@ -3980,6 +3980,21 @@ button:disabled {
 #coinShopPage .battery-shop-note{margin:0 14px 5px;color:rgba(225,242,255,.78);font-size:11px;line-height:1.5;}
 #coinShopPage .battery-pack .coin-pack-amount{color:#8ff0ff;}
 #coinShopPage .battery-pack .coin-pack-price{border-color:rgba(130,230,255,.38);}
+
+/* CARD DETAIL ACTIONS - COMPACT GLASS BUTTONS */
+.detail-content .card-action-grid{gap:8px;margin-top:12px}
+.detail-content .card-action-grid button{
+  min-height:34px!important;padding:6px 8px!important;
+  border:1px solid rgba(224,247,255,.72)!important;border-radius:12px!important;
+  color:#fff!important;font-size:9px!important;line-height:1.1!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(83,166,210,.16))!important;
+  box-shadow:inset 0 1px 8px rgba(255,255,255,.24),0 0 12px rgba(111,210,255,.22)!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  text-shadow:0 1px 3px rgba(0,20,38,.8)
+}
+.detail-content .card-action-grid button:active:not(:disabled){transform:scale(.96);filter:brightness(1.18)}
+.detail-content .card-action-grid button:disabled{opacity:.48}
+.detail-content .card-action-grid small{font-size:6px!important;margin-top:2px!important}
 </style>
 </head>
   <body>
