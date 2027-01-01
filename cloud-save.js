@@ -544,10 +544,30 @@ function showConflictDialog(conflictCount) {
     await saveNow(false);
     clearTimeout(saveTimer);
 
-    const result = await apiRequest("/api/fwg/shop-purchase", {
+    const purchaseBody = {
       itemId: String(itemId || ""),
       requestId: String(requestId || "")
-    }, false, 15000);
+    };
+    let result;
+    try {
+      result = await apiRequest("/api/fwg/shop-purchase", purchaseBody, false, 15000);
+    } catch (error) {
+      if (error.status !== 409 || error.code !== "FWG_CONFLICT" || !error.cloudData) {
+        throw error;
+      }
+
+      await reconcileCloud(
+        error.cloudData,
+        error.revision,
+        collectLocalSave(),
+        readPreviousSnapshot() || {}
+      );
+      publishFwgBalance(error.fwgBalance);
+      lastPayload = snapshotString(collectLocalSave());
+      setMeta(lastPayload);
+
+      result = await apiRequest("/api/fwg/shop-purchase", purchaseBody, false, 15000);
+    }
 
     if (result.localStorage) {
       restoreLocalSave(normalizeSaveData(result.localStorage));
