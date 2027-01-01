@@ -4027,6 +4027,19 @@ button:disabled {
 .token-shop-action-card button{margin:13px auto 7px;padding:11px 22px;border:1px solid #8ce5ff66;border-radius:12px;color:#e4f8ff;background:linear-gradient(120deg,#1d6688,#15344d);font-size:11px;font-weight:900}
 .token-shop-action-card small{display:block;color:#819aaa;font-size:9px}
 .token-shop-note{max-width:520px;margin:12px auto;text-align:center;color:#718b9c;font-size:9px;line-height:1.5}
+.token-shop-rate{margin-top:8px;color:#8ee4ff!important;font-weight:900}
+.token-convert-card{max-width:520px;margin:13px auto;padding:16px;border:1px solid #6bd8ff66;border-radius:17px;background:linear-gradient(145deg,rgba(22,61,83,.92),rgba(5,17,29,.97));box-shadow:inset 0 1px 14px #b5edff12,0 8px 22px #0005}
+.token-convert-heading{text-align:center;color:#b9edff;font-size:12px;font-weight:900;letter-spacing:2px}
+.token-convert-demo-note{margin:8px 0 14px;text-align:center;color:#8ca9ba;font-size:9px;letter-spacing:.5px}
+.token-convert-values{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.token-convert-values>div{padding:11px 8px;text-align:center;border:1px solid #ffffff20;border-radius:12px;background:#020b14a8}
+.token-convert-values small{display:block;color:#91aebe;font-size:8px;letter-spacing:1px}
+.token-convert-values strong{display:block;margin-top:6px;color:#e8faff;font-size:clamp(16px,5vw,22px);font-weight:900}
+#fwgPreviewAmount{color:#70d9ff}
+.fwg-convert-slider{display:block;width:100%;margin:20px 0 7px;accent-color:#42c7ff;cursor:pointer}
+.token-convert-scale{display:flex;justify-content:space-between;color:#91aebe;font-size:9px}
+.token-convert-confirm{display:block;width:100%;margin:17px auto 9px;padding:12px;border:1px solid #8ce5ff88;border-radius:12px;color:#eafaff;background:linear-gradient(110deg,#1d7195,#17405b);font-size:11px;font-weight:900;box-shadow:0 0 15px #36bfff25}
+.token-convert-footnote{display:block;text-align:center;color:#7f9aaa;font-size:8px;line-height:1.5}
 
 </style>
 </head>
@@ -4532,7 +4545,23 @@ button:disabled {
   </div>
   <div class="token-shop-info">
     <div class="token-shop-info-icon">✦</div>
-    <div><strong>HOW TOKEN SHOP WORKS</strong><p>Extra fruit cards are planned to have a role in the Token Shop. Details and rules will be announced here.</p></div>
+    <div>
+      <strong>WELCOME TO FWG CONVERSION</strong>
+      <p>This section is designed to preview the TON-to-FWG conversion interface. FWG is intended for in-game use only and has no other value.</p>
+      <p class="token-shop-rate">DISPLAY RATE: 1 FWG = 0.01 TON · 100 FWG = 1 TON</p>
+    </div>
+  </div>
+  <div class="token-convert-card">
+    <div class="token-convert-heading">CONVERSION PREVIEW</div>
+    <div class="token-convert-demo-note">DEMO EXAMPLE · SAMPLE BALANCE: 1.00 TON</div>
+    <div class="token-convert-values">
+      <div><small>SELECTED TON</small><strong id="fwgSelectedTon">0.00 TON</strong></div>
+      <div><small>FWG PREVIEW</small><strong id="fwgPreviewAmount">0 FWG</strong></div>
+    </div>
+    <input id="fwgConvertSlider" class="fwg-convert-slider" type="range" min="0" max="100" step="1" value="0" oninput="updateFwgConversionPreview()" aria-label="Demo conversion amount">
+    <div class="token-convert-scale"><span>0 TON</span><span>1 TON</span></div>
+    <button class="token-convert-confirm" type="button" onclick="showFwgConversionDemo()">CONFIRM PREVIEW</button>
+    <small class="token-convert-footnote">Preview only. This does not read or change your wallet balance and does not issue or transfer tokens.</small>
   </div>
   <div class="token-shop-action-card">
     <div class="token-shop-action-title">CARD BURNING</div>
@@ -4941,7 +4970,24 @@ function showMarket(){
   renderMarketComingSoon();
 }
 
-function showTokenShop(){showPage("tokenShopPage")}
+function updateFwgConversionPreview(){
+  const slider=document.getElementById("fwgConvertSlider");
+  const tonLabel=document.getElementById("fwgSelectedTon");
+  const fwgLabel=document.getElementById("fwgPreviewAmount");
+  if(!slider||!tonLabel||!fwgLabel)return;
+  const percent=Number(slider.value)||0;
+  const ton=percent/100;
+  const fwg=Math.round(ton*100);
+  tonLabel.textContent=ton.toFixed(2)+" TON";
+  fwgLabel.textContent=fwg.toLocaleString()+" FWG";
+}
+function showFwgConversionDemo(){
+  if(typeof message==="function")message("DEMO PREVIEW ONLY — NO BALANCE OR TOKENS WERE CHANGED.");
+}
+function showTokenShop(){
+  showPage("tokenShopPage");
+  updateFwgConversionPreview();
+}
 
   function showBattleMenu() {
   if (window.resumeGameMusic) window.resumeGameMusic();
