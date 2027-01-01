@@ -6782,7 +6782,7 @@ function closeCardDetail(){document.getElementById("cardDetail").classList.remov
 function buyFirstFruit(){
  const price = 1000;
 
- if(gameSave.coins < price){
+ if(!INFINITE_COINS_TEST && gameSave.coins < price){
   message("Not enough coins!");
   return;
  }
@@ -6812,7 +6812,7 @@ function buyFirstFruit(){
  }
 
  // Charge coins only after successful card addition
- gameSave.coins -= price;
+ if(!INFINITE_COINS_TEST)gameSave.coins -= price;
  gameSave.firstFruitPacks++;
 
  saveGame();
@@ -7040,7 +7040,7 @@ function updateFusionStatus(){
   }
 
   cost.textContent = "COST: " + price.toLocaleString() + " COINS";
-  btn.disabled = !valid || !result || gameSave.coins < price;
+  btn.disabled = !valid || !result || (!INFINITE_COINS_TEST && gameSave.coins < price);
 }
 
 async function playFusionAnimation(source, result) {
@@ -7426,7 +7426,7 @@ function startFusion(){
   const outputCount = fusionMode / 2;
   const totalCost = result.cost * outputCount;
 
-  if(gameSave.coins < totalCost){
+  if(!INFINITE_COINS_TEST && gameSave.coins < totalCost){
     message("Not enough coins!");
     return;
   }
@@ -7438,7 +7438,7 @@ function startFusion(){
     return;
   }
 
-  gameSave.coins -= totalCost;
+  if(!INFINITE_COINS_TEST)gameSave.coins -= totalCost;
 
   selectedFusion = Array(fusionMode).fill(null);
   fusionSelectingSlot = 0;
