@@ -432,7 +432,8 @@ async function handleFwgRoutes(request, env, url, playerId) {
       error: "The game data changed. Refresh and try again.",
       code: "FWG_CONFLICT",
       fwgBalance: latest.balance,
-      revision: latest.save.revision
+      revision: latest.save.revision,
+      gameData: latest.save.gameData
     }, 409);
   }
 
