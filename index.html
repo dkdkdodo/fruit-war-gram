@@ -4331,6 +4331,10 @@ button:disabled {
       <span>TON Balance</span>
       <strong id="profileTonBalance">0</strong>
     </div>
+    <div class="balance-row">
+      <span>FWG Token Balance</span>
+      <strong id="profileWalletFwg">0 FWG</strong>
+    </div>
 
     <div style="display:flex; gap:10px; margin-top:14px;">
       <button class="gold-button" style="flex:1;" onclick="openDeposit()">Deposit</button>
@@ -5929,10 +5933,10 @@ function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
  const bg=document.getElementById("villageBg");
  if(bg)bg.src="village-lv1.jpg";
- const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance");
+ const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg");
  const fwgAmount=Math.max(0,Number(gameSave.fwg)||0);
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();
- if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";
+ if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";
  updateEnergyUI();
 }
 
