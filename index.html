@@ -6292,8 +6292,11 @@ function renderFruitButtons(){
 function showBattleMenu(){
   showPage("battleMenuPage");
 }
-  function showTokenShop(){
+function showTokenShop(){
   showPage("tokenShopPage");
+  if (typeof updateFwgConversionPreview === "function") {
+    updateFwgConversionPreview();
+  }
 }
 
 function openHut(n){
