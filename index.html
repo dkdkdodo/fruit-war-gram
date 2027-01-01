@@ -3951,6 +3951,22 @@ button:disabled {
   border-color:rgba(173,220,255,.35);
   box-shadow:inset 0 2px 3px rgba(255,255,255,.2),0 2px 7px rgba(0,0,0,.25);
 }
+
+
+/* COIN SHOP — display-only packs, no purchase connection */
+#coinShopPage{padding-bottom:30px;background:linear-gradient(180deg,rgba(4,17,35,.45),rgba(2,8,20,.78)),url("ches.webp") center center / cover no-repeat;}
+#coinShopPage .coin-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:8px 12px 24px;}
+#coinShopPage .coin-pack{position:relative;min-width:0;overflow:hidden;padding:12px 10px 13px;text-align:center;border:1px solid rgba(202,235,255,.52);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(35,90,132,.2) 38%,rgba(3,14,32,.78));box-shadow:inset 0 1px 2px rgba(255,255,255,.28),0 7px 18px rgba(0,0,0,.32),0 0 14px rgba(80,185,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+#coinShopPage .coin-pack::before{content:"";position:absolute;top:-45%;left:-55%;width:48%;height:190%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:coinPackShine 5s ease-in-out infinite;pointer-events:none;}
+@keyframes coinPackShine{0%,55%{left:-60%;opacity:0}65%{opacity:1}100%{left:130%;opacity:0}}
+#coinShopPage .coin-pack img{position:relative;z-index:1;display:block;width:100%;height:clamp(105px,29vw,165px);object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.42));}
+#coinShopPage .coin-pack h3{position:relative;z-index:1;margin:7px 0 4px;color:#fff;font-size:13px;font-weight:950;letter-spacing:1px;text-shadow:0 2px 5px #001326;}
+#coinShopPage .coin-pack .coin-pack-amount{position:relative;z-index:1;margin:4px 0 10px;color:#ffe58a;font-size:clamp(15px,4vw,20px);font-weight:950;text-shadow:0 2px 6px #000;}
+#coinShopPage .coin-pack .coin-pack-price{position:relative;z-index:1;margin:0 auto 10px;padding:7px 5px;border:1px solid rgba(190,230,255,.35);border-radius:12px;background:rgba(0,12,30,.38);color:#eaf7ff;font-size:12px;font-weight:850;}
+#coinShopPage .coin-pack .coin-pack-price span{color:#a9dfff;font-size:9px;letter-spacing:1px;}
+#coinShopPage .coin-pack .coin-pack-unlinked{position:relative;z-index:1;width:100%;min-height:37px;border:1px solid rgba(215,239,255,.38);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(130,190,225,.08));color:#d8eaf7;font-size:10px;font-weight:900;letter-spacing:.7px;box-shadow:inset 0 1px 2px rgba(255,255,255,.2);}
+@media(max-width:360px){#coinShopPage .coin-shop-grid{gap:9px;padding-left:9px;padding-right:9px;}#coinShopPage .coin-pack{padding:9px 7px 11px;}}
+@media(min-width:600px){#coinShopPage .coin-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px;margin:0 auto;}}
 </style>
 </head>
   <body>
@@ -4364,6 +4380,17 @@ button:disabled {
  <div class="page-card"><img class="shop-pack-image" src="first-fruit-pack.png" alt="First Fruit Pack"><h3>FIRST FRUIT</h3><p class="collection-note">A pack containing three random Common 1-star fruit cards.</p><div class="shop-price"><span>PRICE</span><strong>1,000 COINS</strong></div><button class="buy-button" onclick="buyFirstFruit()">BUY PACK</button></div>
  <div class="page-card"><img class="shop-pack-image" src="Dergen_orange.PNG" alt="Dergen Orange Pack"><h3>DERGEN ORANGE</h3><p class="collection-note">A pack containing two random Common cards.</p><div class="shop-price"><span>PRICE</span><strong>5,000 COINS</strong></div><button class="buy-button" type="button" disabled>COMING SOON</button></div></div>
 
+<div class="subpage" id="coinShopPage">
+ <div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">COIN SHOP<small>GAME COIN PACKS</small></div></div>
+ <div class="coin-shop-grid">
+  <article class="coin-pack"><img src="coinbox1.png" alt="Coin Pack 1"><h3>COIN PACK 1</h3><div class="coin-pack-amount">6,000 COINS</div><div class="coin-pack-price"><span>PRICE</span><br>0.19 TON</div><button class="coin-pack-unlinked" type="button" disabled>NOT CONNECTED</button></article>
+  <article class="coin-pack"><img src="coinbox2.png" alt="Coin Pack 2"><h3>COIN PACK 2</h3><div class="coin-pack-amount">20,000 COINS</div><div class="coin-pack-price"><span>PRICE</span><br>0.49 TON</div><button class="coin-pack-unlinked" type="button" disabled>NOT CONNECTED</button></article>
+  <article class="coin-pack"><img src="coinbox3.png" alt="Coin Pack 3"><h3>COIN PACK 3</h3><div class="coin-pack-amount">50,000 COINS</div><div class="coin-pack-price"><span>PRICE</span><br>1 TON</div><button class="coin-pack-unlinked" type="button" disabled>NOT CONNECTED</button></article>
+  <article class="coin-pack"><img src="coinbox4.png" alt="Coin Pack 4"><h3>COIN PACK 4</h3><div class="coin-pack-amount">200,000 COINS</div><div class="coin-pack-price"><span>PRICE</span><br>3.5 TON</div><button class="coin-pack-unlinked" type="button" disabled>NOT CONNECTED</button></article>
+  <article class="coin-pack"><img src="coinbox5.png" alt="Coin Pack 5"><h3>COIN PACK 5</h3><div class="coin-pack-amount">800,000 COINS</div><div class="coin-pack-price"><span>PRICE</span><br>12.99 TON</div><button class="coin-pack-unlinked" type="button" disabled>NOT CONNECTED</button></article>
+ </div>
+</div>
+
 <div class="subpage" id="fruitsPage"><div class="page-heading"><button class="back-btn" onclick="showCollection()">‹</button><div class="page-title">FIRST FRUIT<small>CHOOSE A FRUIT</small></div></div>
  <div class="fruit-grid" id="fruitGrid"></div></div>
 
@@ -4760,7 +4787,7 @@ if (document.readyState === "loading") {
 }
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventoryService.snapshot()))}
 function hideAllPages(){
-  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage","marketPage","sellCardPage"].forEach(id=>{
+  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","coinShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage","marketPage","sellCardPage"].forEach(id=>{
     const e=document.getElementById(id);
     if(e)e.style.display="none";
   });
@@ -5636,6 +5663,7 @@ function backFusionToFruits(){
 }
 function showCollection(){showPage("collectionPage");renderCollection()}
 function showCardShop(){showPage("cardShopPage")}
+function showCoinShop(){showPage("coinShopPage")}
 function showFirstFruit(){showPage("fruitsPage");renderFruitButtons()}
 function showFruitCards(fruitId){
   const fruit=FWGCardEngine.getFruit(fruitId);
@@ -5700,6 +5728,7 @@ function openHut(n){
   if(n===1)showFusion();
   else if(n===2)showBattleMenu();
   else if(n===3)openMissions();
+  else if(n===5)showCoinShop();
   else if(n===6)showCardShop();
   else if(n===7)openDaily();
   else if(n===9)showMarket();
