@@ -4007,6 +4007,27 @@ button:disabled {
 #sellChoice .sell-choice-close{background:rgba(255,255,255,.08);min-height:35px;font-size:10px}
 #sellChoice .sell-choice-error{display:none;margin:11px 0 0;padding:9px;border:1px solid #ff6a6a99;border-radius:10px;background:rgba(150,12,25,.25);color:#ff7777;font-size:11px;font-weight:900}
 #sellChoice .sell-choice-error.active{display:block}
+
+/* TOKEN SHOP */
+.token-shop-page{padding-bottom:26px}
+.token-shop-hero{position:relative;overflow:hidden;margin:16px auto 13px;padding:24px 16px 20px;max-width:520px;text-align:center;border:1px solid #65d8ff55;border-radius:20px;background:radial-gradient(circle at 50% 0%,#1b75a766,transparent 58%),linear-gradient(145deg,#102b43,#071522 72%);box-shadow:0 10px 28px #0008,inset 0 1px 14px #9eeaff18}
+.token-shop-hero:after{content:"";position:absolute;top:-60%;left:-45%;width:35%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff20,transparent);animation:tokenShopSweep 4s ease-in-out infinite}
+@keyframes tokenShopSweep{0%,55%{left:-55%}100%{left:130%}}
+.token-shop-orbit{width:82px;height:82px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;border:1px solid #9deaff99;background:radial-gradient(circle,#2e9bd655,#061b30);box-shadow:0 0 22px #36caff55,inset 0 0 18px #9eeaff22}
+.token-shop-orbit img{width:62px;height:62px;object-fit:contain}
+.token-shop-kicker{font-size:12px;letter-spacing:4px;font-weight:900;color:#8ce5ff}
+.token-shop-balance{margin:12px auto 8px;padding:10px 12px;max-width:250px;border:1px solid #ffffff24;border-radius:12px;background:#020b14a8;font-size:10px;color:#a8c8d8;letter-spacing:1px}
+.token-shop-balance strong{display:block;margin-top:5px;font-size:19px;color:#fff;letter-spacing:.5px}
+.token-shop-hero p{font-size:11px;color:#c1d9e8;line-height:1.6}
+.token-shop-info,.token-shop-action-card{display:flex;gap:12px;align-items:flex-start;margin:12px auto;padding:15px;max-width:520px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#122b3b,#091722)}
+.token-shop-info-icon{font-size:25px;color:#8be4ff}
+.token-shop-info strong,.token-shop-action-title{font-size:12px;letter-spacing:1px;color:#9be7ff}
+.token-shop-info p,.token-shop-action-card p{margin-top:6px;font-size:11px;line-height:1.6;color:#c1d0da}
+.token-shop-action-card{display:block;text-align:center;border-color:#65cfff38}
+.token-shop-action-card button{margin:13px auto 7px;padding:11px 22px;border:1px solid #8ce5ff66;border-radius:12px;color:#e4f8ff;background:linear-gradient(120deg,#1d6688,#15344d);font-size:11px;font-weight:900}
+.token-shop-action-card small{display:block;color:#819aaa;font-size:9px}
+.token-shop-note{max-width:520px;margin:12px auto;text-align:center;color:#718b9c;font-size:9px;line-height:1.5}
+
 </style>
 </head>
   <body>
@@ -4261,7 +4282,7 @@ button:disabled {
     <img src="bank.jpg" alt="BANK">
   </button>
 
-  <button class="bottom-nav-button" aria-label="Shop">
+  <button class="bottom-nav-button" onclick="showTokenShop()" aria-label="Shop">
     <img src="shop-button.png" alt="SHOP">
   </button>
 
@@ -4498,6 +4519,30 @@ button:disabled {
   </div>
 </div>
   
+<div class="subpage token-shop-page" id="tokenShopPage">
+  <div class="page-heading">
+    <button class="back-btn" onclick="showVillage()">‹</button>
+    <div class="page-title">TOKEN SHOP<small>FRUIT WAR GRAM TOKEN CENTER</small></div>
+  </div>
+  <div class="token-shop-hero">
+    <div class="token-shop-orbit"><img src="FWG.png" alt="FWG TOKEN" onerror="this.style.display='none'"></div>
+    <div class="token-shop-kicker">FWG TOKEN</div>
+    <div class="token-shop-balance">TOKEN BALANCE <strong id="tokenShopBalance">— FWG</strong></div>
+    <p>Collect and manage your in-game FWG token progress.</p>
+  </div>
+  <div class="token-shop-info">
+    <div class="token-shop-info-icon">✦</div>
+    <div><strong>HOW TOKEN SHOP WORKS</strong><p>Extra fruit cards are planned to have a role in the Token Shop. Details and rules will be announced here.</p></div>
+  </div>
+  <div class="token-shop-action-card">
+    <div class="token-shop-action-title">CARD BURNING</div>
+    <p>Use eligible extra cards in the future to earn in-game FWG points.</p>
+    <button type="button" disabled>COMING SOON</button>
+    <small>No cards or balances are changed in this preview.</small>
+  </div>
+  <div class="token-shop-note">FWG shown here is an in-game display. Token actions are not connected.</div>
+</div>
+
 <div class="subpage" id="marketPage">
   <div class="market-heading">
     <button class="back-btn" onclick="showVillage()">‹</button>
@@ -4864,7 +4909,7 @@ if (document.readyState === "loading") {
 }
 function saveCards(){localStorage.setItem(CARDS_KEY,JSON.stringify(cardInventoryService.snapshot()))}
 function hideAllPages(){
-  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","coinShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage","marketPage","sellCardPage"].forEach(id=>{
+  ["game","profile","bankPage","miningPage","mainHousePage","myCardsPage","collectionPage","cardShopPage","coinShopPage","fruitsPage","carrotCardsPage","fusionPage","dailyPage","missionsPage","battleMenuPage","monsterBattlePage","offlineBattlePage","marketPage","sellCardPage","tokenShopPage"].forEach(id=>{
     const e=document.getElementById(id);
     if(e)e.style.display="none";
   });
@@ -4895,6 +4940,8 @@ function showMarket(){
   showPage("marketPage");
   renderMarketComingSoon();
 }
+
+function showTokenShop(){showPage("tokenShopPage")}
 
   function showBattleMenu() {
   if (window.resumeGameMusic) window.resumeGameMusic();
