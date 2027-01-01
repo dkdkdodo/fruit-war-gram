@@ -4738,7 +4738,8 @@ const tg=window.Telegram?.WebApp||null;if(tg){tg.ready();tg.expand();}
 const SAVE_KEY="fwgSave",CARDS_KEY="fwgCards";
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
 let gameSave=readJSON(SAVE_KEY,{level:1,coins:0,firstFruitPacks:0});
-window.addEventListener("fwg:server-update",(event)=>{
+window.gameSave = gameSave;
+  window.addEventListener("fwg:server-update",(event)=>{
   const detail=event&&event.detail||{};
   if(detail.gameSave&&typeof detail.gameSave==="object"){
     Object.assign(gameSave,detail.gameSave);
