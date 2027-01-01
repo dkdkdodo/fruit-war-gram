@@ -422,6 +422,7 @@ button{font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowe
 .page-heading,.profile-top{display:flex;align-items:center;gap:13px;margin:8px 0 25px}
 .back-btn{width:43px;height:43px;border-radius:14px;border:1px solid #293d50;background:#0a141e;color:#fff;font-size:25px}
 .page-title,.profile-title{font-size:21px;font-weight:900}.page-title small,.profile-title small{display:block;color:#66839b;font-size:10px;letter-spacing:2px;margin-top:5px}
+.my-cards-heading{gap:10px}.my-cards-heading .page-title{flex:1;min-width:0}.my-cards-bg-btn{flex:0 0 auto;padding:10px 11px;border:1px solid #8bdcff88;border-radius:11px;background:linear-gradient(145deg,#174766dd,#071827ee);color:#eaf8ff;font-size:9px;font-weight:900;letter-spacing:.3px;box-shadow:0 4px 14px #0005}
 .page-card,.profile-card{background:linear-gradient(145deg,#111922,#060a10);border:1px solid #31475a;border-radius:18px;padding:17px;margin-bottom:14px}
 .house-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .house-menu-card{min-height:115px;border:1px solid #38536a;border-radius:17px;background:linear-gradient(145deg,#151f2b,#05090f);color:#fff;text-align:left;padding:17px;display:flex;flex-direction:column;justify-content:space-between}
@@ -4362,12 +4363,13 @@ button:disabled {
  </div></div>
 
 <div class="subpage" id="myCardsPage">
-  <div class="page-heading">
+  <div class="page-heading my-cards-heading">
     <button class="back-btn" onclick="openMainHouse()">‹</button>
     <div class="page-title">
       <span id="myCardsTitle">MY CARDS</span>
       <small id="myCardsSubtitle">YOUR CARD INVENTORY</small>
     </div>
+    <button class="my-cards-bg-btn" type="button" onclick="openCardBackgroundSettings()">SET BACKGROUND</button>
   </div>
   <button class="inventory-back" id="myCardsBack" type="button"
     onclick="backMyCardsToFruits()" hidden>‹ ALL FRUITS</button>
@@ -5697,6 +5699,7 @@ if (fightButton) {
 
 function openMainHouse(){showPage("mainHousePage")}
 function showMyCards(){myCardsFruitId=null;showPage("myCardsPage");renderMyCards()}
+function openCardBackgroundSettings(){message("Background selection is coming soon.")}
 function backMyCardsToFruits(){myCardsFruitId=null;renderMyCards()}
 function backFusionToFruits(){
   activeFusionFruitId=null;
