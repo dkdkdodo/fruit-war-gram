@@ -385,7 +385,8 @@ function showConflictDialog(conflictCount) {
         error.code = result.code || "";
         error.cloudData = normalizeSaveData(result.gameData && result.gameData.localStorage);
         error.revision = Number.isSafeInteger(Number(result.revision)) ? Number(result.revision) : 0;
-        error.fwgBalance = Number.isSafeInteger(Number(result.fwgBalance)) ? Number(result.fwgBalance) : null;
+        error.fwgBalance = result.fwgBalance !== null && result.fwgBalance !== undefined &&
+          Number.isSafeInteger(Number(result.fwgBalance)) ? Number(result.fwgBalance) : null;
         throw error;
       }
 
