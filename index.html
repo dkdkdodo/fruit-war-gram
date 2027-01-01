@@ -5278,11 +5278,13 @@ function showFwgClaimNotice() {
 function showTokenShop() {
   showPage("tokenShopPage");
   if (typeof updateGameUI === "function") updateGameUI();
-  updateFwgConversionPreview();
+  if (typeof updateFwgConversionPreview === "function") updateFwgConversionPreview();
 }
 
-document.addEventListener("DOMContentLoaded", bindFwgModalEvents);
-
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof bindFwgModalEvents === "function") bindFwgModalEvents();
+  if (typeof updateFwgConversionPreview === "function") updateFwgConversionPreview();
+});
 
   function showBattleMenu() {
   if (window.resumeGameMusic) window.resumeGameMusic();
