@@ -108,6 +108,31 @@
     });
   }
 
+  function publishFwgBalance(value, serverGameSave) {
+    const balance = Number(value);
+    if (!Number.isSafeInteger(balance) || balance < 0) return false;
+
+    let game = {};
+    try {
+      const parsed = JSON.parse(nativeGetItem.call(localStorage, "fwgSave") || "{}");
+      if (isPlainObject(parsed)) game = parsed;
+    } catch (_) {}
+
+    game.fwg = balance;
+    ["fwgBalance", "fwgTokens"].forEach((key) => {
+      if (Object.prototype.hasOwnProperty.call(game, key)) game[key] = balance;
+    });
+
+    nativeSetItem.call(localStorage, "fwgSave", JSON.stringify(game));
+    window.dispatchEvent(new CustomEvent("fwg:server-update", {
+      detail: {
+        fwgBalance: balance,
+        gameSave: isPlainObject(serverGameSave) ? serverGameSave : game
+      }
+    }));
+    return true;
+  }
+
   function getSlot(object, key) {
     return Object.prototype.hasOwnProperty.call(object, key)
       ? { exists: true, value: object[key] }
@@ -360,6 +385,7 @@ function showConflictDialog(conflictCount) {
         error.code = result.code || "";
         error.cloudData = normalizeSaveData(result.gameData && result.gameData.localStorage);
         error.revision = Number.isSafeInteger(Number(result.revision)) ? Number(result.revision) : 0;
+        error.fwgBalance = Number.isSafeInteger(Number(result.fwgBalance)) ? Number(result.fwgBalance) : null;
         throw error;
       }
 
@@ -456,6 +482,10 @@ function showConflictDialog(conflictCount) {
         readPreviousSnapshot() || {}
       );
 
+      publishFwgBalance(result.fwgBalance);
+      lastPayload = snapshotString(collectLocalSave());
+      setMeta(lastPayload);
+
       initialized = true;
       console.info("[FWG Cloud] Safe cloud save is ready. Revision:", revision);
       return true;
@@ -485,11 +515,15 @@ function showConflictDialog(conflictCount) {
             throw new Error("Cloud server did not return a valid save revision.");
           }
           revision = nextRevision;
-          lastPayload = localSnapshot;
-          setMeta(localSnapshot);
+          publishFwgBalance(saved.fwgBalance);
+          lastPayload = snapshotString(collectLocalSave());
+          setMeta(lastPayload);
         } catch (error) {
           if (error.status !== 409) throw error;
           await reconcileCloud(error.cloudData, error.revision, collectLocalSave(), baseData);
+          publishFwgBalance(error.fwgBalance);
+          lastPayload = snapshotString(collectLocalSave());
+          setMeta(lastPayload);
         }
       } while (saveAgain || snapshotString(collectLocalSave()) !== lastPayload);
 
@@ -499,6 +533,37 @@ function showConflictDialog(conflictCount) {
     });
 
     return saveInFlight;
+  }
+
+  async function purchaseFwg(itemId, requestId) {
+    if (!initialized || !getInitData()) {
+      throw new Error("The secure game session is not ready. Reopen the game and try again.");
+    }
+
+    clearTimeout(saveTimer);
+    await saveNow(false);
+    clearTimeout(saveTimer);
+
+    const result = await apiRequest("/api/fwg/shop-purchase", {
+      itemId: String(itemId || ""),
+      requestId: String(requestId || "")
+    }, false, 15000);
+
+    if (result.localStorage) {
+      restoreLocalSave(normalizeSaveData(result.localStorage));
+    }
+
+    const balance = Number(result.fwgBalance);
+    if (Number.isSafeInteger(balance) && balance >= 0) {
+      publishFwgBalance(balance, result.gameSave);
+    }
+
+    const nextRevision = Number(result.revision);
+    if (Number.isSafeInteger(nextRevision)) revision = nextRevision;
+
+    lastPayload = snapshotString(collectLocalSave());
+    setMeta(lastPayload);
+    return result;
   }
 
   function scheduleSave() {
@@ -587,6 +652,7 @@ function showConflictDialog(conflictCount) {
 
   window.FWGCloudSave = {
     sync: () => saveNow(false),
+    purchaseFwg,
     ready,
     getStatus: () => ({ initialized, revision, pending: !!saveInFlight })
   };
