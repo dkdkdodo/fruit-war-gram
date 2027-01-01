@@ -208,40 +208,34 @@
     }
   }
 
-  async function waitForDeposit(depositId, status) {
-    for (let i = 0; i < 20; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 4000));
-      try {
-        const check = await api("/api/ton/deposit/confirm", { depositId });
-        if (check.credited) {
-          gameSave.tonBalance = Number(check.balanceTon) || 0;
-          updateTonBalanceUI();
-          status.textContent = "Deposit confirmed. +" + check.creditedTon + " TON";
-          toast("Deposit confirmed.");
-          return;
-        }
-        status.textContent = "Not found on-chain yet... (" + (i + 1) + "/20)";
-      } catch (error) {
-        status.textContent = error.message;
-      }
+function openDeposit() {
+  if (!connectedTonAddress) return toast("Connect your wallet first.");
+  openModal("Deposit TON",
+    '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">Minimum ' + MIN_TON + ' TON. No deposit fee. Balance is credited only after blockchain confirmation.</p>' +
+    '<p style="font-size:12px;color:#9fd0ff;margin-top:8px;">Your connected wallet:<br><strong style="font-size:13px;color:#fff;">' + shortAddress(connectedTonAddress) + '</strong></p>' +
+    '<input id="depositAmount" type="number" min="0.2" step="0.01" value="0.2" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #3b4a60;background:#0b1118;color:#fff;">' +
+    '<button id="depositGo" class="gold-button" style="margin-top:12px;">Pay with wallet</button>' +
+    '<p id="depositStatus" style="margin-top:10px;font-size:13px;color:#9fd0ff;"></p>',
+    () => {
+      document.getElementById("depositGo").onclick = submitDeposit;
     }
-    status.textContent = "Not confirmed yet. Come back in a few minutes.";
-  }
+  );
+}
 
-  function openWithdraw() {
-    if (!connectedTonAddress) return toast("Connect your wallet first.");
-    openModal("Withdraw TON",
-      '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">Minimum ' + MIN_TON + ' TON. Each withdrawal has a ' + WITHDRAW_FEE + ' TON fee deducted from the amount. Payout within 24 hours.</p>' +
-      '<p style="font-size:12px;color:#9fd0ff;">To: ' + shortAddress(connectedTonAddress) + '</p>' +
-      '<p style="font-size:12px;">Balance: ' + (Number(gameSave.tonBalance) || 0) + ' TON</p>' +
-      '<input id="withdrawAmount" type="number" min="0.2" step="0.01" value="0.2" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #3b4a60;background:#0b1118;color:#fff;">' +
-      '<button id="withdrawGo" class="gold-button" style="margin-top:12px;">Request withdraw</button>' +
-      '<p id="withdrawStatus" style="margin-top:10px;font-size:13px;color:#9fd0ff;"></p>',
-      () => {
-        document.getElementById("withdrawGo").onclick = submitWithdraw;
-      }
-    );
-  }
+function openWithdraw() {
+  if (!connectedTonAddress) return toast("Connect your wallet first.");
+  openModal("Withdraw TON",
+    '<p style="color:#cbd5e1;font-size:13px;line-height:1.7;">Minimum ' + MIN_TON + ' TON. Each withdrawal has a ' + WITHDRAW_FEE + ' TON fee deducted from the amount. Payout within 24 hours.</p>' +
+    '<p style="font-size:12px;color:#9fd0ff;margin-top:8px;">Payout will be sent to your connected wallet:<br><strong style="font-size:13px;color:#fff;">' + shortAddress(connectedTonAddress) + '</strong></p>' +
+    '<p style="font-size:12px;">Balance: ' + (Number(gameSave.tonBalance) || 0) + ' TON</p>' +
+    '<input id="withdrawAmount" type="number" min="0.2" step="0.01" value="0.2" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #3b4a60;background:#0b1118;color:#fff;">' +
+    '<button id="withdrawGo" class="gold-button" style="margin-top:12px;">Request withdraw</button>' +
+    '<p id="withdrawStatus" style="margin-top:10px;font-size:13px;color:#9fd0ff;"></p>',
+    () => {
+      document.getElementById("withdrawGo").onclick = submitWithdraw;
+    }
+  );
+}
 
   async function submitWithdraw() {
     if (busy) return;
