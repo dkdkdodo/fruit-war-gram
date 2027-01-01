@@ -4577,7 +4577,7 @@ button:disabled {
     <input id="fwgConvertSlider" class="fwg-convert-slider" type="range" min="0" max="1" step="1" value="0" disabled aria-label="TON conversion disabled">
     <div class="token-convert-scale"><span>0 TON</span><span id="fwgMaxTon">0 TON</span></div>
     <button class="token-convert-confirm" type="button" disabled>TON CONVERSION DISABLED</button>
-    <small class="token-convert-footnote" id="fwgClaimStatus">Your available balance is shown above.</small>
+    <small class="token-convert-footnote" id="fwgClaimStatus">TON conversion is disabled.</small>
   </div>
   <div class="token-shop-action-card">
     <div class="token-shop-action-title">CARD BURNING</div>
@@ -5124,33 +5124,16 @@ function updateFwgConversionPreview() {
   const availableLabel = document.getElementById("fwgAvailableTon");
   const maxLabel = document.getElementById("fwgMaxTon");
   const status = document.getElementById("fwgClaimStatus");
-  if (!slider || !tonLabel || !fwgLabel) return;
 
-  const balance = getSafeTonBalance();
-  const maxUnits = Math.floor(balance * 100 + 1e-8);
-  const currentUnits = Math.min(maxUnits, Math.max(0, Number(slider.value) || 0));
-
-  slider.max = String(Math.max(1, maxUnits));
-  slider.value = String(currentUnits);
-  slider.disabled = maxUnits === 0;
-
-  const ton = currentUnits / 100;
-  const fwg = Number((ton * FWG_PER_TON).toFixed(2));
-
-  tonLabel.textContent = ton.toFixed(2) + " TON";
-  fwgLabel.textContent = fwg.toLocaleString() + " FWG";
-  if (availableLabel) availableLabel.textContent = balance.toFixed(2) + " TON";
-  if (maxLabel) maxLabel.textContent = balance.toFixed(2) + " TON";
-
-  if (status) {
-    if (maxUnits === 0) {
-      status.textContent = "INSUFFICIENT TON BALANCE";
-    } else if (currentUnits === 0) {
-      status.textContent = "DRAG SLIDER TO SELECT TON";
-    } else {
-      status.textContent = `READY TO CONVERT ${ton.toFixed(2)} TON -> ${fwg.toLocaleString()} FWG`;
-    }
+  if (slider) {
+    slider.disabled = true;
+    slider.value = "0";
   }
+  if (tonLabel) tonLabel.textContent = "DISABLED";
+  if (fwgLabel) fwgLabel.textContent = "— FWG";
+  if (availableLabel) availableLabel.textContent = "NOT AVAILABLE";
+  if (maxLabel) maxLabel.textContent = "NOT AVAILABLE";
+  if (status) status.textContent = "TON CONVERSION IS DISABLED.";
 }
 
 function executeFwgConversion() {
@@ -6135,7 +6118,7 @@ function updateGameUI(){
  const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg"),fwgWalletTonRef=document.getElementById("profileWalletFwgTonRef"),fwgMovingWallet=document.getElementById("gameWalletFwgAmount"),fwgMovingWalletTonRef=document.getElementById("gameWalletFwgTonRef");
  const fwgAmount=Math.max(0,Number(gameSave.fwg)||0);
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();
- if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";if(fwgMovingWallet)fwgMovingWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgMovingWalletTonRef)fwgMovingWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";
+ if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent="IN-GAME ONLY";if(fwgMovingWallet)fwgMovingWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgMovingWalletTonRef)fwgMovingWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";
  updateEnergyUI();
 }
 
