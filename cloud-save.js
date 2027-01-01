@@ -1,4 +1,4 @@
-/* Fruit War Gram - Safe Cloud Save v2 */
+/* Fruit War Gram - Safe Cloud Save v2.1 */
 (function () {
   "use strict";
 
@@ -15,6 +15,8 @@
   let initialized = false;
   let gameStarted = false;
   let needsStartupReload = false;
+  let pendingReloadAfterTx = false;
+  let txInFlight = false;
   let revision = 0;
   let lastPayload = null;
   let saveTimer = null;
@@ -59,7 +61,7 @@
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key && key.startsWith("fwg") && !META_KEYS.has(key)) {
-        data[key] = localStorage.getItem(key);
+        data[key] = nativeGetItem.call(localStorage, key);
       }
     }
     return sortedObject(data);
@@ -70,7 +72,7 @@
   }
 
   function readPreviousSnapshot() {
-    const raw = localStorage.getItem(SNAPSHOT_KEY);
+    const raw = nativeGetItem.call(localStorage, SNAPSHOT_KEY);
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
@@ -170,7 +172,6 @@
         putSlot(merged, key, l);
       } else {
         conflicts.push(key);
-        // Keep cloud's value until the user chooses how to resolve this key.
         putSlot(merged, key, c);
       }
     });
@@ -178,184 +179,146 @@
     return { data: sortedObject(merged), conflicts };
   }
 
-  
-function showConflictDialog(conflictCount) {
-  return new Promise((resolve) => {
-    const overlay = document.createElement("div");
+  function showConflictDialog(conflictCount) {
+    return new Promise((resolve) => {
+      const overlay = document.createElement("div");
 
-    Object.assign(overlay.style, {
-      position: "fixed",
-      inset: "0",
-      zIndex: "2147483647",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "20px",
-      background: "rgba(0,0,0,.90)",
-      fontFamily: "Arial,sans-serif"
-    });
+      Object.assign(overlay.style, {
+        position: "fixed",
+        inset: "0",
+        zIndex: "2147483647",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "20px",
+        background: "rgba(0,0,0,.90)",
+        fontFamily: "Arial,sans-serif"
+      });
 
-    const panel = document.createElement("div");
+      const panel = document.createElement("div");
 
-    Object.assign(panel.style, {
-      width: "100%",
-      maxWidth: "420px",
-      padding: "22px",
-      borderRadius: "18px",
-      background: "#151c27",
-      border: "1px solid #ff4545",
-      color: "#fff",
-      boxShadow: "0 18px 60px rgba(0,0,0,.65)",
-      textAlign: "center"
-    });
-
-    function makeButton(label, background) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-
-      Object.assign(button.style, {
+      Object.assign(panel.style, {
         width: "100%",
-        border: "0",
-        borderRadius: "12px",
-        padding: "14px",
-        marginTop: "10px",
-        background,
+        maxWidth: "420px",
+        padding: "22px",
+        borderRadius: "18px",
+        background: "#151c27",
+        border: "1px solid #ff4545",
         color: "#fff",
-        fontSize: "15px",
-        fontWeight: "800",
-        cursor: "pointer"
+        boxShadow: "0 18px 60px rgba(0,0,0,.65)",
+        textAlign: "center"
       });
 
-      return button;
-    }
+      function makeButton(label, background) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
 
-    function showChoices() {
-      panel.replaceChildren();
+        Object.assign(button.style, {
+          width: "100%",
+          border: "0",
+          borderRadius: "12px",
+          padding: "14px",
+          marginTop: "10px",
+          background,
+          color: "#fff",
+          fontSize: "15px",
+          fontWeight: "800",
+          cursor: "pointer"
+        });
 
-      const title = document.createElement("div");
-      title.textContent = "SAVE CONFLICT";
+        return button;
+      }
 
-      Object.assign(title.style, {
-        fontSize: "22px",
-        fontWeight: "900",
-        color: "#ff5555",
-        marginBottom: "14px"
-      });
+      function showChoices() {
+        panel.replaceChildren();
 
-      const description = document.createElement("p");
+        const title = document.createElement("div");
+        title.textContent = "SAVE CONFLICT";
 
-      description.textContent =
-        "WARNING: The saved data on this device and in cloud storage are different. " +
-        "No version will be overwritten automatically. " +
-        conflictCount +
-        " sections need your attention. Choose which account data version to keep.";
+        Object.assign(title.style, {
+          fontSize: "22px",
+          fontWeight: "900",
+          color: "#ff5555",
+          marginBottom: "14px"
+        });
 
-      Object.assign(description.style, {
-        fontSize: "14px",
-        lineHeight: "1.8",
-        color: "#ff7777",
-        marginBottom: "18px"
-      });
+        const description = document.createElement("p");
+        description.textContent =
+          "WARNING: The saved data on this device and in cloud storage are different. " +
+          "No version will be overwritten automatically. " +
+          conflictCount +
+          " sections need your attention. Choose which account data version to keep.";
 
-      const localButton = makeButton(
-        "KEEP THIS DEVICE'S VERSION",
-        "#2475d0"
-      );
+        Object.assign(description.style, {
+          fontSize: "14px",
+          lineHeight: "1.8",
+          color: "#ff7777",
+          marginBottom: "18px"
+        });
 
-      const cloudButton = makeButton(
-        "USE CLOUD VERSION",
-        "#334155"
-      );
+        const localButton = makeButton("KEEP THIS DEVICE'S VERSION", "#2475d0");
+        const cloudButton = makeButton("USE CLOUD VERSION", "#334155");
 
-      localButton.addEventListener("click", () => {
-        showConfirmation("local");
-      });
+        localButton.addEventListener("click", () => showConfirmation("local"));
+        cloudButton.addEventListener("click", () => showConfirmation("cloud"));
 
-      cloudButton.addEventListener("click", () => {
-        showConfirmation("cloud");
-      });
+        panel.append(title, description, localButton, cloudButton);
+      }
 
-      panel.append(
-        title,
-        description,
-        localButton,
-        cloudButton
-      );
-    }
+      function showConfirmation(choice) {
+        panel.replaceChildren();
 
-    function showConfirmation(choice) {
-      panel.replaceChildren();
+        const title = document.createElement("div");
+        title.textContent = "ARE YOU SURE?";
 
-      const title = document.createElement("div");
-      title.textContent = "ARE YOU SURE?";
+        Object.assign(title.style, {
+          fontSize: "22px",
+          fontWeight: "900",
+          color: "#ff4545",
+          marginBottom: "15px"
+        });
 
-      Object.assign(title.style, {
-        fontSize: "22px",
-        fontWeight: "900",
-        color: "#ff4545",
-        marginBottom: "15px"
-      });
+        const description = document.createElement("p");
+        description.textContent =
+          choice === "local"
+            ? "You selected this device's saved data. Are you sure you want to keep this version?"
+            : "You selected the cloud saved data. Are you sure you want to use this version?";
 
-      const description = document.createElement("p");
+        Object.assign(description.style, {
+          fontSize: "15px",
+          lineHeight: "1.8",
+          color: "#ff7777",
+          marginBottom: "18px"
+        });
 
-      description.textContent =
-        choice === "local"
-          ? "You selected this device's saved data. Are you sure you want to keep this version?"
-          : "You selected the cloud saved data. Are you sure you want to use this version?";
+        const warning = document.createElement("p");
+        warning.textContent = "Please check your choice carefully before confirming.";
 
-      Object.assign(description.style, {
-        fontSize: "15px",
-        lineHeight: "1.8",
-        color: "#ff7777",
-        marginBottom: "18px"
-      });
+        Object.assign(warning.style, {
+          fontSize: "12px",
+          color: "#ff5555",
+          marginBottom: "14px"
+        });
 
-      const warning = document.createElement("p");
-      warning.textContent =
-        "Please check your choice carefully before confirming.";
+        const yesButton = makeButton("YES, I'M SURE", "#b42323");
+        const noButton = makeButton("NO, GO BACK", "#334155");
 
-      Object.assign(warning.style, {
-        fontSize: "12px",
-        color: "#ff5555",
-        marginBottom: "14px"
-      });
+        yesButton.addEventListener("click", () => {
+          overlay.remove();
+          resolve(choice);
+        }, { once: true });
 
-      const yesButton = makeButton(
-        "YES, I'M SURE",
-        "#b42323"
-      );
+        noButton.addEventListener("click", () => showChoices());
 
-      const noButton = makeButton(
-        "NO, GO BACK",
-        "#334155"
-      );
+        panel.append(title, description, warning, yesButton, noButton);
+      }
 
-      yesButton.addEventListener("click", () => {
-        overlay.remove();
-        resolve(choice);
-      }, { once: true });
-
-      noButton.addEventListener("click", () => {
-        showChoices();
-      });
-
-      panel.append(
-        title,
-        description,
-        warning,
-        yesButton,
-        noButton
-      );
-    }
-
-    overlay.appendChild(panel);
-    (document.body || document.documentElement).appendChild(overlay);
-
-    showChoices();
-  });
-}
-
+      overlay.appendChild(panel);
+      (document.body || document.documentElement).appendChild(overlay);
+      showChoices();
+    });
+  }
 
   async function apiRequest(path, body, keepalive, timeoutMs) {
     const initData = getInitData();
@@ -403,6 +366,19 @@ function showConflictDialog(conflictCount) {
     }, keepalive, 0);
   }
 
+  function triggerReloadIfNeeded() {
+    if (txInFlight) {
+      pendingReloadAfterTx = true;
+      return;
+    }
+    if (gameStarted) {
+      console.warn("[FWG Cloud] Reloading to apply reconciled cloud save.");
+      setTimeout(() => window.location.reload(), 150);
+    } else {
+      needsStartupReload = true;
+    }
+  }
+
   async function reconcileCloud(initialCloudData, initialRevision, initialLocalData, initialBaseData) {
     let cloudData = normalizeSaveData(initialCloudData);
     let cloudRevision = Number(initialRevision) || 0;
@@ -414,6 +390,7 @@ function showConflictDialog(conflictCount) {
       const merged = result.data;
 
       if (result.conflicts.length) {
+        console.warn("[FWG Cloud] Save conflicts on keys:", result.conflicts);
         const choice = await showConflictDialog(result.conflicts.length);
         result.conflicts.forEach((key) => {
           putSlot(merged, key, getSlot(choice === "local" ? localData : cloudData, key));
@@ -433,6 +410,7 @@ function showConflictDialog(conflictCount) {
           }
         } catch (error) {
           if (error.status !== 409) throw error;
+          console.warn("[FWG Cloud] 409 during reconcile; retrying with server state.");
           cloudData = normalizeSaveData(error.cloudData);
           cloudRevision = error.revision;
           localData = collectLocalSave();
@@ -446,13 +424,7 @@ function showConflictDialog(conflictCount) {
       setMeta(mergedSnapshot);
 
       if (localBeforeApply !== mergedSnapshot) {
-        // Game data is loaded into memory by index.html before startGame runs.
-        // Reload before the first start so restored cloud data is read into memory.
-        if (gameStarted) {
-          setTimeout(() => window.location.reload(), 150);
-        } else {
-          needsStartupReload = true;
-        }
+        triggerReloadIfNeeded();
       }
       return true;
     }
@@ -483,7 +455,10 @@ function showConflictDialog(conflictCount) {
         readPreviousSnapshot() || {}
       );
 
-      publishFwgBalance(result.fwgBalance);
+      if (Number.isSafeInteger(Number(result.fwgBalance)) && Number(result.fwgBalance) >= 0) {
+        publishFwgBalance(result.fwgBalance, result.gameSave);
+      }
+
       lastPayload = snapshotString(collectLocalSave());
       setMeta(lastPayload);
 
@@ -516,13 +491,17 @@ function showConflictDialog(conflictCount) {
             throw new Error("Cloud server did not return a valid save revision.");
           }
           revision = nextRevision;
-          publishFwgBalance(saved.fwgBalance);
+
+          if (Number.isSafeInteger(Number(saved.fwgBalance)) && Number(saved.fwgBalance) >= 0) {
+            publishFwgBalance(saved.fwgBalance, saved.gameSave);
+          }
+
           lastPayload = snapshotString(collectLocalSave());
           setMeta(lastPayload);
         } catch (error) {
           if (error.status !== 409) throw error;
+          console.warn("[FWG Cloud] 409 during saveNow; reconciling.");
           await reconcileCloud(error.cloudData, error.revision, collectLocalSave(), baseData);
-          publishFwgBalance(error.fwgBalance);
           lastPayload = snapshotString(collectLocalSave());
           setMeta(lastPayload);
         }
@@ -545,50 +524,60 @@ function showConflictDialog(conflictCount) {
     await saveNow(false);
     clearTimeout(saveTimer);
 
+    txInFlight = true;
+    pendingReloadAfterTx = false;
+
     const purchaseBody = {
       itemId: String(itemId || ""),
       requestId: String(requestId || "")
     };
-    let result;
+
     try {
-      result = await apiRequest("/api/fwg/shop-purchase", purchaseBody, false, 15000);
-    } catch (error) {
-      if (error.status !== 409 || error.code !== "FWG_CONFLICT" || !error.cloudData) {
-        throw error;
+      let result;
+      try {
+        result = await apiRequest("/api/fwg/shop-purchase", purchaseBody, false, 15000);
+      } catch (error) {
+        if (error.status !== 409 || error.code !== "FWG_CONFLICT" || !error.cloudData) {
+          throw error;
+        }
+
+        console.warn("[FWG Cloud] 409 FWG_CONFLICT during purchase; reconciling before retry.");
+        await reconcileCloud(
+          error.cloudData,
+          error.revision,
+          collectLocalSave(),
+          readPreviousSnapshot() || {}
+        );
+
+        result = await apiRequest("/api/fwg/shop-purchase", purchaseBody, false, 15000);
       }
 
-      await reconcileCloud(
-        error.cloudData,
-        error.revision,
-        collectLocalSave(),
-        readPreviousSnapshot() || {}
-      );
-      publishFwgBalance(error.fwgBalance);
+      if (result.localStorage) {
+        restoreLocalSave(normalizeSaveData(result.localStorage));
+      }
+
+      const balance = Number(result.fwgBalance);
+      if (Number.isSafeInteger(balance) && balance >= 0) {
+        publishFwgBalance(balance, result.gameSave);
+      }
+
+      const nextRevision = Number(result.revision);
+      if (Number.isSafeInteger(nextRevision)) revision = nextRevision;
+
       lastPayload = snapshotString(collectLocalSave());
       setMeta(lastPayload);
-
-      result = await apiRequest("/api/fwg/shop-purchase", purchaseBody, false, 15000);
+      return result;
+    } finally {
+      txInFlight = false;
+      if (pendingReloadAfterTx) {
+        pendingReloadAfterTx = false;
+        triggerReloadIfNeeded();
+      }
     }
-
-    if (result.localStorage) {
-      restoreLocalSave(normalizeSaveData(result.localStorage));
-    }
-
-    const balance = Number(result.fwgBalance);
-    if (Number.isSafeInteger(balance) && balance >= 0) {
-      publishFwgBalance(balance, result.gameSave);
-    }
-
-    const nextRevision = Number(result.revision);
-    if (Number.isSafeInteger(nextRevision)) revision = nextRevision;
-
-    lastPayload = snapshotString(collectLocalSave());
-    setMeta(lastPayload);
-    return result;
   }
 
   function scheduleSave() {
-    if (!initialized) return;
+    if (!initialized || txInFlight) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveNow(false).catch((error) => {
@@ -619,7 +608,6 @@ function showConflictDialog(conflictCount) {
       return;
     }
 
-    // A generic clear() must never silently erase the cloud copy.
     const previousSnapshot = nativeGetItem.call(localStorage, SNAPSHOT_KEY);
     const previousSync = nativeGetItem.call(localStorage, LAST_SYNC_KEY);
     nativeClear.call(localStorage);
@@ -654,6 +642,7 @@ function showConflictDialog(conflictCount) {
   }
 
   window.addEventListener("online", () => {
+    if (txInFlight) return;
     if (initialized) {
       saveNow(false).catch((error) => {
         console.warn("[FWG Cloud] Reconnect sync failed; local copy is preserved.", error);
@@ -666,20 +655,21 @@ function showConflictDialog(conflictCount) {
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
+    if (document.visibilityState === "hidden" && !txInFlight) {
       saveNow(true).catch((error) => console.warn("[FWG Cloud] Background save failed.", error));
     }
   });
 
   window.addEventListener("pagehide", () => {
-    saveNow(true).catch((error) => console.warn("[FWG Cloud] Final save failed.", error));
+    if (!txInFlight) {
+      saveNow(true).catch((error) => console.warn("[FWG Cloud] Final save failed.", error));
+    }
   });
 
   window.FWGCloudSave = {
     sync: () => saveNow(false),
     purchaseFwg,
     ready,
-    getStatus: () => ({ initialized, revision, pending: !!saveInFlight })
+    getStatus: () => ({ initialized, revision, pending: !!saveInFlight, txInFlight })
   };
 })();
-
