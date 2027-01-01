@@ -166,7 +166,6 @@ async function readPlayerSave(DB, playerId) {
   };
 }
 
-
 const FWG_SHOP_CATALOG = Object.freeze({
   coin1:   { kind: "coins",   amount: 6000,   cost: 19 },
   coin2:   { kind: "coins",   amount: 20000,  cost: 49 },
@@ -176,6 +175,18 @@ const FWG_SHOP_CATALOG = Object.freeze({
   battery1:{ kind: "battery", amount: 30,     cost: 49 },
   battery2:{ kind: "battery", amount: 100,    cost: 99 },
   battery3:{ kind: "battery", amount: 330,    cost: 299 }
+});
+
+// Update tonNano prices to match your shop pack prices
+const TON_SHOP_CATALOG = Object.freeze({
+  coin1:   { kind: "coins",   amount: 6000,   tonNano: 500_000_000n },
+  coin2:   { kind: "coins",   amount: 20000,  tonNano: 1_200_000_000n },
+  coin3:   { kind: "coins",   amount: 50000,  tonNano: 2_500_000_000n },
+  coin4:   { kind: "coins",   amount: 200000, tonNano: 8_000_000_000n },
+  coin5:   { kind: "coins",   amount: 800000, tonNano: 25_000_000_000n },
+  battery1:{ kind: "battery", amount: 30,     tonNano: 400_000_000n },
+  battery2:{ kind: "battery", amount: 100,    tonNano: 900_000_000n },
+  battery3:{ kind: "battery", amount: 330,    tonNano: 2_400_000_000n }
 });
 
 function safeFwgAmount(value) {
@@ -236,15 +247,27 @@ async function ensureFwgSchema(DB) {
   `).run();
 }
 
+async function ensureTonShopSchema(DB) {
+  await DB.prepare(`
+    CREATE TABLE IF NOT EXISTS ton_shop_purchases (
+      id TEXT PRIMARY KEY,
+      player_id TEXT NOT NULL,
+      pack_id TEXT NOT NULL,
+      mode TEXT NOT NULL,
+      amount_nano TEXT NOT NULL,
+      tx_hash TEXT,
+      request_id TEXT NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(player_id, request_id)
+    )
+  `).run();
+}
+
 async function writeCanonicalFwgSave(DB, playerId, balance) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const save = await readPlayerSave(DB, playerId);
     const local = { ...(save.gameData.localStorage || {}) };
-    const nextRaw = makeCanonicalFwgSave(
-      local.fwgSave,
-      null,
-      balance
-    );
+    const nextRaw = makeCanonicalFwgSave(local.fwgSave, null, balance);
     if (local.fwgSave === nextRaw) return save;
 
     local.fwgSave = nextRaw;
@@ -307,6 +330,52 @@ async function ensureFwgAccount(DB, playerId) {
 async function readFwgGameSave(save) {
   const local = (save && save.gameData && save.gameData.localStorage) || {};
   return parseGameSave(local.fwgSave, null);
+}
+
+async function creditShopPackToSave(DB, playerId, pack) {
+  await DB.prepare(`
+    INSERT INTO player_saves (player_id, game_data)
+    VALUES (?, '{}')
+    ON CONFLICT(player_id) DO NOTHING
+  `).bind(playerId).run();
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const current = await readPlayerSave(DB, playerId);
+    const local = { ...(current.gameData.localStorage || {}) };
+    const gameSave = parseGameSave(local.fwgSave, null);
+
+    if (pack.kind === "coins") {
+      gameSave.coins = Math.max(0, Number(gameSave.coins) || 0) + pack.amount;
+    } else {
+      gameSave.batteryReserve = Math.max(0, Math.floor(Number(gameSave.batteryReserve) || 0)) + pack.amount;
+    }
+
+    local.fwgSave = JSON.stringify(gameSave);
+    const nextRevision = current.revision + 1;
+    const stored = {
+      localStorage: local,
+      _fwgCloud: {
+        revision: nextRevision,
+        savedAt: new Date().toISOString()
+      }
+    };
+    const serialized = JSON.stringify(stored);
+    if (encoder.encode(serialized).length > MAX_SAVE_BYTES) {
+      throw new Error("Game save is too large.");
+    }
+
+    const updated = await DB.prepare(`
+      UPDATE player_saves
+      SET game_data = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ?
+        AND COALESCE(CAST(json_extract(game_data, '$._fwgCloud.revision') AS INTEGER), 0) = ?
+    `).bind(serialized, playerId, current.revision).run();
+
+    if (Number(updated && updated.meta && updated.meta.changes || 0) === 1) {
+      return { revision: nextRevision, localStorage: local, gameSave };
+    }
+  }
+  throw new Error("Save conflict while crediting pack.");
 }
 
 async function handleFwgRoutes(request, env, url, playerId) {
@@ -513,7 +582,6 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
     return { tooLarge: true };
   }
 
-  // Compare-and-swap: a second device cannot overwrite a newer revision silently.
   const updated = await DB.prepare(`
     UPDATE player_saves
     SET game_data = ?, updated_at = CURRENT_TIMESTAMP
@@ -530,6 +598,7 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
   const latest = await readPlayerSave(DB, playerId);
   return { saved: true, revision: latest.revision, updatedAt: latest.updatedAt, fwgBalance: account.balance };
 }
+
 const HOT_WALLET = "UQCFveACEBeaSypp9SzAuwtYThN98IUHQN3KHVq_a6trT13g";
 const MIN_NANO = 200_000_000n;
 const FEE_NANO = 50_000_000n;
@@ -539,10 +608,9 @@ function tonsToNano(value) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return null;
   return BigInt(Math.round(n * 1e9));
+}
 
-  } 
-  
-  function nanoToTonString(nano) {
+function nanoToTonString(nano) {
   const whole = nano / 1_000_000_000n;
   const frac = (nano % 1_000_000_000n).toString().padStart(9, "0").replace(/0+$/, "");
   return frac ? String(whole) + "." + frac : String(whole);
@@ -598,84 +666,89 @@ async function findDepositOnChain(comment, minNano, apiKey) {
 }
 
 async function ensureBankAccount(DB, playerId) {
- await DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (player_id TEXT PRIMARY KEY, level INTEGER NOT NULL DEFAULT 1, stored_coins REAL NOT NULL DEFAULT 0, last_accrual_at INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
- await DB.prepare("CREATE TABLE IF NOT EXISTS bank_ledger (id TEXT PRIMARY KEY, player_id TEXT NOT NULL, entry_type TEXT NOT NULL, amount TEXT NOT NULL, balance_after TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
- await DB.prepare("INSERT INTO bank_accounts (player_id,level,last_accrual_at) VALUES (?,1,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
- await DB.prepare("UPDATE bank_accounts SET level=1,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=0").bind(Date.now(),playerId).run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (player_id TEXT PRIMARY KEY, level INTEGER NOT NULL DEFAULT 1, stored_coins REAL NOT NULL DEFAULT 0, last_accrual_at INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_ledger (id TEXT PRIMARY KEY, player_id TEXT NOT NULL, entry_type TEXT NOT NULL, amount TEXT NOT NULL, balance_after TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+  await DB.prepare("INSERT INTO bank_accounts (player_id,level,last_accrual_at) VALUES (?,1,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId, Date.now()).run();
+  await DB.prepare("UPDATE bank_accounts SET level=1,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=0").bind(Date.now(), playerId).run();
 }
-function bankCost(level){return BigInt(Math.round(0.29*Math.pow(29.90/0.29,(level-1)/48)*100))*10000000n;}
-function bankRate(level){return 200+(level-1)*7800/49;}
-function bankHours(level){return 4+(level-1)*46/49;}
-async function bankSnapshot(DB,playerId){
- await ensureBankAccount(DB,playerId);
- const a=await DB.prepare("SELECT level,stored_coins,last_accrual_at FROM bank_accounts WHERE player_id=?").bind(playerId).first();
- const now=Date.now(),cap=bankHours(a.level)*bankRate(a.level),old=Math.max(0,Number(a.stored_coins)||0);
- const elapsed=Math.max(0,(now-Number(a.last_accrual_at||now))/3600000);
- const earned=Math.min(cap,old+elapsed*bankRate(a.level)),full=earned>=cap;
- await DB.prepare("UPDATE bank_accounts SET stored_coins=?,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(earned,now,playerId).run();
- return {level:Number(a.level),pendingCoins:Math.floor(earned),elapsedHours:Math.min(bankHours(a.level),earned/bankRate(a.level)),full};
+function bankCost(level) { return BigInt(Math.round(0.29 * Math.pow(29.90 / 0.29, (level - 1) / 48) * 100)) * 10000000n; }
+function bankRate(level) { return 200 + (level - 1) * 7800 / 49; }
+function bankHours(level) { return 4 + (level - 1) * 46 / 49; }
+async function bankSnapshot(DB, playerId) {
+  await ensureBankAccount(DB, playerId);
+  const a = await DB.prepare("SELECT level,stored_coins,last_accrual_at FROM bank_accounts WHERE player_id=?").bind(playerId).first();
+  const now = Date.now(), cap = bankHours(a.level) * bankRate(a.level), old = Math.max(0, Number(a.stored_coins) || 0);
+  const elapsed = Math.max(0, (now - Number(a.last_accrual_at || now)) / 3600000);
+  const earned = Math.min(cap, old + elapsed * bankRate(a.level)), full = earned >= cap;
+  await DB.prepare("UPDATE bank_accounts SET stored_coins=?,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(earned, now, playerId).run();
+  return { level: Number(a.level), pendingCoins: Math.floor(earned), elapsedHours: Math.min(bankHours(a.level), earned / bankRate(a.level)), full };
 }
-async function handleBankRoutes(request,env,url,playerId){
- if(!url.pathname.startsWith("/api/bank/"))return null;const DB=env.DB;
- if(url.pathname==="/api/bank/state"){
-   const snap=await bankSnapshot(DB,playerId);
-   return json({ok:true,...snap});
- }
-  if(url.pathname==="/api/bank/upgrade"){
-   const body=await request.json(),expected=Number(body.expectedLevel);if(!Number.isInteger(expected)||expected<1||expected>=50)return json({ok:false,error:"Invalid bank level."},400);
-   await ensureBankAccount(DB,playerId);
-   const a=await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
-   if(Number(a.level)!==expected)return json({ok:false,error:"Bank level changed. Refresh and try again."},409);
-   const cost=bankCost(expected);
-   const bal=await readTonAccount(DB,playerId);if(BigInt(bal.balance_nano||0)<cost)return json({ok:false,error:"INSUFFICIENT GRAM BALANCE"},400);
-   const newLevel=expected+1,id=randomId();
-   const batch=await DB.batch([
-    DB.prepare("UPDATE bank_accounts SET level=?,stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=? AND EXISTS (SELECT 1 FROM ton_accounts WHERE player_id=? AND balance_nano>=?)").bind(newLevel,Date.now(),playerId,expected,playerId,cost.toString()),
-    DB.prepare("UPDATE ton_accounts SET balance_nano=balance_nano-?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND balance_nano>=? AND EXISTS (SELECT 1 FROM bank_accounts WHERE player_id=? AND level=?)").bind(cost.toString(),playerId,cost.toString(),playerId,newLevel)
-   ]);
-   if(Number(batch?.[0]?.meta?.changes||0)!==1||Number(batch?.[1]?.meta?.changes||0)!==1)return json({ok:false,error:"Upgrade could not be completed. Refresh and try again."},409);
-   const fresh=await readTonAccount(DB,playerId);await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(id,playerId,"bank_upgrade","-"+cost.toString(),String(fresh.balance_nano)).run();
-   return json({ok:true,level:newLevel,balanceTon:nanoToTonString(BigInt(fresh.balance_nano||0))});
+async function handleBankRoutes(request, env, url, playerId) {
+  if (!url.pathname.startsWith("/api/bank/")) return null;
+  const DB = env.DB;
+  if (url.pathname === "/api/bank/state") {
+    const snap = await bankSnapshot(DB, playerId);
+    return json({ ok: true, ...snap });
   }
- if(url.pathname==="/api/bank/claim"){
-   const snap=await bankSnapshot(DB,playerId);
-   const coins=Math.max(0,Math.floor(Number(snap.pendingCoins)||0));
-   if(coins<1)return json({ok:true,claimed:0,claimedBank:0,coins:0});
-
-   await DB.prepare(`
-    INSERT INTO player_saves (player_id,game_data)
-    VALUES (?, '{}')
-    ON CONFLICT(player_id) DO NOTHING
-   `).bind(playerId).run();
-
-   let game=null,credited=false;
-   for(let attempt=0;attempt<5;attempt++){
-    const save=await readPlayerSave(DB,playerId);
-    const local=save.gameData.localStorage||{};
-    game={};
-    try{game=JSON.parse(local.fwgSave||"{}")}catch(_){}
-    if(!game||typeof game!=="object"||Array.isArray(game))game={};
-    game.coins=Math.max(0,Number(game.coins)||0)+coins;
-    const next=save.revision+1;
-    const stored={
-     localStorage:{...local,fwgSave:JSON.stringify(game)},
-     _fwgCloud:{revision:next,savedAt:new Date().toISOString()}
-    };
-    const upd=await DB.prepare(
-     "UPDATE player_saves SET game_data=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND COALESCE(CAST(json_extract(game_data,'$._fwgCloud.revision') AS INTEGER),0)=?"
-    ).bind(JSON.stringify(stored),playerId,save.revision).run();
-    if(Number(upd?.meta?.changes||0)===1){credited=true;break;}
-   }
-   if(!credited)return json({ok:false,error:"Your game save is updating. Tap CLAIM again in a moment."},409);
-
-   const now=Date.now();
-   const reset=await DB.prepare("UPDATE bank_accounts SET stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(now,playerId).run();
-   if(Number(reset?.meta?.changes||0)!==1)return json({ok:false,error:"Bank storage could not reset. Please refresh."},409);
-   await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(randomId(),playerId,"bank_claim",String(coins),null).run();
-   return json({ok:true,claimed:coins,claimedBank:coins,coins:game.coins});
+  if (url.pathname === "/api/bank/upgrade") {
+    const body = await request.json(), expected = Number(body.expectedLevel);
+    if (!Number.isInteger(expected) || expected < 1 || expected >= 50) return json({ ok: false, error: "Invalid bank level." }, 400);
+    await ensureBankAccount(DB, playerId);
+    const a = await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
+    if (Number(a.level) !== expected) return json({ ok: false, error: "Bank level changed. Refresh and try again." }, 409);
+    const cost = bankCost(expected);
+    const bal = await readTonAccount(DB, playerId);
+    if (BigInt(bal.balance_nano || 0) < cost) return json({ ok: false, error: "INSUFFICIENT GRAM BALANCE" }, 400);
+    const newLevel = expected + 1, id = randomId();
+    const batch = await DB.batch([
+      DB.prepare("UPDATE bank_accounts SET level=?,stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=? AND EXISTS (SELECT 1 FROM ton_accounts WHERE player_id=? AND balance_nano>=?)").bind(newLevel, Date.now(), playerId, expected, playerId, cost.toString()),
+      DB.prepare("UPDATE ton_accounts SET balance_nano=balance_nano-?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND balance_nano>=? AND EXISTS (SELECT 1 FROM bank_accounts WHERE player_id=? AND level=?)").bind(cost.toString(), playerId, cost.toString(), playerId, newLevel)
+    ]);
+    if (Number(batch?.[0]?.meta?.changes || 0) !== 1 || Number(batch?.[1]?.meta?.changes || 0) !== 1) return json({ ok: false, error: "Upgrade could not be completed. Refresh and try again." }, 409);
+    const fresh = await readTonAccount(DB, playerId);
+    await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(id, playerId, "bank_upgrade", "-" + cost.toString(), String(fresh.balance_nano)).run();
+    return json({ ok: true, level: newLevel, balanceTon: nanoToTonString(BigInt(fresh.balance_nano || 0)) });
   }
- return null;
+  if (url.pathname === "/api/bank/claim") {
+    const snap = await bankSnapshot(DB, playerId);
+    const coins = Math.max(0, Math.floor(Number(snap.pendingCoins) || 0));
+    if (coins < 1) return json({ ok: true, claimed: 0, claimedBank: 0, coins: 0 });
+
+    await DB.prepare(`
+      INSERT INTO player_saves (player_id,game_data)
+      VALUES (?, '{}')
+      ON CONFLICT(player_id) DO NOTHING
+    `).bind(playerId).run();
+
+    let game = null, credited = false;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const save = await readPlayerSave(DB, playerId);
+      const local = save.gameData.localStorage || {};
+      game = {};
+      try { game = JSON.parse(local.fwgSave || "{}"); } catch (_) {}
+      if (!game || typeof game !== "object" || Array.isArray(game)) game = {};
+      game.coins = Math.max(0, Number(game.coins) || 0) + coins;
+      const next = save.revision + 1;
+      const stored = {
+        localStorage: { ...local, fwgSave: JSON.stringify(game) },
+        _fwgCloud: { revision: next, savedAt: new Date().toISOString() }
+      };
+      const upd = await DB.prepare(
+        "UPDATE player_saves SET game_data=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND COALESCE(CAST(json_extract(game_data,'$._fwgCloud.revision') AS INTEGER),0)=?"
+      ).bind(JSON.stringify(stored), playerId, save.revision).run();
+      if (Number(upd?.meta?.changes || 0) === 1) { credited = true; break; }
+    }
+    if (!credited) return json({ ok: false, error: "Your game save is updating. Tap CLAIM again in a moment." }, 409);
+
+    const now = Date.now();
+    const reset = await DB.prepare("UPDATE bank_accounts SET stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=?").bind(now, playerId).run();
+    if (Number(reset?.meta?.changes || 0) !== 1) return json({ ok: false, error: "Bank storage could not reset. Please refresh." }, 409);
+    await DB.prepare("INSERT INTO bank_ledger (id,player_id,entry_type,amount,balance_after) VALUES (?,?,?,?,?)").bind(randomId(), playerId, "bank_claim", String(coins), null).run();
+    return json({ ok: true, claimed: coins, claimedBank: coins, coins: game.coins });
+  }
+  return null;
 }
+
 async function handleTonRoutes(request, env, url, user, playerId) {
   if (url.pathname === "/api/ton/state" && request.method === "POST") {
     const account = await readTonAccount(env.DB, playerId);
@@ -701,6 +774,122 @@ async function handleTonRoutes(request, env, url, user, playerId) {
       "UPDATE ton_accounts SET wallet_address = ?, updated_at = CURRENT_TIMESTAMP WHERE player_id = ?"
     ).bind(walletAddress, playerId).run();
     return json({ ok: true });
+  }
+
+  if (url.pathname === "/api/ton/shop-purchase" && request.method === "POST") {
+    const body = await request.json();
+    const packId = String(body && body.packId || "");
+    const requestId = String(body && body.requestId || "");
+    const pack = TON_SHOP_CATALOG[packId];
+    if (!pack || !/^[a-zA-Z0-9_-]{12,100}$/.test(requestId)) {
+      return json({ ok: false, error: "Invalid purchase request." }, 400);
+    }
+
+    await ensureTonShopSchema(env.DB);
+    const existing = await env.DB.prepare(
+      "SELECT id FROM ton_shop_purchases WHERE player_id = ? AND request_id = ?"
+    ).bind(playerId, requestId).first();
+    if (existing) {
+      const account = await readTonAccount(env.DB, playerId);
+      const save = await readPlayerSave(env.DB, playerId);
+      return json({
+        ok: true,
+        alreadyProcessed: true,
+        balanceTon: nanoToTonString(BigInt(account.balance_nano || 0)),
+        revision: save.revision,
+        localStorage: save.gameData.localStorage || {}
+      });
+    }
+
+    const account = await readTonAccount(env.DB, playerId);
+    const balanceNano = BigInt(account.balance_nano || 0);
+    if (balanceNano < pack.tonNano) {
+      return json({ ok: false, error: "Insufficient in-game TON balance." }, 400);
+    }
+
+    const deducted = await env.DB.prepare(`
+      UPDATE ton_accounts
+      SET balance_nano = balance_nano - ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ? AND balance_nano >= ?
+    `).bind(pack.tonNano.toString(), playerId, pack.tonNano.toString()).run();
+
+    if (Number(deducted?.meta?.changes || 0) !== 1) {
+      return json({ ok: false, error: "Insufficient in-game TON balance." }, 400);
+    }
+
+    const credited = await creditShopPackToSave(env.DB, playerId, pack);
+    await env.DB.prepare(`
+      INSERT OR IGNORE INTO ton_shop_purchases
+        (id, player_id, pack_id, mode, amount_nano, request_id)
+      VALUES (?, ?, ?, 'in_game_balance', ?, ?)
+    `).bind(randomId(), playerId, packId, pack.tonNano.toString(), requestId).run();
+
+    const fresh = await readTonAccount(env.DB, playerId);
+    return json({
+      ok: true,
+      balanceTon: nanoToTonString(BigInt(fresh.balance_nano || 0)),
+      revision: credited.revision,
+      localStorage: credited.localStorage,
+      gameSave: credited.gameSave
+    });
+  }
+
+  if (url.pathname === "/api/ton/shop-direct-confirm" && request.method === "POST") {
+    const body = await request.json();
+    const packId = String(body && body.packId || "");
+    const requestId = String(body && body.requestId || "");
+    const pack = TON_SHOP_CATALOG[packId];
+    if (!pack || !/^[a-zA-Z0-9_-]{12,100}$/.test(requestId)) {
+      return json({ ok: false, error: "Invalid direct payment request." }, 400);
+    }
+
+    await ensureTonShopSchema(env.DB);
+    const existing = await env.DB.prepare(
+      "SELECT id FROM ton_shop_purchases WHERE player_id = ? AND request_id = ?"
+    ).bind(playerId, requestId).first();
+    if (existing) {
+      const account = await readTonAccount(env.DB, playerId);
+      const save = await readPlayerSave(env.DB, playerId);
+      return json({
+        ok: true,
+        credited: true,
+        alreadyProcessed: true,
+        balanceTon: nanoToTonString(BigInt(account.balance_nano || 0)),
+        revision: save.revision,
+        localStorage: save.gameData.localStorage || {}
+      });
+    }
+
+    const comment = `fwgshop:${requestId}`;
+    const found = await findDepositOnChain(comment, pack.tonNano, env.TON_API_KEY);
+    if (!found) {
+      return json({ ok: true, credited: false, comment, address: HOT_WALLET });
+    }
+
+    const usedTx = await env.DB.prepare(
+      "SELECT id FROM ton_shop_purchases WHERE tx_hash = ?"
+    ).bind(found.hash).first();
+    if (usedTx) {
+      return json({ ok: false, error: "This transaction was already used." }, 409);
+    }
+
+    const credited = await creditShopPackToSave(env.DB, playerId, pack);
+    await env.DB.prepare(`
+      INSERT OR IGNORE INTO ton_shop_purchases
+        (id, player_id, pack_id, mode, amount_nano, tx_hash, request_id)
+      VALUES (?, ?, ?, 'hot_wallet', ?, ?, ?)
+    `).bind(randomId(), playerId, packId, pack.tonNano.toString(), found.hash, requestId).run();
+
+    const account = await readTonAccount(env.DB, playerId);
+    return json({
+      ok: true,
+      credited: true,
+      txHash: found.hash,
+      balanceTon: nanoToTonString(BigInt(account.balance_nano || 0)),
+      revision: credited.revision,
+      localStorage: credited.localStorage,
+      gameSave: credited.gameSave
+    });
   }
 
   if (url.pathname === "/api/ton/deposit/create" && request.method === "POST") {
@@ -831,6 +1020,7 @@ async function handleTonRoutes(request, env, url, user, playerId) {
 
   return null;
 }
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -861,26 +1051,28 @@ export default {
       }
     }
 
-const tonPaths = [
-  "/api/fwg/state",
-  "/api/fwg/shop-purchase",
-  "/api/bank/state",
-  "/api/bank/upgrade",
-  "/api/bank/claim",
-  "/api/ton/state",
-  "/api/ton/link",
-  "/api/ton/deposit/create",
-  "/api/ton/deposit/confirm",
-  "/api/ton/withdraw"
-];
-if (
-  url.pathname !== "/api/init" &&
-  url.pathname !== "/api/save" &&
-  !tonPaths.includes(url.pathname)
-) {
-  return json({ error: "Not found" }, 404);
-}
-    
+    const tonPaths = [
+      "/api/fwg/state",
+      "/api/fwg/shop-purchase",
+      "/api/bank/state",
+      "/api/bank/upgrade",
+      "/api/bank/claim",
+      "/api/ton/state",
+      "/api/ton/link",
+      "/api/ton/shop-purchase",
+      "/api/ton/shop-direct-confirm",
+      "/api/ton/deposit/create",
+      "/api/ton/deposit/confirm",
+      "/api/ton/withdraw"
+    ];
+    if (
+      url.pathname !== "/api/init" &&
+      url.pathname !== "/api/save" &&
+      !tonPaths.includes(url.pathname)
+    ) {
+      return json({ error: "Not found" }, 404);
+    }
+
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
     try {
@@ -892,7 +1084,7 @@ if (
       const bankResult = await handleBankRoutes(request, env, url, playerId);
       if (bankResult) return bankResult;
       const tonResult = await handleTonRoutes(request, env, url, user, playerId);
-if (tonResult) return tonResult;
+      if (tonResult) return tonResult;
 
       if (url.pathname === "/api/init") {
         const result = await initializePlayer(env.DB, playerId);
