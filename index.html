@@ -3599,6 +3599,10 @@ button:disabled {
 .game-ton-panel-amount{margin-top:7px}
 .game-ton-panel-amount strong{font-size:clamp(29px,8vw,39px)}
 .game-ton-panel-unit{margin-top:2px;font-size:9px}
+.game-wallet-fwg-row{display:flex;flex-direction:column;align-items:center;gap:4px;margin:9px auto 0;padding:9px 12px;width:88%;border:1px solid rgba(143,216,255,.32);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(30,104,151,.14));box-shadow:inset 0 0 10px rgba(120,210,255,.08)}
+.game-wallet-fwg-row span{font-size:9px;letter-spacing:1px;color:#a8dfff;font-weight:900}
+.game-wallet-fwg-row strong{font-size:15px;color:#fff;text-shadow:0 0 9px rgba(105,207,255,.65)}
+.game-wallet-fwg-row small{font-size:9px;color:#8fd8ff;font-weight:700}
 .wallet-panel-divider{height:2px;width:88%;margin:16px auto 15px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffffff55 12%,#fff 50%,#ffffff55 88%,transparent);box-shadow:0 0 7px #fff,0 0 15px #8bdcff;position:relative}
 .wallet-panel-divider:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;background:#bdeaff;border-radius:50%;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 8px #fff}
 .wallet-strongest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -4251,6 +4255,11 @@ button:disabled {
     <div class="game-ton-panel-title">BALANCE</div>
     <div class="game-ton-panel-amount"><span>✧</span><strong id="gameTonBalanceLarge">0</strong><span>✧</span></div>
     <div class="game-ton-panel-unit">GRAM[ton]</div>
+    <div class="game-wallet-fwg-row">
+      <span>FWG BALANCE</span>
+      <strong id="gameWalletFwgAmount">0 FWG</strong>
+      <small id="gameWalletFwgTonRef">0.00 TON · IN-GAME RATE ONLY</small>
+    </div>
     <div class="wallet-panel-divider" aria-hidden="true"></div>
     <div id="walletStrongestCards" class="wallet-strongest-grid" aria-label="Your two strongest owned cards"></div>
   </div>
@@ -5933,10 +5942,10 @@ function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
  const bg=document.getElementById("villageBg");
  if(bg)bg.src="village-lv1.jpg";
- const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg"),fwgWalletTonRef=document.getElementById("profileWalletFwgTonRef");
+ const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg"),fwgWalletTonRef=document.getElementById("profileWalletFwgTonRef"),fwgMovingWallet=document.getElementById("gameWalletFwgAmount"),fwgMovingWalletTonRef=document.getElementById("gameWalletFwgTonRef");
  const fwgAmount=Math.max(0,Number(gameSave.fwg)||0);
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();
- if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";
+ if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";if(fwgMovingWallet)fwgMovingWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgMovingWalletTonRef)fwgMovingWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";
  updateEnergyUI();
 }
 
