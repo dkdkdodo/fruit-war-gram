@@ -8119,7 +8119,18 @@ async function startGame(){
 })();
 </script>
 
-  
+  <!-- Replace / add right before </body> in index.html -->
+<div id="fwgConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#1b2230; color:#fff; padding:20px; border-radius:12px; width:min(90vw,360px); border:1px solid rgba(255,255,255,.15);">
+    <h3 style="margin:0 0 10px;">Confirm TON to FWG Conversion</h3>
+    <p id="fwgConfirmText" style="margin:0 0 16px; line-height:1.6;"></p>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button type="button" id="fwgCancelBtn" style="padding:8px 14px; border-radius:8px; border:0; cursor:pointer;">Cancel</button>
+      <button type="button" id="fwgConfirmBtn" style="padding:8px 14px; border-radius:8px; border:0; background:#22c55e; color:#062812; font-weight:700; cursor:pointer;">Confirm &amp; Convert</button>
+    </div>
+  </div>
+</div>
+
 
 </body>
 </html>
