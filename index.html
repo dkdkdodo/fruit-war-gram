@@ -5118,16 +5118,6 @@ function syncGameAfterConversion() {
     cloudSave();
   }
 }
-  updateFwgConversionPreview();
-
-  if (typeof saveGame === "function") {
-    saveGame();
-  } else if (window.cloudSave && typeof window.cloudSave.save === "function") {
-    window.cloudSave.save();
-  } else if (typeof cloudSave === "function") {
-    cloudSave();
-  }
-}
 
 function updateFwgConversionPreview() {
   const slider = document.getElementById("fwgConvertSlider");
@@ -5276,10 +5266,6 @@ function bindFwgModalEvents() {
   });
   slider?.addEventListener("input", updateFwgConversionPreview);
 }
-
-const FWG_PER_TON = 100;
-let isFwgClaimInProgress = false;
-let pendingFwgConfirmCallback = null;
 
 function getSafeTonBalance() {
   const raw = Number(window.gameSave?.tonBalance);
