@@ -4696,7 +4696,9 @@ function hideAllPages(){
 }  function message(text){const box=document.getElementById("notice");box.textContent=text;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",2600)}
 function showPage(id){hideAllPages();const p=document.getElementById(id);if(p)p.style.display="block";window.scrollTo(0,0)}
   function showVillage(){
-    if (window.resumeGameMusic) window.resumeGameMusic();
+  // Keep the village locked until the loading screen has reached at least 80%.
+  if (window.fwgLoadingReady !== true) return;
+  if (window.resumeGameMusic) window.resumeGameMusic();
   hideAllPages();
   document.getElementById("game").style.display="block";
 
@@ -7423,6 +7425,9 @@ async function preloadGameImages(){
 
     if(bar) bar.style.width = value + "%";
     if(percent) percent.textContent = value + "%";
+
+    // Unlock the village only after at least 80% of assets have settled.
+    if(value >= 80) window.fwgLoadingReady = true;
   }
 
   updateProgress();
@@ -7461,6 +7466,7 @@ async function preloadGameImages(){
 
 
 async function startGame(){
+  window.fwgLoadingReady = false;
   const loading = document.getElementById("loading");
   const bar = document.getElementById("loadingProgressBar");
   const percent = document.getElementById("loadingPercent");
