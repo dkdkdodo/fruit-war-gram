@@ -7488,8 +7488,8 @@ async function preloadGameImages(){
     if(bar) bar.style.width = value + "%";
     if(percent) percent.textContent = value + "%";
 
-    // Unlock the village only after at least 80% of assets have settled.
-    if(value >= 80) window.fwgLoadingReady = true;
+    // Keep the village locked until every preload attempt has settled.
+    window.fwgLoadingReady = false;
   }
 
   updateProgress();
@@ -7521,6 +7521,9 @@ async function preloadGameImages(){
 
   if(bar) bar.style.width = "100%";
   if(percent) percent.textContent = "100%";
+
+  // Unlock only after all image preload attempts have finished.
+  window.fwgLoadingReady = true;
 
   return failed;
 }
