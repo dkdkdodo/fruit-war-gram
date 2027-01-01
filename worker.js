@@ -251,6 +251,11 @@ async function writeCanonicalFwgSave(DB, playerId, balance) {
 
 async function ensureFwgAccount(DB, playerId) {
   await ensureFwgSchema(DB);
+  await DB.prepare(`
+    INSERT INTO player_saves (player_id, game_data)
+    VALUES (?, '{}')
+    ON CONFLICT(player_id) DO NOTHING
+  `).bind(playerId).run();
   const legacySave = await readPlayerSave(DB, playerId);
   const initialBalance = legacyFwgAmount(legacySave);
 
@@ -464,7 +469,7 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
   const account = await ensureFwgAccount(DB, playerId);
   const current = await readPlayerSave(DB, playerId);
   if (current.revision !== expectedRevision) {
-    return { conflict: true, ...current };
+    return { conflict: true, ...current, fwgBalance: account.balance };
   }
 
   const nextRevision = current.revision + 1;
