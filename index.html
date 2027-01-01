@@ -5338,6 +5338,12 @@ function bindFwgModalEvents() {
   });
   slider?.addEventListener("input", updateFwgConversionPreview);
 }
+  // Connecting slider event and modal modal 
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bindFwgModalEvents, { once: true });
+} else {
+  bindFwgModalEvents();
+}
 
 function getSafeTonBalance() {
   const raw = Number(window.gameSave?.tonBalance);
