@@ -3200,6 +3200,8 @@ button:disabled {
 .energy-pill .energy-icon{font-size:9px;line-height:1}
 .energy-pill b{font-size:11px;font-weight:1000;font-variant-numeric:tabular-nums}
 .energy-pill small{font-size:8px;font-weight:900;color:#8ee9b7;letter-spacing:.35px}
+.battery-reserve-pill{display:none;width:82px;margin:4px auto 0;padding:4px 6px;border:1px solid rgba(255,75,75,.72);border-radius:9px;background:linear-gradient(145deg,rgba(74,8,13,.96),rgba(25,4,8,.96));color:#ff666d;box-shadow:0 2px 9px rgba(0,0,0,.45),0 0 9px rgba(255,35,55,.2);font-size:10px;font-weight:1000;line-height:1.15;text-align:center;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;}
+.battery-reserve-pill.is-visible{display:block;}
 .audio-settings-card h3{margin-bottom:8px}
 .audio-setting-row{
   display:flex;
@@ -4197,6 +4199,7 @@ button:disabled {
     <b id="energyCount">30/30</b>
     <small id="energyTimer">FULL</small>
   </div>
+  <div class="battery-reserve-pill" id="batteryReserveCount" aria-label="Stored batteries">🔋 0 BATTERIES</div>
 </div>
  <button id="mainHouseClick" onclick="openMainHouse()" aria-label="Main house"></button>
  <button class="hut" id="hut1" onclick="openHut(1)"><img src="hut1.png"><span class="hut-label">FUSION</span></button>
@@ -4517,6 +4520,7 @@ gameSave.coins=Math.max(0,Number(gameSave.coins)||0);
 gameSave.firstFruitPacks=Math.max(0,Number(gameSave.firstFruitPacks)||0);
 const ENERGY_MAX=30;
 const ENERGY_INTERVAL=10*60*1000;
+gameSave.batteryReserve=Math.max(0,Math.floor(Number(gameSave.batteryReserve)||0));
 if(gameSave.energy===undefined || gameSave.energy===null || !Number.isFinite(Number(gameSave.energy))){
   gameSave.energy=ENERGY_MAX;
   gameSave.energyUpdatedAt=Date.now();
@@ -4579,6 +4583,13 @@ function updateEnergyUI(){
 
   if(count)count.textContent=energy+"/"+ENERGY_MAX;
 
+  const reserveBox=document.getElementById("batteryReserveCount");
+  const reserve=Math.max(0,Math.floor(Number(gameSave.batteryReserve)||0));
+  if(reserveBox){
+    reserveBox.textContent="🔋 "+reserve.toLocaleString()+" BATTERIES";
+    reserveBox.classList.toggle("is-visible",reserve>0);
+  }
+
   if(timer){
     if(energy>=ENERGY_MAX){
       timer.textContent="FULL";
@@ -4590,6 +4601,25 @@ function updateEnergyUI(){
       timer.textContent="NEXT "+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
     }
   }
+}
+
+function addBatteryReserve(amount){
+  const value=Math.max(0,Math.floor(Number(amount)||0));
+  if(!value)return false;
+  gameSave.batteryReserve=Math.max(0,Math.floor(Number(gameSave.batteryReserve)||0))+value;
+  saveGame();
+  updateEnergyUI();
+  return true;
+}
+
+function spendBatteryReserve(amount){
+  const value=Math.max(0,Math.floor(Number(amount)||0));
+  const current=Math.max(0,Math.floor(Number(gameSave.batteryReserve)||0));
+  if(!value||current<value)return false;
+  gameSave.batteryReserve=current-value;
+  saveGame();
+  updateEnergyUI();
+  return true;
 }
 
 function spendEnergy(amount){
