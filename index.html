@@ -4634,6 +4634,33 @@ button:disabled {
   <div class="token-shop-info">
     <div class="token-shop-info-icon">✦</div>
     <div>
+      <!-- ===== LEGACY CONVERT (Bubble Style) ===== -->
+  <div class="legacy-convert-card">
+    <div class="legacy-convert-title">LEGACY CONVERT</div>
+    <div class="legacy-convert-subtitle">Enter FWG amount → TON cost calculates automatically</div>
+
+    <div class="legacy-input-group">
+      <label for="legacyFwgInput">FWG AMOUNT</label>
+      <input id="legacyFwgInput" type="number" min="1" step="1" placeholder="e.g. 100" inputmode="numeric">
+    </div>
+
+    <div class="legacy-result-box">
+      <div>
+        <small>REQUIRED TON</small>
+        <strong id="legacyTonCost">0.00 TON</strong>
+      </div>
+      <div>
+        <small>YOU RECEIVE</small>
+        <strong id="legacyFwgReceive">0 FWG</strong>
+      </div>
+    </div>
+
+    <button id="legacyClaimBtn" class="legacy-bubble-btn" type="button" disabled>
+      CLAIM FWG
+    </button>
+
+    <div id="legacyStatus" class="legacy-status">Enter FWG amount to continue</div>
+  </div>
       <strong>WELCOME TO FWG CONVERSION</strong>
       <p>FWG is an in-game points balance. Rate: 1 TON = 100 FWG.</p>
       <p class="token-shop-rate">RATE: 1 TON = 100 FWG</p>
