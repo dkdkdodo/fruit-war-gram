@@ -3995,6 +3995,18 @@ button:disabled {
 .detail-content .card-action-grid button:active:not(:disabled){transform:scale(.96);filter:brightness(1.18)}
 .detail-content .card-action-grid button:disabled{opacity:.48}
 .detail-content .card-action-grid small{font-size:6px!important;margin-top:2px!important}
+
+/* SELL CARD CHOICE */
+#sellChoice{display:none;position:fixed;inset:0;z-index:620;background:rgba(0,5,12,.78);align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#sellChoice.active{display:flex}
+#sellChoice .sell-choice-panel{width:min(100%,320px);padding:20px;border:1px solid #bdeaffaa;border-radius:22px;background:linear-gradient(145deg,rgba(24,62,88,.97),rgba(4,14,26,.98));box-shadow:0 0 28px #51caff33,inset 0 1px 12px #fff2;text-align:center}
+#sellChoice h3{margin:0 0 7px;color:#fff;font-size:17px}
+#sellChoice p{margin:0 0 15px;color:#b9d8eb;font-size:10px}
+#sellChoice button{width:100%;min-height:43px;margin-top:8px;padding:9px 12px;border:1px solid #d8f4ff99;border-radius:13px;color:#fff;font-weight:900;background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(54,143,190,.18));box-shadow:inset 0 1px 8px #fff2,0 0 13px #57c5ff22;backdrop-filter:blur(10px)}
+#sellChoice .sell-choice-market{background:linear-gradient(145deg,rgba(138,76,190,.3),rgba(50,30,78,.4))}
+#sellChoice .sell-choice-close{background:rgba(255,255,255,.08);min-height:35px;font-size:10px}
+#sellChoice .sell-choice-error{display:none;margin:11px 0 0;padding:9px;border:1px solid #ff6a6a99;border-radius:10px;background:rgba(150,12,25,.25);color:#ff7777;font-size:11px;font-weight:900}
+#sellChoice .sell-choice-error.active{display:block}
 </style>
 </head>
   <body>
@@ -4508,7 +4520,8 @@ button:disabled {
 </div>
 
 <div class="subpage" id="missionsPage"><div class="page-heading"><button class="back-btn" onclick="showVillage()">‹</button><div class="page-title">MISSIONS<small>COMPLETE TASKS & EARN COINS</small></div></div>
- <div class="page-card"><h3>AVAILABLE MISSIONS</h3><div class="mission-row"><div><strong>Join Official Channel</strong><small>Visit our Telegram community.</small></div><div class="mission-reward">500 COINS</div></div><button class="gold-button" id="joinChannelButton" onclick="joinChannelMission()">JOIN CHANNEL</button><p class="collection-note">Membership is not verified in this local demo.</p></div></div>
+ <div class="page-card"><h3>AVAILABLE MISSIONS</h3><div class="mission-row"><div><strong>Join Official Channel</strong><small>Visit our Telegram community.</small></div><div class="mission-reward">500 COINS</div></div><button class="gold-button" id="joinChannelButton" onclick="joinChannelMission()">JOIN CHANNEL</button><p class="collection-note">Membership is not<div id="sellChoice"><div class="sell-choice-panel"><h3>SELL CARD</h3><p>Choose how you want to sell this card.</p><button type="button" onclick="sellCurrentCardForCoins()">SELL FOR GAME COINS</button><button type="button" class="sell-choice-market" onclick="chooseCardMarket()">SELL ON MARKET</button><div class="sell-choice-error" id="sellChoiceError">ONLY EPIC 1 OR HIGHER</div><button type="button" class="sell-choice-close" onclick="closeSellChoice()">CANCEL</button></div></div>
+ verified in this local demo.</p></div></div>
 
 
   <div id="packOpening"><div class="pack-opening-content"><h2 style="color:#ffd477">FIRST FRUIT PACK</h2><img class="opening-pack" src="first-fruit-pack.png" alt=""><p id="openingStatus">YOU RECEIVED 3 COMMON CARDS!</p><div class="opening-cards" id="openingCards"></div><button class="gold-button" id="packContinue" onclick="closePackOpening()">CONTINUE</button></div></div>
@@ -6757,12 +6770,52 @@ if(color){
 }
 function openSellCurrentCard(){
   const key=currentDetailCard;
-  if(!key||cardCount(key)<1){message("This card is unavailable or already listed.");return}
-  currentSellCardKey=key;
+  if(!key||cardCount(key)<1){message("This card is unavailable.");return}
+  const choice=document.getElementById("sellChoice");
+  const error=document.getElementById("sellChoiceError");
+  if(error)error.classList.remove("active");
+  if(choice)choice.classList.add("active");
+}
+function closeSellChoice(){
+  const choice=document.getElementById("sellChoice");
+  if(choice)choice.classList.remove("active");
+}
+function getCardCoinSellValue(info){
+  if(!info)return 0;
+  if(info.rarity==="common"&&info.stars===1)return 50;
+  const rarities=["common","rare","epic","legendary","diamond","mythic"];
+  const costs=[100,500,1000,1500,3000,5000,10000,15000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000];
+  const index=rarities.indexOf(info.rarity)*3+(Number(info.stars)||1)-1;
+  if(index<=0)return 50;
+  return Math.floor((costs[index-1]||0)/2);
+}
+function sellCurrentCardForCoins(){
+  const key=currentDetailCard;
+  const info=key?cardInfo(key):null;
+  if(!info||cardCount(key)<1){closeSellChoice();message("This card is unavailable.");return}
+  const reward=getCardCoinSellValue(info);
+  if(!reward||!cardInventoryService.remove(key,1)){closeSellChoice();message("Could not sell this card.");return}
+  gameSave.coins=(Number(gameSave.coins)||0)+reward;
+  saveGame();
+  updateGameUI();
+  closeSellChoice();
   closeCardDetail();
-  renderSellCardPreview();
-  document.getElementById("sellCardPrice").value="";
-  showPage("sellCardPage");
+  renderMyCards();
+  message("CARD SOLD · +"+reward.toLocaleString()+" COINS");
+}
+function chooseCardMarket(){
+  const key=currentDetailCard;
+  const info=key?cardInfo(key):null;
+  const error=document.getElementById("sellChoiceError");
+  if(!info||cardCount(key)<1){closeSellChoice();message("This card is unavailable.");return}
+  const rarities=["common","rare","epic","legendary","diamond","mythic"];
+  const eligible=rarities.indexOf(info.rarity)>=2;
+  if(!eligible){
+    if(error)error.classList.add("active");
+    return;
+  }
+  closeSellChoice();
+  message("MARKET LISTING IS NOT CONNECTED YET.");
 }
 function renderSellCardPreview(){
   const box=document.getElementById("sellCardPreview");
