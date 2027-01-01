@@ -5143,7 +5143,7 @@ function updateFwgConversionPreview() {
 
   const balance = typeof getSafeTonBalance === "function"
     ? getSafeTonBalance()
-    : Math.max(0, Number(gameSave?.tonBalance) || 0);
+    : Math.max(0, Number(window.gameSave?.tonBalance) || 0);
 
   const maxUnits = Math.floor(balance * 100 + 1e-8);
   const currentUnits = Math.min(maxUnits, Math.max(0, Number(slider.value) || 0));
@@ -5152,8 +5152,9 @@ function updateFwgConversionPreview() {
   slider.value = String(currentUnits);
   slider.disabled = maxUnits === 0;
 
+  const rate = typeof FWG_PER_TON === "number" ? FWG_PER_TON : 100;
   const ton = currentUnits / 100;
-  const fwg = Number((ton * (typeof FWG_PER_TON === "number" ? FWG_PER_TON : 100)).toFixed(2));
+  const fwg = Number((ton * rate).toFixed(2));
 
   tonLabel.textContent = ton.toFixed(2) + " TON";
   fwgLabel.textContent = fwg.toLocaleString() + " FWG";
@@ -5187,10 +5188,12 @@ function executeFwgConversion() {
   if (typeof isFwgClaimInProgress !== "undefined") isFwgClaimInProgress = true;
 
   try {
+    if (!window.gameSave || typeof window.gameSave !== "object") return false;
+
     const slider = document.getElementById("fwgConvertSlider");
     const balance = typeof getSafeTonBalance === "function"
       ? getSafeTonBalance()
-      : Math.max(0, Number(gameSave?.tonBalance) || 0);
+      : Math.max(0, Number(window.gameSave.tonBalance) || 0);
 
     const maxUnits = Math.floor(balance * 100 + 1e-8);
     const currentUnits = Math.min(maxUnits, Math.max(0, Number(slider?.value) || 0));
@@ -5206,13 +5209,13 @@ function executeFwgConversion() {
     const fwgToAdd = Number((tonToSpend * rate).toFixed(2));
     const currentFwg = typeof getSafeFwgBalance === "function"
       ? getSafeFwgBalance()
-      : Math.max(0, Number(gameSave?.fwgBalance) || 0);
+      : Math.max(0, Number(window.gameSave.fwgBalance) || 0);
 
-    gameSave.tonBalance = Math.max(0, Number((balance - tonToSpend).toFixed(6)));
+    window.gameSave.tonBalance = Math.max(0, Number((balance - tonToSpend).toFixed(6)));
     if (typeof setFwgBalanceValue === "function") {
       setFwgBalanceValue(currentFwg + fwgToAdd);
     } else {
-      gameSave.fwgBalance = Number((currentFwg + fwgToAdd).toFixed(2));
+      window.gameSave.fwgBalance = Number((currentFwg + fwgToAdd).toFixed(2));
     }
 
     if (slider) slider.value = "0";
@@ -5220,6 +5223,7 @@ function executeFwgConversion() {
       syncGameAfterConversion();
     } else if (typeof updateGameUI === "function") {
       updateGameUI();
+      updateFwgConversionPreview();
     }
 
     if (typeof message === "function") {
@@ -5230,6 +5234,7 @@ function executeFwgConversion() {
     if (typeof isFwgClaimInProgress !== "undefined") isFwgClaimInProgress = false;
   }
 }
+
 
 
 
