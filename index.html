@@ -4512,11 +4512,9 @@ button:disabled {
 <script>
 "use strict";
 const tg=window.Telegram?.WebApp||null;if(tg){tg.ready();tg.expand();}
-const INFINITE_COINS_TEST=new URLSearchParams(location.search).get("testcoins")==="infinite";
-const SAVE_KEY=INFINITE_COINS_TEST?"fruitWarGramTestSave":"fwgSave",CARDS_KEY=INFINITE_COINS_TEST?"fruitWarGramTestCards":"fwgCards";
+const SAVE_KEY="fwgSave",CARDS_KEY="fwgCards";
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
-let gameSave=readJSON(SAVE_KEY,{level:1,coins:INFINITE_COINS_TEST?999999999999999:0,firstFruitPacks:0});
-if(INFINITE_COINS_TEST)gameSave.coins=Math.max(Number(gameSave.coins)||0,999999999999999);
+let gameSave=readJSON(SAVE_KEY,{level:1,coins:0,firstFruitPacks:0});
 let cardInventory=readJSON(CARDS_KEY,{});
 const cardInventoryService = FWGCardInventory.create(cardInventory, FWGCardEngine);
 gameSave.level=Math.min(10,Math.max(1,Number(gameSave.level)||1));
@@ -5784,7 +5782,7 @@ function openHut(n){
 }
   /* Village background is permanently fixed to level 1. */
 function updateGameUI(){
- ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=INFINITE_COINS_TEST?"∞":Number(gameSave.coins).toLocaleString()});
+ ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
  const bg=document.getElementById("villageBg");
  if(bg)bg.src="village-lv1.jpg";
  const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg");
@@ -6782,7 +6780,7 @@ function closeCardDetail(){document.getElementById("cardDetail").classList.remov
 function buyFirstFruit(){
  const price = 1000;
 
- if(!INFINITE_COINS_TEST && gameSave.coins < price){
+ if(gameSave.coins < price){
   message("Not enough coins!");
   return;
  }
@@ -6812,7 +6810,7 @@ function buyFirstFruit(){
  }
 
  // Charge coins only after successful card addition
- if(!INFINITE_COINS_TEST)gameSave.coins -= price;
+ gameSave.coins -= price;
  gameSave.firstFruitPacks++;
 
  saveGame();
@@ -7040,7 +7038,7 @@ function updateFusionStatus(){
   }
 
   cost.textContent = "COST: " + price.toLocaleString() + " COINS";
-  btn.disabled = !valid || !result || (!INFINITE_COINS_TEST && gameSave.coins < price);
+  btn.disabled = !valid || !result || gameSave.coins < price;
 }
 
 async function playFusionAnimation(source, result) {
@@ -7426,7 +7424,7 @@ function startFusion(){
   const outputCount = fusionMode / 2;
   const totalCost = result.cost * outputCount;
 
-  if(!INFINITE_COINS_TEST && gameSave.coins < totalCost){
+  if(gameSave.coins < totalCost){
     message("Not enough coins!");
     return;
   }
@@ -7438,7 +7436,7 @@ function startFusion(){
     return;
   }
 
-  if(!INFINITE_COINS_TEST)gameSave.coins -= totalCost;
+  gameSave.coins -= totalCost;
 
   selectedFusion = Array(fusionMode).fill(null);
   fusionSelectingSlot = 0;
@@ -7725,7 +7723,7 @@ async function startGame(){
 
 
 </script>
-<script>if(new URLSearchParams(location.search).get("testcoins")!=="infinite"){const cloudSave=document.createElement("script");cloudSave.src="./cloud-save.js?v=2";document.body.appendChild(cloudSave);}</script>
+<script src="./cloud-save.js?v=2"></script>
 <script src="./ton-wallet.js?v=1"></script>
 <script src="./bank.js?v=2"></script>
     <script>
