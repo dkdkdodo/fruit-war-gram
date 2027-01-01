@@ -8192,6 +8192,33 @@ async function startGame(){
 (function(){
   function bootFruitWarGram(){
 
+    // Require a Telegram WebApp session before showing the game.
+    // This is a front-end access gate; server-side API authentication remains unchanged.
+    const telegramApp = window.Telegram?.WebApp;
+    if (!telegramApp || typeof telegramApp.initData !== "string" || !telegramApp.initData.trim()) {
+      const gate = document.createElement("div");
+      gate.id = "fwgTelegramOnlyGate";
+      gate.textContent = "PLEASE OPEN FRUIT WAR GRAM IN TELEGRAM";
+      Object.assign(gate.style, {
+        position: "fixed",
+        inset: "0",
+        zIndex: "2147483647",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "28px",
+        background: "#080b10",
+        color: "#ffad45",
+        fontFamily: "Arial, sans-serif",
+        fontSize: "20px",
+        fontWeight: "900",
+        textAlign: "center",
+        lineHeight: "1.5"
+      });
+      document.body.appendChild(gate);
+      return;
+    }
+
     // Maintenance Mode
     if (
   window.FWG_MAINTENANCE &&
