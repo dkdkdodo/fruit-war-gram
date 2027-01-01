@@ -265,13 +265,14 @@ async function findDepositOnChain(comment, minNano, apiKey) {
 }
 
 async function ensureBankAccount(DB, playerId) {
- await DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (player_id TEXT PRIMARY KEY, level INTEGER NOT NULL DEFAULT 0, stored_coins REAL NOT NULL DEFAULT 0, last_accrual_at INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (player_id TEXT PRIMARY KEY, level INTEGER NOT NULL DEFAULT 1, stored_coins REAL NOT NULL DEFAULT 0, last_accrual_at INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS bank_ledger (id TEXT PRIMARY KEY, player_id TEXT NOT NULL, entry_type TEXT NOT NULL, amount TEXT NOT NULL, balance_after TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
- await DB.prepare("INSERT INTO bank_accounts (player_id,level,last_accrual_at) VALUES (?,0,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
+ await DB.prepare("INSERT INTO bank_accounts (player_id,level,last_accrual_at) VALUES (?,1,?) ON CONFLICT(player_id) DO NOTHING").bind(playerId,Date.now()).run();
+ await DB.prepare("UPDATE bank_accounts SET level=1,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=0").bind(Date.now(),playerId).run();
 }
 function bankCost(level){return BigInt(Math.round(0.29*Math.pow(29.90/0.29,(level-1)/48)*100))*10000000n;}
-function bankRate(level){return level<=0?50:200+(level-1)*7800/49;}
-function bankHours(level){return level<=0?3:4+(level-1)*46/49;}
+function bankRate(level){return 200+(level-1)*7800/49;}
+function bankHours(level){return 4+(level-1)*46/49;}
 async function bankSnapshot(DB,playerId){
  await ensureBankAccount(DB,playerId);
  const a=await DB.prepare("SELECT level,stored_coins,last_accrual_at FROM bank_accounts WHERE player_id=?").bind(playerId).first();
@@ -288,15 +289,10 @@ async function handleBankRoutes(request,env,url,playerId){
    return json({ok:true,...snap});
  }
   if(url.pathname==="/api/bank/upgrade"){
-   const body=await request.json(),expected=Number(body.expectedLevel);if(!Number.isInteger(expected)||expected<0||expected>=50)return json({ok:false,error:"Invalid bank level."},400);
+   const body=await request.json(),expected=Number(body.expectedLevel);if(!Number.isInteger(expected)||expected<1||expected>=50)return json({ok:false,error:"Invalid bank level."},400);
    await ensureBankAccount(DB,playerId);
    const a=await DB.prepare("SELECT level FROM bank_accounts WHERE player_id=?").bind(playerId).first();
    if(Number(a.level)!==expected)return json({ok:false,error:"Bank level changed. Refresh and try again."},409);
-   if(expected===0){
-    const starter=await DB.prepare("UPDATE bank_accounts SET level=1,stored_coins=0,last_accrual_at=?,updated_at=CURRENT_TIMESTAMP WHERE player_id=? AND level=0").bind(Date.now(),playerId).run();
-    if(Number(starter?.meta?.changes||0)!==1)return json({ok:false,error:"Starter bank could not be activated. Refresh and try again."},409);
-    return json({ok:true,level:1});
-   }
    const cost=bankCost(expected);
    const bal=await readTonAccount(DB,playerId);if(BigInt(bal.balance_nano||0)<cost)return json({ok:false,error:"INSUFFICIENT GRAM BALANCE"},400);
    const newLevel=expected+1,id=randomId();
