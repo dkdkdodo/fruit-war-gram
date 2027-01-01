@@ -38,6 +38,11 @@ async function verifyTelegram(initData, botToken) {
   if (!initData || !botToken) throw new Error("Telegram authentication missing");
 
   const params = new URLSearchParams(initData);
+  const seenParams = new Set();
+  for (const [key] of params.entries()) {
+    if (seenParams.has(key)) throw new Error("Duplicate Telegram authentication field");
+    seenParams.add(key);
+  }
   const receivedHash = params.get("hash");
   if (!receivedHash || !/^[a-f0-9]{64}$/i.test(receivedHash)) {
     throw new Error("Invalid Telegram hash");
@@ -67,7 +72,9 @@ async function verifyTelegram(initData, botToken) {
   } catch (_) {
     throw new Error("Invalid Telegram user");
   }
-  if (!user || !user.id) throw new Error("Telegram user not found");
+  if (!user || !Number.isSafeInteger(Number(user.id)) || Number(user.id) <= 0) {
+    throw new Error("Telegram user not found");
+  }
   return user;
 }
 
@@ -117,13 +124,27 @@ function validateIncomingGameData(value) {
     return { error: "Invalid local save data" };
   }
 
+  const entries = Object.entries(source);
+  if (entries.length > 256) {
+    return { error: "Too many save entries" };
+  }
+
   const localStorageData = {};
-  for (const [key, item] of Object.entries(source)) {
+  let totalBytes = 0;
+  for (const [key, item] of entries) {
     if (!/^fwg[A-Za-z0-9_-]{0,120}$/.test(key)) {
       return { error: "Invalid save key" };
     }
     if (typeof item !== "string") {
       return { error: "Invalid save value" };
+    }
+    const valueBytes = encoder.encode(item).length;
+    if (valueBytes > 80 * 1024) {
+      return { error: "Save entry is too large" };
+    }
+    totalBytes += encoder.encode(key).length + valueBytes;
+    if (totalBytes > MAX_SAVE_BYTES) {
+      return { error: "Game save is too large" };
     }
     localStorageData[key] = item;
   }
