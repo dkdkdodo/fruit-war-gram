@@ -6684,7 +6684,7 @@ function buyFirstFruit(){
  }
 
  // Draw 3 independent cards with equal odds across all currently pack-enabled fruits.
- const packFruits = ["carrot", "cucumber", "tomato", "watermelon"];
+ const packFruits = ["carrot", "cucumber", "tomato", "watermelon", "kiwi"];
  const drawnKeys = Array.from({length:3}, () =>
   cardKey("common", 1, packFruits[Math.floor(Math.random() * packFruits.length)])
  );
