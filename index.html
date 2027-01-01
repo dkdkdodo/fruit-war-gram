@@ -6118,7 +6118,7 @@ function updateGameUI(){
  const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg"),fwgWalletTonRef=document.getElementById("profileWalletFwgTonRef"),fwgMovingWallet=document.getElementById("gameWalletFwgAmount"),fwgMovingWalletTonRef=document.getElementById("gameWalletFwgTonRef");
  const fwgAmount=Math.max(0,Number(gameSave.fwg)||0);
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();
- if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent="IN-GAME ONLY";if(fwgMovingWallet)fwgMovingWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgMovingWalletTonRef)fwgMovingWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";
+ if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent="IN-GAME ONLY";if(fwgMovingWallet)fwgMovingWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgMovingWalletTonRef)fwgMovingWalletTonRef.textContent="IN-GAME ONLY";
  updateEnergyUI();
 }
 
