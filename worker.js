@@ -920,7 +920,8 @@ if (tonResult) return tonResult;
           error: "A newer cloud save already exists.",
           gameData: result.gameData,
           revision: result.revision,
-          updatedAt: result.updatedAt
+          updatedAt: result.updatedAt,
+          fwgBalance: result.fwgBalance
         }, 409);
       }
 
