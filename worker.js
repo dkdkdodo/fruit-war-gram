@@ -503,7 +503,7 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
   const changed = Number(updated && updated.meta && updated.meta.changes || 0);
   if (changed !== 1) {
     const latest = await readPlayerSave(DB, playerId);
-    return { conflict: true, ...latest };
+    return { conflict: true, ...latest, fwgBalance: account.balance };
   }
 
   const latest = await readPlayerSave(DB, playerId);
