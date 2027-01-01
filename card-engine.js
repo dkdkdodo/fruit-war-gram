@@ -239,9 +239,8 @@
 
       RARITIES.forEach(function (rarity) {
         [1, 2, 3].forEach(function (stars) {
-          keys.push(
-            makeKey(id, rarity, stars)
-          );
+          const key = makeKey(id, rarity, stars);
+          if (key) keys.push(key);
         });
       });
     });
