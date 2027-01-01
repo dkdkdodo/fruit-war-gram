@@ -3909,52 +3909,56 @@ button:disabled {
 }
 
 
-/* CARD SHOP — glossy Telegram-style bubble buttons */
-#cardShopPage .buy-button{
-  position:relative;
-  overflow:hidden;
+/* CARD SHOP — clear translucent glass bubble buttons */
+#cardShopPage button.buy-button{
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden!important;
   width:100%;
   min-height:52px;
   padding:14px 22px;
-  border:1px solid rgba(173,220,255,.72);
-  border-radius:999px;
+  border:1px solid rgba(225,246,255,.62)!important;
+  border-radius:999px!important;
   background:
-    linear-gradient(180deg,rgba(255,255,255,.32),transparent 48%),
-    linear-gradient(135deg,#48baff 0%,#168be8 48%,#0861bd 100%);
-  color:#fff;
+    linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 48%,rgba(90,190,255,.12))!important;
+  background-color:rgba(125,205,255,.13)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(155%);
+  backdrop-filter:blur(13px) saturate(155%);
+  color:#f4fbff!important;
   font-size:14px;
   font-weight:900;
   letter-spacing:1.1px;
-  text-shadow:0 1px 3px #064477;
+  text-shadow:0 1px 5px rgba(0,20,45,.7)!important;
   box-shadow:
-    inset 0 2px 3px rgba(255,255,255,.45),
-    inset 0 -3px 5px rgba(0,35,90,.28),
-    0 4px 12px rgba(0,125,230,.3);
+    inset 0 1px 2px rgba(255,255,255,.62),
+    inset 0 -7px 14px rgba(75,170,255,.10),
+    0 0 12px rgba(125,210,255,.20),
+    0 5px 16px rgba(0,0,0,.24)!important;
   transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
 }
-#cardShopPage .buy-button::before{
+#cardShopPage button.buy-button::before{
   content:"";
   position:absolute;
-  top:4px;
-  left:12%;
-  width:76%;
-  height:38%;
+  z-index:-1;
+  top:2px;
+  left:9%;
+  width:82%;
+  height:45%;
   border-radius:999px;
-  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0));
   pointer-events:none;
 }
-#cardShopPage .buy-button:active{
+#cardShopPage button.buy-button:active{
   transform:scale(.97);
-  filter:brightness(.92);
-  box-shadow:inset 0 3px 6px rgba(0,35,90,.3),0 1px 4px rgba(0,125,230,.2);
+  filter:brightness(1.12);
+  box-shadow:inset 0 2px 8px rgba(255,255,255,.18),0 2px 8px rgba(100,190,255,.16)!important;
 }
-#cardShopPage .buy-button:disabled{
+#cardShopPage button.buy-button:disabled{
   opacity:.58;
-  filter:saturate(.55);
-  border-color:rgba(173,220,255,.35);
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.2),0 2px 7px rgba(0,0,0,.25);
+  filter:saturate(.65);
+  border-color:rgba(225,246,255,.34)!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.24),0 3px 9px rgba(0,0,0,.18)!important;
 }
-
 
 /* COIN SHOP — display-only packs, no purchase connection */
 #coinShopPage{padding-bottom:30px;background:linear-gradient(180deg,rgba(4,17,35,.45),rgba(2,8,20,.78)),url("ches.webp") center center / cover no-repeat;}
