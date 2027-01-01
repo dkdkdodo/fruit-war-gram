@@ -63,6 +63,7 @@
     }
 
     const sourceStats = definition.stats || {};
+    const availableStars = {};
     const stats = {};
 
     RARITIES.forEach(function (rarity) {
@@ -72,6 +73,20 @@
         throw new Error(
           "Each rarity needs exactly three stat levels: " + rarity
         );
+      }
+
+      const configuredStars = definition.availableStars &&
+        definition.availableStars[rarity];
+      availableStars[rarity] = Object.freeze(
+        Array.isArray(configuredStars) ? configuredStars.slice() : [1, 2, 3]
+      );
+      if (
+        !availableStars[rarity].length ||
+        availableStars[rarity].some(function (star) {
+          return !Number.isInteger(star) || star < 1 || star > 3;
+        })
+      ) {
+        throw new Error("Invalid available star levels for " + id + " " + rarity);
       }
 
       stats[rarity] = Object.freeze(
@@ -107,7 +122,9 @@
     const fruit = Object.freeze({
       id: id,
       name: name,
-      stats: Object.freeze(stats)
+      stats: Object.freeze(stats),
+      availableStars: Object.freeze(availableStars),
+      imageExtension: definition.imageExtension === ".png" ? ".png" : ".jpg"
     });
 
     fruits.set(id, fruit);
@@ -166,7 +183,8 @@
       RARITIES.indexOf(rarity) < 0 ||
       !Number.isInteger(level) ||
       level < 1 ||
-      level > 3
+      level > 3 ||
+      fruits.get(fruit).availableStars[rarity].indexOf(level) < 0
     ) {
       return null;
     }
@@ -182,6 +200,9 @@
     }
 
     const fruit = fruits.get(parsed.fruit);
+    if (fruit.availableStars[parsed.rarity].indexOf(parsed.stars) < 0) {
+      return null;
+    }
 
     const stats =
       fruit.stats[parsed.rarity][parsed.stars - 1];
@@ -200,7 +221,7 @@
         parsed.rarity +
         "-" +
         parsed.stars +
-        ".jpg"
+        fruit.imageExtension
     };
   }
 
@@ -219,7 +240,7 @@
       RARITIES.forEach(function (rarity) {
         [1, 2, 3].forEach(function (stars) {
           keys.push(
-            id + "-" + rarity + "-" + stars
+            makeKey(id, rarity, stars)
           );
         });
       });
@@ -468,6 +489,48 @@
         { damage: 130, hp: 380 },
         { damage: 180, hp: 450 },
         { damage: 250, hp: 790 }
+      ]
+    }
+  });
+
+  // Kiwi card data (17 available variants; Mythic 3 will be added later)
+  registerFruit({
+    id: "kiwi",
+    name: "Kiwi",
+    imageExtension: ".png",
+    availableStars: {
+      mythic: [1, 2]
+    },
+    stats: {
+      common: [
+        { damage: 5, hp: 10 },
+        { damage: 7, hp: 14 },
+        { damage: 9, hp: 21 }
+      ],
+      rare: [
+        { damage: 12, hp: 30 },
+        { damage: 17, hp: 43 },
+        { damage: 29, hp: 68 }
+      ],
+      epic: [
+        { damage: 33, hp: 88 },
+        { damage: 38, hp: 94 },
+        { damage: 55, hp: 110 }
+      ],
+      legendary: [
+        { damage: 77, hp: 140 },
+        { damage: 88, hp: 178 },
+        { damage: 99, hp: 200 }
+      ],
+      diamond: [
+        { damage: 110, hp: 300 },
+        { damage: 132, hp: 400 },
+        { damage: 175, hp: 500 }
+      ],
+      mythic: [
+        { damage: 220, hp: 550 },
+        { damage: 275, hp: 700 },
+        { damage: 500, hp: 1500 }
       ]
     }
   });
