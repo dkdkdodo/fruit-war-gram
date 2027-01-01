@@ -4015,6 +4015,7 @@ button:disabled {
 @keyframes tokenShopSweep{0%,55%{left:-55%}100%{left:130%}}
 .token-shop-orbit{width:82px;height:82px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;border:1px solid #9deaff99;background:radial-gradient(circle,#2e9bd655,#061b30);box-shadow:0 0 22px #36caff55,inset 0 0 18px #9eeaff22}
 .token-shop-orbit img{width:62px;height:62px;object-fit:contain}
+.token-shop-orbit img{background:transparent!important;mix-blend-mode:multiply;border-radius:50%;}
 .token-shop-kicker{font-size:12px;letter-spacing:4px;font-weight:900;color:#8ce5ff}
 .token-shop-balance{margin:12px auto 8px;padding:10px 12px;max-width:250px;border:1px solid #ffffff24;border-radius:12px;background:#020b14a8;font-size:10px;color:#a8c8d8;letter-spacing:1px}
 .token-shop-balance strong{display:block;margin-top:5px;font-size:19px;color:#fff;letter-spacing:.5px}
@@ -4552,16 +4553,16 @@ button:disabled {
     </div>
   </div>
   <div class="token-convert-card">
-    <div class="token-convert-heading">CONVERSION PREVIEW</div>
-    <div class="token-convert-demo-note">DEMO EXAMPLE · SAMPLE BALANCE: 1.00 TON</div>
+    <div class="token-convert-heading">FWG CLAIM</div>
+    <div class="token-convert-demo-note">AVAILABLE TON: <strong id="fwgAvailableTon">0.00 TON</strong></div>
     <div class="token-convert-values">
       <div><small>SELECTED TON</small><strong id="fwgSelectedTon">0.00 TON</strong></div>
-      <div><small>FWG PREVIEW</small><strong id="fwgPreviewAmount">0 FWG</strong></div>
+      <div><small>FWG AMOUNT</small><strong id="fwgPreviewAmount">0 FWG</strong></div>
     </div>
-    <input id="fwgConvertSlider" class="fwg-convert-slider" type="range" min="0" max="100" step="1" value="0" oninput="updateFwgConversionPreview()" aria-label="Demo conversion amount">
-    <div class="token-convert-scale"><span>0 TON</span><span>1 TON</span></div>
-    <button class="token-convert-confirm" type="button" onclick="showFwgConversionDemo()">CONFIRM PREVIEW</button>
-    <small class="token-convert-footnote">Preview only. This does not read or change your wallet balance and does not issue or transfer tokens.</small>
+    <input id="fwgConvertSlider" class="fwg-convert-slider" type="range" min="0" max="1" step="1" value="0" oninput="updateFwgConversionPreview()" aria-label="Select TON amount">
+    <div class="token-convert-scale"><span>0 TON</span><span id="fwgMaxTon">0 TON</span></div>
+    <button class="token-convert-confirm" type="button" onclick="showFwgClaimNotice()">CLAIM</button>
+    <small class="token-convert-footnote" id="fwgClaimStatus">Your available balance is shown above.</small>
   </div>
   <div class="token-shop-action-card">
     <div class="token-shop-action-title">CARD BURNING</div>
@@ -4626,6 +4627,7 @@ const cardInventoryService = FWGCardInventory.create(cardInventory, FWGCardEngin
 gameSave.level=Math.min(10,Math.max(1,Number(gameSave.level)||1));
 gameSave.coins=Math.max(0,Number(gameSave.coins)||0);
 gameSave.firstFruitPacks=Math.max(0,Number(gameSave.firstFruitPacks)||0);
+gameSave.fwg=Math.max(0,Number(gameSave.fwg)||0);
 const ENERGY_MAX=30;
 const ENERGY_INTERVAL=10*60*1000;
 gameSave.batteryReserve=Math.max(0,Math.floor(Number(gameSave.batteryReserve)||0));
@@ -4974,18 +4976,35 @@ function updateFwgConversionPreview(){
   const slider=document.getElementById("fwgConvertSlider");
   const tonLabel=document.getElementById("fwgSelectedTon");
   const fwgLabel=document.getElementById("fwgPreviewAmount");
+  const availableLabel=document.getElementById("fwgAvailableTon");
+  const maxLabel=document.getElementById("fwgMaxTon");
   if(!slider||!tonLabel||!fwgLabel)return;
-  const percent=Number(slider.value)||0;
-  const ton=percent/100;
-  const fwg=Math.round(ton*100);
+  const balance=Math.max(0,Number(gameSave.tonBalance)||0);
+  const maxUnits=Math.floor(balance*100+1e-8);
+  const currentUnits=Math.min(maxUnits,Math.max(0,Number(slider.value)||0));
+  slider.max=String(Math.max(1,maxUnits));
+  slider.value=String(currentUnits);
+  slider.disabled=maxUnits===0;
+  const ton=currentUnits/100;
+  const fwg=currentUnits*1;
   tonLabel.textContent=ton.toFixed(2)+" TON";
   fwgLabel.textContent=fwg.toLocaleString()+" FWG";
+  if(availableLabel)availableLabel.textContent=balance.toFixed(2)+" TON";
+  if(maxLabel)maxLabel.textContent=balance.toFixed(2)+" TON";
+  const status=document.getElementById("fwgClaimStatus");
+  if(status)status.textContent=maxUnits===0?"INSUFFICIENT TON BALANCE":"Balance display only. Claim processing is not connected.";
 }
-function showFwgConversionDemo(){
-  if(typeof message==="function")message("DEMO PREVIEW ONLY — NO BALANCE OR TOKENS WERE CHANGED.");
+function showFwgClaimNotice(){
+  const balance=Math.max(0,Number(gameSave.tonBalance)||0);
+  if(balance<=0){
+    if(typeof message==="function")message("INSUFFICIENT TON BALANCE.");
+    return;
+  }
+  if(typeof message==="function")message("CLAIM PROCESSING IS NOT CONNECTED.");
 }
 function showTokenShop(){
   showPage("tokenShopPage");
+  updateGameUI();
   updateFwgConversionPreview();
 }
 
@@ -5910,8 +5929,10 @@ function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
  const bg=document.getElementById("villageBg");
  if(bg)bg.src="village-lv1.jpg";
- const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg");
- if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();if(pf)pf.textContent="0";
+ const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance");
+ const fwgAmount=Math.max(0,Number(gameSave.fwg)||0);
+ if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();
+ if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";
  updateEnergyUI();
 }
 
