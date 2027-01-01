@@ -654,11 +654,15 @@ function showConflictDialog(conflictCount) {
   }
 
   window.addEventListener("online", () => {
-    if (!initialized) {
-      initializeCloudSave().then((ok) => {
-        if (ok) initialized = true;
-      }).catch((error) => console.warn("[FWG Cloud] Reconnect failed.", error));
+    if (initialized) {
+      saveNow(false).catch((error) => {
+        console.warn("[FWG Cloud] Reconnect sync failed; local copy is preserved.", error);
+      });
+      return;
     }
+    initializeCloudSave().then((ok) => {
+      if (ok) initialized = true;
+    }).catch((error) => console.warn("[FWG Cloud] Reconnect failed.", error));
   });
 
   document.addEventListener("visibilitychange", () => {
