@@ -3865,6 +3865,49 @@ button:disabled {
 }
 
 
+/* GLOSSY FIGHT-STYLE CARDS — MY CARDS + COLLECTION */
+#myCardsPage .collect-card,
+#carrotCardsPage .collect-card{
+  position:relative;
+  isolation:isolate;
+  border:2px solid rgba(135,211,255,.9)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#285474 0%,#12324e 48%,#071827 100%)!important;
+  box-shadow:inset 0 1px 0 #ffffff66,0 5px 14px #0009,0 0 12px #58baff33!important;
+  overflow:hidden;
+}
+#myCardsPage .collect-card::after,
+#carrotCardsPage .collect-card::after{
+  content:"";
+  position:absolute;
+  z-index:3;
+  top:-45%;
+  left:-85%;
+  width:48%;
+  height:190%;
+  pointer-events:none;
+  transform:rotate(24deg);
+  background:linear-gradient(90deg,transparent,#ffffff08 25%,#ffffff66 50%,#ffffff0b 75%,transparent);
+  animation:fightCardLightSweep 4.2s ease-in-out infinite;
+}
+#myCardsPage .collect-card img,
+#carrotCardsPage .collect-card img{
+  position:relative;
+  z-index:1;
+  border-radius:11px;
+}
+#myCardsPage .collect-card .card-count,
+#carrotCardsPage .collect-card .card-count{
+  z-index:4;
+  border:1px solid #ffffffaa;
+  box-shadow:0 2px 8px #0008;
+}
+#myCardsPage .collect-card .card-caption,
+#carrotCardsPage .collect-card .card-caption{
+  z-index:4;
+  text-shadow:0 2px 5px #000;
+}
+
 /* MY CARDS — MODERN GLOSSY GLASS FRUIT BUTTONS */
 #myCardsPage .fruit-inventory-card{
   position:relative;
