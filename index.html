@@ -5116,6 +5116,16 @@ function syncGameAfterConversion() {
     cloudSave();
   }
 }
+  updateFwgConversionPreview();
+
+  if (typeof saveGame === "function") {
+    saveGame();
+  } else if (window.cloudSave && typeof window.cloudSave.save === "function") {
+    window.cloudSave.save();
+  } else if (typeof cloudSave === "function") {
+    cloudSave();
+  }
+}
 
 function updateFwgConversionPreview() {
   const slider = document.getElementById("fwgConvertSlider");
@@ -5124,24 +5134,103 @@ function updateFwgConversionPreview() {
   const availableLabel = document.getElementById("fwgAvailableTon");
   const maxLabel = document.getElementById("fwgMaxTon");
   const status = document.getElementById("fwgClaimStatus");
+  const confirmBtn =
+    document.getElementById("fwgClaimConfirmBtn") ||
+    document.querySelector(".token-convert-confirm");
 
-  if (slider) {
-    slider.disabled = true;
-    slider.value = "0";
+  if (!slider || !tonLabel || !fwgLabel) return;
+
+  const balance = typeof getSafeTonBalance === "function"
+    ? getSafeTonBalance()
+    : Math.max(0, Number(gameSave?.tonBalance) || 0);
+
+  const maxUnits = Math.floor(balance * 100 + 1e-8);
+  const currentUnits = Math.min(maxUnits, Math.max(0, Number(slider.value) || 0));
+
+  slider.max = String(Math.max(1, maxUnits));
+  slider.value = String(currentUnits);
+  slider.disabled = maxUnits === 0;
+
+  const ton = currentUnits / 100;
+  const fwg = Number((ton * (typeof FWG_PER_TON === "number" ? FWG_PER_TON : 100)).toFixed(2));
+
+  tonLabel.textContent = ton.toFixed(2) + " TON";
+  fwgLabel.textContent = fwg.toLocaleString() + " FWG";
+  if (availableLabel) availableLabel.textContent = balance.toFixed(2) + " TON";
+  if (maxLabel) maxLabel.textContent = balance.toFixed(2) + " TON";
+
+  if (confirmBtn) {
+    const canClaim = maxUnits > 0 && currentUnits > 0;
+    confirmBtn.disabled = !canClaim;
+    confirmBtn.textContent =
+      maxUnits === 0
+        ? "INSUFFICIENT TON"
+        : currentUnits === 0
+          ? "SELECT TON TO CLAIM"
+          : `CLAIM ${fwg.toLocaleString()} FWG`;
   }
-  if (tonLabel) tonLabel.textContent = "DISABLED";
-  if (fwgLabel) fwgLabel.textContent = "— FWG";
-  if (availableLabel) availableLabel.textContent = "NOT AVAILABLE";
-  if (maxLabel) maxLabel.textContent = "NOT AVAILABLE";
-  if (status) status.textContent = "TON CONVERSION IS DISABLED.";
+
+  if (status) {
+    if (maxUnits === 0) {
+      status.textContent = "INSUFFICIENT TON BALANCE";
+    } else if (currentUnits === 0) {
+      status.textContent = "DRAG SLIDER TO SELECT TON";
+    } else {
+      status.textContent = `READY TO CONVERT ${ton.toFixed(2)} TON -> ${fwg.toLocaleString()} FWG`;
+    }
+  }
 }
 
 function executeFwgConversion() {
-  if (typeof message === "function") {
-    message("TON CONVERSION IS DISABLED.");
+  if (typeof isFwgClaimInProgress !== "undefined" && isFwgClaimInProgress) return false;
+  if (typeof isFwgClaimInProgress !== "undefined") isFwgClaimInProgress = true;
+
+  try {
+    const slider = document.getElementById("fwgConvertSlider");
+    const balance = typeof getSafeTonBalance === "function"
+      ? getSafeTonBalance()
+      : Math.max(0, Number(gameSave?.tonBalance) || 0);
+
+    const maxUnits = Math.floor(balance * 100 + 1e-8);
+    const currentUnits = Math.min(maxUnits, Math.max(0, Number(slider?.value) || 0));
+
+    if (maxUnits <= 0 || currentUnits <= 0) {
+      if (typeof message === "function") message("INSUFFICIENT TON BALANCE.");
+      updateFwgConversionPreview();
+      return false;
+    }
+
+    const rate = typeof FWG_PER_TON === "number" ? FWG_PER_TON : 100;
+    const tonToSpend = currentUnits / 100;
+    const fwgToAdd = Number((tonToSpend * rate).toFixed(2));
+    const currentFwg = typeof getSafeFwgBalance === "function"
+      ? getSafeFwgBalance()
+      : Math.max(0, Number(gameSave?.fwgBalance) || 0);
+
+    gameSave.tonBalance = Math.max(0, Number((balance - tonToSpend).toFixed(6)));
+    if (typeof setFwgBalanceValue === "function") {
+      setFwgBalanceValue(currentFwg + fwgToAdd);
+    } else {
+      gameSave.fwgBalance = Number((currentFwg + fwgToAdd).toFixed(2));
+    }
+
+    if (slider) slider.value = "0";
+    if (typeof syncGameAfterConversion === "function") {
+      syncGameAfterConversion();
+    } else if (typeof updateGameUI === "function") {
+      updateGameUI();
+    }
+
+    if (typeof message === "function") {
+      message(`CONVERTED ${tonToSpend.toFixed(2)} TON TO ${fwgToAdd.toLocaleString()} FWG.`);
+    }
+    return true;
+  } finally {
+    if (typeof isFwgClaimInProgress !== "undefined") isFwgClaimInProgress = false;
   }
-  return false;
 }
+
+
 
 function openFwgConfirmModal(tonToSpend, fwgToAdd, onConfirm) {
   const modal = document.getElementById("fwgConfirmModal");
