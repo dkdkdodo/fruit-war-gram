@@ -4333,7 +4333,7 @@ button:disabled {
     </div>
     <div class="balance-row">
       <span>FWG Token Balance</span>
-      <strong id="profileWalletFwg">0 FWG</strong>
+      <strong style="text-align:right;"><span id="profileWalletFwg">0 FWG</span><small id="profileWalletFwgTonRef" style="display:block;margin-top:3px;font-size:9px;color:#8fd8ff;font-weight:700;">0.00 TON · IN-GAME RATE ONLY</small></strong>
     </div>
 
     <div style="display:flex; gap:10px; margin-top:14px;">
@@ -5933,10 +5933,10 @@ function updateGameUI(){
  ["coins","profileCoins"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=Number(gameSave.coins).toLocaleString()});
  const bg=document.getElementById("villageBg");
  if(bg)bg.src="village-lv1.jpg";
- const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg");
+ const pc=document.getElementById("profileCards"),pp=document.getElementById("profilePacks"),pf=document.getElementById("profileFwg"),fwgTop=document.getElementById("fwg"),fwgShop=document.getElementById("tokenShopBalance"),fwgWallet=document.getElementById("profileWalletFwg"),fwgWalletTonRef=document.getElementById("profileWalletFwgTonRef");
  const fwgAmount=Math.max(0,Number(gameSave.fwg)||0);
  if(pc)pc.textContent=totalCards().toLocaleString();if(pp)pp.textContent=gameSave.firstFruitPacks.toLocaleString();
- if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";
+ if(pf)pf.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgTop)fwgTop.textContent=fwgAmount.toLocaleString();if(fwgShop)fwgShop.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWallet)fwgWallet.textContent=fwgAmount.toLocaleString()+" FWG";if(fwgWalletTonRef)fwgWalletTonRef.textContent=(fwgAmount/100).toFixed(2)+" TON · IN-GAME RATE ONLY";
  updateEnergyUI();
 }
 
