@@ -145,6 +145,301 @@ async function readPlayerSave(DB, playerId) {
   };
 }
 
+
+const FWG_SHOP_CATALOG = Object.freeze({
+  coin1:   { kind: "coins",   amount: 6000,   cost: 19 },
+  coin2:   { kind: "coins",   amount: 20000,  cost: 49 },
+  coin3:   { kind: "coins",   amount: 50000,  cost: 100 },
+  coin4:   { kind: "coins",   amount: 200000, cost: 350 },
+  coin5:   { kind: "coins",   amount: 800000, cost: 1299 },
+  battery1:{ kind: "battery", amount: 30,     cost: 49 },
+  battery2:{ kind: "battery", amount: 100,    cost: 99 },
+  battery3:{ kind: "battery", amount: 330,    cost: 299 }
+});
+
+function safeFwgAmount(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) return 0;
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.floor(number));
+}
+
+function parseGameSave(raw, fallbackRaw) {
+  for (const candidate of [raw, fallbackRaw]) {
+    if (typeof candidate !== "string" || !candidate) continue;
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch (_) {}
+  }
+  return {};
+}
+
+function makeCanonicalFwgSave(raw, fallbackRaw, balance) {
+  const game = parseGameSave(raw, fallbackRaw);
+  game.fwg = safeFwgAmount(balance);
+  for (const key of ["fwgBalance", "fwgTokens"]) {
+    if (Object.prototype.hasOwnProperty.call(game, key)) game[key] = game.fwg;
+  }
+  return JSON.stringify(game);
+}
+
+function legacyFwgAmount(save) {
+  const local = save && save.gameData && save.gameData.localStorage;
+  const game = parseGameSave(local && local.fwgSave, null);
+  const values = ["fwg", "fwgBalance", "fwgTokens"]
+    .filter(key => Object.prototype.hasOwnProperty.call(game, key))
+    .map(key => safeFwgAmount(game[key]));
+  return values.length ? Math.max(...values) : 0;
+}
+
+async function ensureFwgSchema(DB) {
+  await DB.prepare(`
+    CREATE TABLE IF NOT EXISTS fwg_accounts (
+      player_id TEXT PRIMARY KEY,
+      balance INTEGER NOT NULL DEFAULT 0 CHECK (balance >= 0),
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+  await DB.prepare(`
+    CREATE TABLE IF NOT EXISTS fwg_ledger (
+      id TEXT PRIMARY KEY,
+      player_id TEXT NOT NULL,
+      entry_type TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      balance_after INTEGER NOT NULL,
+      request_id TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(player_id, request_id)
+    )
+  `).run();
+}
+
+async function writeCanonicalFwgSave(DB, playerId, balance) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const save = await readPlayerSave(DB, playerId);
+    const local = { ...(save.gameData.localStorage || {}) };
+    const nextRaw = makeCanonicalFwgSave(
+      local.fwgSave,
+      null,
+      balance
+    );
+    if (local.fwgSave === nextRaw) return save;
+
+    local.fwgSave = nextRaw;
+    const nextRevision = save.revision + 1;
+    const stored = {
+      localStorage: local,
+      _fwgCloud: {
+        revision: nextRevision,
+        savedAt: new Date().toISOString()
+      }
+    };
+    const result = await DB.prepare(`
+      UPDATE player_saves
+      SET game_data = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ?
+        AND COALESCE(CAST(json_extract(game_data, '$._fwgCloud.revision') AS INTEGER), 0) = ?
+    `).bind(JSON.stringify(stored), playerId, save.revision).run();
+
+    if (Number(result && result.meta && result.meta.changes || 0) === 1) {
+      return readPlayerSave(DB, playerId);
+    }
+  }
+  throw new Error("FWG save synchronization conflict");
+}
+
+async function ensureFwgAccount(DB, playerId) {
+  await ensureFwgSchema(DB);
+  const legacySave = await readPlayerSave(DB, playerId);
+  const initialBalance = legacyFwgAmount(legacySave);
+
+  const inserted = await DB.prepare(`
+    INSERT INTO fwg_accounts (player_id, balance)
+    VALUES (?, ?)
+    ON CONFLICT(player_id) DO NOTHING
+  `).bind(playerId, initialBalance).run();
+
+  const account = await DB.prepare(
+    "SELECT balance FROM fwg_accounts WHERE player_id = ?"
+  ).bind(playerId).first();
+  if (!account) throw new Error("FWG account could not be initialized");
+
+  if (Number(inserted && inserted.meta && inserted.meta.changes || 0) === 1) {
+    await DB.prepare(`
+      INSERT OR IGNORE INTO fwg_ledger
+        (id, player_id, entry_type, amount, balance_after, request_id)
+      VALUES (?, ?, 'migration', ?, ?, 'initial-migration')
+    `).bind(randomId(), playerId, initialBalance, initialBalance).run();
+  }
+
+  const balance = safeFwgAmount(account.balance);
+  const canonicalSave = await writeCanonicalFwgSave(DB, playerId, balance);
+  return { balance, save: canonicalSave };
+}
+
+async function readFwgGameSave(save) {
+  const local = (save && save.gameData && save.gameData.localStorage) || {};
+  return parseGameSave(local.fwgSave, null);
+}
+
+async function handleFwgRoutes(request, env, url, playerId) {
+  if (!url.pathname.startsWith("/api/fwg/")) return null;
+  const DB = env.DB;
+
+  if (url.pathname === "/api/fwg/state") {
+    const account = await ensureFwgAccount(DB, playerId);
+    return json({
+      ok: true,
+      fwgBalance: account.balance,
+      revision: account.save.revision,
+      localStorage: account.save.gameData.localStorage || {}
+    });
+  }
+
+  if (url.pathname !== "/api/fwg/shop-purchase") return null;
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return json({ ok: false, error: "Invalid purchase request." }, 400);
+  }
+
+  const itemId = String(body && body.itemId || "");
+  const requestId = String(body && body.requestId || "");
+  const item = FWG_SHOP_CATALOG[itemId];
+  if (!item || !/^[a-zA-Z0-9_-]{12,100}$/.test(requestId)) {
+    return json({ ok: false, error: "Invalid purchase request." }, 400);
+  }
+
+  const account = await ensureFwgAccount(DB, playerId);
+  const previous = await DB.prepare(
+    "SELECT id FROM fwg_ledger WHERE player_id = ? AND request_id = ?"
+  ).bind(playerId, requestId).first();
+
+  if (previous) {
+    const latest = await readPlayerSave(DB, playerId);
+    const gameSave = await readFwgGameSave(latest);
+    return json({
+      ok: true,
+      alreadyProcessed: true,
+      fwgBalance: account.balance,
+      revision: latest.revision,
+      localStorage: latest.gameData.localStorage || {},
+      gameSave
+    });
+  }
+
+  const current = await readPlayerSave(DB, playerId);
+  const local = { ...(current.gameData.localStorage || {}) };
+  const gameSave = parseGameSave(local.fwgSave, null);
+  const newBalance = account.balance - item.cost;
+  if (newBalance < 0) {
+    return json({
+      ok: false,
+      error: "NOT ENOUGH FWG",
+      fwgBalance: account.balance
+    }, 400);
+  }
+
+  if (item.kind === "coins") {
+    gameSave.coins = Math.max(0, Number(gameSave.coins) || 0) + item.amount;
+  } else {
+    gameSave.batteryReserve = Math.max(0, Math.floor(Number(gameSave.batteryReserve) || 0)) + item.amount;
+  }
+  gameSave.fwg = newBalance;
+  local.fwgSave = JSON.stringify(gameSave);
+
+  const nextRevision = current.revision + 1;
+  const stored = {
+    localStorage: local,
+    _fwgCloud: {
+      revision: nextRevision,
+      savedAt: new Date().toISOString()
+    }
+  };
+  const serialized = JSON.stringify(stored);
+  if (encoder.encode(serialized).length > MAX_SAVE_BYTES) {
+    return json({ ok: false, error: "Game save is too large." }, 413);
+  }
+
+  const batch = await DB.batch([
+    DB.prepare(`
+      UPDATE fwg_accounts
+      SET balance = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ?
+        AND balance = ?
+        AND balance >= ?
+        AND EXISTS (
+          SELECT 1 FROM player_saves
+          WHERE player_id = ?
+            AND COALESCE(CAST(json_extract(game_data, '$._fwgCloud.revision') AS INTEGER), 0) = ?
+        )
+    `).bind(newBalance, playerId, account.balance, item.cost, playerId, current.revision),
+
+    DB.prepare(`
+      UPDATE player_saves
+      SET game_data = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ?
+        AND COALESCE(CAST(json_extract(game_data, '$._fwgCloud.revision') AS INTEGER), 0) = ?
+        AND EXISTS (
+          SELECT 1 FROM fwg_accounts
+          WHERE player_id = ? AND balance = ?
+        )
+    `).bind(serialized, playerId, current.revision, playerId, newBalance),
+
+    DB.prepare(`
+      INSERT OR IGNORE INTO fwg_ledger
+        (id, player_id, entry_type, amount, balance_after, request_id)
+      SELECT ?, ?, 'shop_purchase', ?, ?, ?
+      WHERE EXISTS (SELECT 1 FROM fwg_accounts WHERE player_id = ? AND balance = ?)
+        AND EXISTS (
+          SELECT 1 FROM player_saves
+          WHERE player_id = ?
+            AND COALESCE(CAST(json_extract(game_data, '$._fwgCloud.revision') AS INTEGER), 0) = ?
+        )
+    `).bind(randomId(), playerId, -item.cost, newBalance, requestId, playerId, newBalance, playerId, nextRevision)
+  ]);
+
+  const accountChanged = Number(batch && batch[0] && batch[0].meta && batch[0].meta.changes || 0);
+  const saveChanged = Number(batch && batch[1] && batch[1].meta && batch[1].meta.changes || 0);
+  if (accountChanged !== 1 || saveChanged !== 1) {
+    const duplicate = await DB.prepare(
+      "SELECT id FROM fwg_ledger WHERE player_id = ? AND request_id = ?"
+    ).bind(playerId, requestId).first();
+    if (duplicate) {
+      const latest = await ensureFwgAccount(DB, playerId);
+      const currentSave = await readPlayerSave(DB, playerId);
+      const latestGameSave = await readFwgGameSave(currentSave);
+      return json({
+        ok: true,
+        alreadyProcessed: true,
+        fwgBalance: latest.balance,
+        revision: currentSave.revision,
+        localStorage: currentSave.gameData.localStorage || {},
+        gameSave: latestGameSave
+      });
+    }
+    const latest = await ensureFwgAccount(DB, playerId);
+    return json({
+      ok: false,
+      error: "The game data changed. Refresh and try again.",
+      code: "FWG_CONFLICT",
+      fwgBalance: latest.balance,
+      revision: latest.save.revision
+    }, 409);
+  }
+
+  return json({
+    ok: true,
+    fwgBalance: newBalance,
+    revision: nextRevision,
+    localStorage: local,
+    gameSave
+  });
+}
+
 async function initializePlayer(DB, playerId) {
   await DB.prepare(`
     INSERT INTO player_saves (player_id, game_data)
@@ -152,7 +447,11 @@ async function initializePlayer(DB, playerId) {
     ON CONFLICT(player_id) DO NOTHING
   `).bind(playerId).run();
 
-  return readPlayerSave(DB, playerId);
+  const account = await ensureFwgAccount(DB, playerId);
+  return {
+    ...account.save,
+    fwgBalance: account.balance
+  };
 }
 
 async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
@@ -162,14 +461,21 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
     ON CONFLICT(player_id) DO NOTHING
   `).bind(playerId).run();
 
+  const account = await ensureFwgAccount(DB, playerId);
   const current = await readPlayerSave(DB, playerId);
   if (current.revision !== expectedRevision) {
     return { conflict: true, ...current };
   }
 
   const nextRevision = current.revision + 1;
+  const localStorageData = { ...cleanGameData.localStorage };
+  localStorageData.fwgSave = makeCanonicalFwgSave(
+    localStorageData.fwgSave,
+    current.gameData.localStorage && current.gameData.localStorage.fwgSave,
+    account.balance
+  );
   const storedGameData = {
-    localStorage: cleanGameData.localStorage,
+    localStorage: localStorageData,
     _fwgCloud: {
       revision: nextRevision,
       savedAt: new Date().toISOString()
@@ -195,7 +501,7 @@ async function savePlayer(DB, playerId, cleanGameData, expectedRevision) {
   }
 
   const latest = await readPlayerSave(DB, playerId);
-  return { saved: true, revision: latest.revision, updatedAt: latest.updatedAt };
+  return { saved: true, revision: latest.revision, updatedAt: latest.updatedAt, fwgBalance: account.balance };
 }
 const HOT_WALLET = "UQCFveACEBeaSypp9SzAuwtYThN98IUHQN3KHVq_a6trT13g";
 const MIN_NANO = 200_000_000n;
@@ -529,6 +835,8 @@ export default {
     }
 
 const tonPaths = [
+  "/api/fwg/state",
+  "/api/fwg/shop-purchase",
   "/api/bank/state",
   "/api/bank/upgrade",
   "/api/bank/claim",
@@ -552,6 +860,8 @@ if (
       const initData = request.headers.get("X-Telegram-Init-Data");
       const user = await verifyTelegram(initData, env.BOT_TOKEN);
       const playerId = await getPlayerId(env.DB, user);
+      const fwgResult = await handleFwgRoutes(request, env, url, playerId);
+      if (fwgResult) return fwgResult;
       const bankResult = await handleBankRoutes(request, env, url, playerId);
       if (bankResult) return bankResult;
       const tonResult = await handleTonRoutes(request, env, url, user, playerId);
@@ -563,7 +873,8 @@ if (tonResult) return tonResult;
           ok: true,
           gameData: result.gameData,
           revision: result.revision,
-          updatedAt: result.updatedAt
+          updatedAt: result.updatedAt,
+          fwgBalance: result.fwgBalance
         });
       }
 
@@ -617,7 +928,8 @@ if (tonResult) return tonResult;
         ok: true,
         saved: true,
         revision: result.revision,
-        updatedAt: result.updatedAt
+        updatedAt: result.updatedAt,
+        fwgBalance: result.fwgBalance
       });
     } catch (error) {
       const message = error && error.message ? error.message : "";
