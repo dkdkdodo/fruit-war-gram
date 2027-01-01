@@ -5276,25 +5276,58 @@ function bindFwgModalEvents() {
   slider?.addEventListener("input", updateFwgConversionPreview);
 }
 
-function showFwgClaimNotice() {
-  if (typeof message === "function") message("TON CONVERSION IS DISABLED.");
+const FWG_PER_TON = 100;
+let isFwgClaimInProgress = false;
+let pendingFwgConfirmCallback = null;
+
+function getSafeTonBalance() {
+  const raw = Number(window.gameSave?.tonBalance);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
 }
 
-function showTokenShop() {
-  showPage("tokenShopPage");
+function getSafeFwgBalance() {
+  const raw = Number(window.gameSave?.fwg);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+}
+
+function setFwgBalanceValue(nextFwg) {
+  if (!window.gameSave || typeof window.gameSave !== "object") return;
+  const rounded = Math.max(0, Number(nextFwg.toFixed(2)));
+  window.gameSave.fwg = rounded;
+  if ("fwgBalance" in window.gameSave) {
+    window.gameSave.fwgBalance = rounded;
+  }
+}
+
+function syncGameAfterConversion() {
   if (typeof updateGameUI === "function") updateGameUI();
   if (typeof updateFwgConversionPreview === "function") updateFwgConversionPreview();
+
+  if (typeof saveGame === "function") {
+    saveGame();
+  } else if (window.cloudSave && typeof window.cloudSave.save === "function") {
+    window.cloudSave.save();
+  } else if (typeof cloudSave === "function") {
+    cloudSave();
+  }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof bindFwgModalEvents === "function") bindFwgModalEvents();
-  if (typeof updateFwgConversionPreview === "function") updateFwgConversionPreview();
-});
+function showFwgClaimNotice() {
+  const slider = document.getElementById("fwgConvertSlider");
+  const balance = getSafeTonBalance();
+  const maxUnits = Math.floor(balance * 100 + 1e-8);
+  const currentUnits = Math.min(maxUnits, Math.max(0, Number(slider?.value) || 0));
 
-  function showBattleMenu() {
-  if (window.resumeGameMusic) window.resumeGameMusic();
-  showPage("battleMenuPage");
+  if (maxUnits <= 0 || currentUnits <= 0) {
+    if (typeof message === "function") message("INSUFFICIENT TON BALANCE.");
+    return;
   }
+
+  const tonToSpend = currentUnits / 100;
+  const fwgToAdd = Number((tonToSpend * FWG_PER_TON).toFixed(2));
+  openFwgConfirmModal(tonToSpend, fwgToAdd, executeFwgConversion);
+}
+
   
   // ===== BOSS REWARDS =====
 
